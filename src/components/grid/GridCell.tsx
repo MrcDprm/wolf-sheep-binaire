@@ -79,28 +79,26 @@ function GridCellComponent({ cell, cellSize, gap, onTap, highlight, celebrateDel
     }
   }, [cell.hasError, reduceMotion, offsetX]);
 
-  // Çözüm anı: satırın sırası gelince bir kez zıpla, yere yaylanarak in
-  const celebrating = celebrateDelay !== undefined;
-  const isWolf = cell.value === 1;
+  // Çözüm anı: satırın sırası gelince bir kez zıpla, yere yaylanarak in.
+  // Gösteri sürerken tahta kilitli, taş ve boyut değişmez; bu yüzden efekt gösteri başına bir kez
+  // çalışır. Gösteri bitince celebrateDelay kalkar, efekt hiçbir şey yapmadan döner.
+  // Yaylar sönümlü: son satır da yaklaşık 1280 ms'de durur, pencere sallanma sürerken açılmaz.
   useEffect(() => {
-    if (!celebrating || cell.value === 0 || reduceMotion) return;
-    const delay = celebrateDelay ?? 0;
+    if (celebrateDelay === undefined || cell.value === 0 || reduceMotion) return;
     lift.value = withDelay(
-      delay,
+      celebrateDelay,
       withSequence(
         withTiming(-size * HOP_HEIGHT, { duration: 170 }),
-        withSpring(0, { damping: 9, stiffness: 240 }),
+        withSpring(0, { damping: 14, stiffness: 240 }),
       ),
     );
-    if (isWolf) {
+    if (cell.value === 1) {
       tilt.value = withDelay(
-        delay,
-        withSequence(withTiming(WOLF_TILT, { duration: 170 }), withSpring(0, { damping: 8, stiffness: 200 })),
+        celebrateDelay,
+        withSequence(withTiming(WOLF_TILT, { duration: 170 }), withSpring(0, { damping: 14, stiffness: 200 })),
       );
     }
-    // Yalnızca çözüm anı başladığında; boyut ya da taş değişince yeniden oynamasın
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [celebrating]);
+  }, [celebrateDelay, cell.value, reduceMotion, size, lift, tilt]);
 
   const slotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offsetX.value }] }));
   const pieceStyle = useAnimatedStyle(() => ({
