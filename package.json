@@ -8,6 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "generate-levels": "tsx scripts/generate-levels.ts"
   },
