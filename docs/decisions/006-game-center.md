@@ -22,20 +22,27 @@ Sıralamalar, App Store Connect'te oluşturulur:
 | Kimlik | Tür | Skor |
 |---|---|---|
 | `daily_time` | Günlük yenilenen | Günün bulmacası süresi saniye, düşük iyi; ipucu kullanılan çözüm gönderilmez |
-| `total_stars` | Kalıcı | Seviyelerdeki toplam yıldız, yüksek iyi |
+| `total_stars` | Kalıcı | Yalnızca 1-300 numaralı seviyelerdeki toplam yıldız, yüksek iyi; serbest oyun sayılmaz |
+
+**Günlük sıralama ve saat dilimi:** Günün bulmacası telefonun yerel tarihiyle değişiyor, Game Center'ın günlük sıralaması ise dünyanın her yerinde aynı anda yenileniyor. Önlem almadan, farklı saat dilimindeki iki oyuncu bazı saatlerde farklı bulmacaların süresiyle aynı sıralamaya girerdi.
+- Sıralamanın dönemi Türkiye saatiyle gece yarısı başlar, yani UTC 21:00, ve 1 gün sürer. Hedef kitle Türkiye ve Avrupa; Türkiye'deki oyuncu için dönem ile bulmaca hep aynı gündür.
+- Süre yalnızca bulmacanın gün anahtarı, dönemin Türkiye saatine göre günüyle aynıysa gönderilir. Uygulama dönemin başlangıcını GameKit'ten okur, kendi saatine güvenmez.
+- Skorun `context` alanına bulmacanın gün numarası yazılır; sıralamada yanlış güne ait bir skor görülürse ayırt edilebilir.
+- Bedel: Türkiye saati yaz kış UTC+3 olduğu için dönem hep UTC 21:00'de başlar. Orta Avrupa'daki oyuncu yerel gece yarısından önceki son bir ya da iki saatte, İngiltere'deki oyuncu son iki ya da üç saatte çözdüğü süreyi gönderemez; Türkiye'den daha uzak saat dilimlerinde bu süre uzar. Oyun içinde hiçbir şey değişmez, o çözüm yalnızca sıralamaya girmez.
 
 Akış:
 - Game Center girişi uygulama açılınca değil, oyuncu ilk kez Sıralama düğmesine basınca istenir. Girmeyen oyuncu için hiçbir şey değişmez.
-- Günün bulmacası ipucusuz çözülünce ve oyuncu Game Center'a girmişse süre gönderilir. Gönderim başarısız olursa sessizce geçilir; oyun internete bağlı değildir.
+- Günün bulmacası ipucusuz çözülünce, oyuncu Game Center'a girmişse ve yukarıdaki gün denetimi geçerse süre gönderilir. Gönderim başarısız olursa sessizce geçilir; oyun internete bağlı değildir.
 - Android ve web'de modül hiçbir şey yapmaz, Sıralama düğmesi görünmez.
 
 ## Bedel
 - **Yerel değişiklik:** Game Center yetkisi uygulamaya girer, yeni EAS iOS derlemesi gerekir. Mac olmadığı için Swift hataları ancak EAS derlemesinde görülür; derlemeden önce `npx expo config --type introspect` ile yetkiler kontrol edilir, 1.1'deki push yetkisi dersi.
 - **Gizlilik:** Mağazadaki veri toplanmıyor beyanı yayından önce yeniden değerlendirilir. Skorlar Apple'ın servisine gider, bizim sunucumuza değil.
-- **Hile:** Skor telefondan gönderilir; saat oynatılarak ya da değiştirilmiş uygulamayla sahte süre gönderilebilir. Küçük bir oyunda kabul edilen risk; 10 saniyenin altındaki günlük süreler gönderilmez.
+- **Hile:** Skor telefondan gönderilir; değiştirilmiş uygulamayla sahte süre gönderilebilir. Telefonun saati ileri alınarak sonraki günün bulmacası önceden çözülse de süresi gönderilmez, çünkü dönem GameKit'ten okunur. Küçük bir oyunda kalan risk kabul edilir; 10 saniyenin altındaki günlük süreler gönderilmez.
 - Sıralama kimlikleri yayından sonra değiştirilemez.
 
 ## İsimler
-- Modül: `modules/game-center`, JavaScript tarafı `src/services/gameCenter.ts`: `signIn`, `submitScore`, `showLeaderboard`.
+- Modül: `modules/game-center`, JavaScript tarafı `src/services/gameCenter.ts`: `signIn`, `submitScore`, `showLeaderboard`, `currentDailyPeriod`.
+- Gün denetimi saf fonksiyon, testli: `src/utils/leaderboardDay.ts`: `canSubmitDaily(puzzleDayKey, periodStart)`.
 - Yapılandırma eklentisi yetki için: `com.apple.developer.game-center`.
 - Çeviri: `leaderboard.open` Sıralama.

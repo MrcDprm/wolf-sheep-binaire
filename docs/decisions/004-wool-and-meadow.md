@@ -24,17 +24,38 @@ Ayrı birim yün, hesaplanan bakiye, sabit yerler.
 Yün kazanımı:
 | Kaynak | Yün |
 |---|---|
-| Seviye | En iyi sonucun yıldız sayısı; en fazla 3 × 300 = 900 |
+| Seviye | En iyi sonucun yıldız sayısı, yalnızca 1-300 numaralı seviyeler; en fazla 3 × 300 = 900 |
 | Günün bulmacası | Çözülen gün başına 5 |
-| Serbest oyun 6×6, 8×8, 10×10 | Çözülen bulmaca başına 2, 4, 6 |
+| Serbest oyun 6×6, 8×8, 10×10 | Çözülen bulmaca başına 2, 4, 6; sayılar `useFreePlayStore`'dan |
+
+Seviye yünü `completedLevels` içinden yalnızca 1-300 arası anahtarlarla sayılır. Serbest oyun sonucu bu kayda hiç yazılmaz, karar kaydı 003; bu sınır eski ya da bozuk kayıtta başka anahtar olursa yünün 900'ü aşmasını da engeller.
 
 Mera:
 - 18 parça, toplam fiyat 1600 yün. 300 seviyeyi çoğunlukla 3 yıldızla bitiren oyuncu güncellemeyi alınca yaklaşık 900 yünle meranın yarısından fazlasını hemen kurabilir; kalanı birkaç haftalık günlük ve serbest oyunla gelir.
-- Parçalar dört aşamada açılır, bir aşamanın parçalarının hepsi alınınca sonraki görünür:
-  1. Çit, saman balyası, su yalağı, ağaç
-  2. Ağıl, çoban köpeği, kuyu, çiçek tarlası, iki kuzu
-  3. Dere ve köprü, çoban kulübesi, arı kovanı, meyve ağacı
-  4. Yel değirmeni, çoban, kaval, gökkuşağı
+- Parçalar dört aşamada açılır, bir aşamanın parçalarının hepsi alınınca sonraki görünür. Her parça ayrı alınır, iki kuzu iki ayrı parçadır, dere ve köprü tek parçadır:
+
+| Aşama | Kimlik | Parça | Fiyat |
+|---|---|---|---|
+| 1 | `fence` | Çit | 40 |
+| 1 | `hay-bale` | Saman balyası | 40 |
+| 1 | `water-trough` | Su yalağı | 40 |
+| 1 | `tree` | Ağaç | 40 |
+| 2 | `barn` | Ağıl | 70 |
+| 2 | `sheepdog` | Çoban köpeği | 70 |
+| 2 | `well` | Kuyu | 70 |
+| 2 | `flower-field` | Çiçek tarlası | 70 |
+| 2 | `lamb-1` | Birinci kuzu | 70 |
+| 2 | `lamb-2` | İkinci kuzu | 70 |
+| 3 | `stream-bridge` | Dere ve köprü | 120 |
+| 3 | `shepherd-hut` | Çoban kulübesi | 120 |
+| 3 | `beehive` | Arı kovanı | 120 |
+| 3 | `fruit-tree` | Meyve ağacı | 120 |
+| 4 | `windmill` | Yel değirmeni | 135 |
+| 4 | `shepherd` | Çoban | 135 |
+| 4 | `kaval` | Kaval, çobanın elinde | 135 |
+| 4 | `rainbow` | Gökkuşağı | 135 |
+
+Aşama toplamları 160, 420, 480 ve 540; hepsi 1600. Bir test, listenin 18 parça ve toplamın 1600 olduğunu denetler.
 - Mera tek, yatay kaydırmasız bir sahne; 375×667 ekrana sığar. Tarz mevcut keçe ve dikiş diliyle aynı, gökyüzü gün dilimine göre değişir.
 - Alınan parça kısa bir düşme ve toz animasyonuyla yerine konur; koyunlar ve kuzular merada yavaşça dolaşır.
 - Menüde mera kartı: meranın küçük görünümü ve yün bakiyesi.

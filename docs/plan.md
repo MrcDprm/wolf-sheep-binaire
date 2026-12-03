@@ -19,7 +19,7 @@ Her madde ayrı branch ve ayrı PR. Sıra, küçük ve bağımsız işten büyü
 | # | Branch | İş | Karar kaydı | Boyut |
 |---|---|---|---|---|
 | 0 | `docs/v1-2-plan` | Bu plan ve karar kayıtları | hepsi | - |
-| 0b | `chore/ci` | Repoda henüz yok: test, tip ve lint çalıştıran GitHub Actions iş akışı, `.github/pull_request_template.md`; CI ilk kez geçince `main` için branch koruması | yok | S |
+| 0b | `chore/ci` | Yapıldı, PR #29: test, tip ve lint çalıştıran CI, PR şablonu, `main` için branch koruması | yok | S |
 | 1 | `feat/solve-celebration` | Çözüm anı: satır satır dalga, koyun zıplar, kurt başını kaldırır, yün parçacıkları. Hareketi azalt açıksa yalnızca kısa bir parlama | yok | S |
 | 2 | `feat/music` | Mera müziği döngüsü, taş koyunca yükselen notalar, Ayarlar'da Müzik ve Ses ayrı | 001 | S-M |
 | 3 | `feat/share-text` | Günün bulmacası için metinle paylaşım | yok | S |
@@ -32,7 +32,7 @@ Her madde ayrı branch ve ayrı PR. Sıra, küçük ve bağımsız işten büyü
 | 10 | `chore/release-1-2` | Sürüm 1.2.0, mağaza metinleri ve görselleri, Tango ve takuzu kelimeleri, derleme | yok | S |
 
 ### 1. Çözüm anı
-- Tahta çözülünce sonuç penceresinden önce yaklaşık 1,2 saniyelik bir gösteri: satırlar yukarıdan aşağı sırayla hafifçe zıplar, her satırda koyunlar zıplar, kurtlar başını kaldırır, sonunda keçeden yün parçacıkları yükselir.
+- Tahta çözülünce sonuç penceresinden önce 1,3 saniyelik bir gösteri: satırlar yukarıdan aşağı sırayla hafifçe zıplar, her satırda koyunlar zıplar, kurtlar başını kaldırır, sonunda keçeden yün parçacıkları yükselir.
 - `react-native-reanimated` zaten projede; yeni bağımlılık yok.
 - Ekrana dokununca gösteri atlanır, sonuç penceresi hemen gelir.
 - Hareketi azalt açıksa zıplama ve parçacık yok, tahta bir kez parlar.
@@ -65,7 +65,7 @@ Karar kayıtlarında.
 
 ## Ölçüler
 
-- 8×8 ve 10×10 üretimi 2026-12-03'te Node'da ölçüldü: 10×10'da 34 açık taşla tek çözümlü bir bulmaca en fazla 26 ms, 10 denemenin 9'u ipucu motoruyla tahminsiz çözülebiliyor. Telefonda birkaç kat yavaş olsa da ekranı bekletmez.
+- 8×8 ve 10×10 üretimi 2026-12-03'te Node'da ölçüldü. Zor için planlanan açık taş sayılarıyla, 6×6'da 11, 8×8'de 19, 10×10'da 30, her boyutta 30'ar bulmaca üretildi; hepsi en fazla 2 denemede ipucu motoruyla tahminsiz çözülebilir çıktı. 10×10'da ortanca 27 ms, en fazla 125 ms. Deneme sınırı ve sınır dolunca ne olacağı karar kaydı 003'te.
 - 10×10 tahtada iPhone SE genişliğinde hücre yaklaşık 26 px olur. Dokunma alanı küçük ama kullanılabilir; 10×10 için hücreler arası boşluk 5 px'ten 3 px'e iner.
 
 ## Test ve deneme
@@ -83,6 +83,13 @@ Yeni store'lar ayrı anahtarlarla eklenir, eski kayıtlara dokunulmaz:
 | `useFreePlayStore` | `koyun-kurt-free-play` | Boyut ve zorluk başına çözülen sayısı, en iyi süre, yarım bulmacanın tohumu |
 | `useMeadowStore` | `koyun-kurt-meadow` | Alınan mera parçalarının listesi |
 | `useCollectionStore` | `koyun-kurt-collection` | Seçili koyun, seçili kurt, mevsim şapkası açık mı |
-| `useSettingsStore` | mevcut | `musicEnabled` eklenir; `soundEnabled` anlamı korunur |
+| `useSettingsStore` | mevcut | `musicEnabled` eklenir, `persistedData.ts` içindeki `SettingsData` ve `BOOLEAN_SETTINGS`'e de girer; `soundEnabled` anlamı korunur |
 
 Her yeni store `safeJSONStorage` ve `persistedData.ts` tarzı alan alan denetimle yazılır.
+
+Seviye numarası aralıkları, karar kaydı 003:
+| Aralık | Ne |
+|---|---|
+| 1-300 | Sabit seviyeler; puan, unvan, yün ve toplam yıldız yalnızca bunlardan |
+| 100000-199999 | Günün bulmacası, 100000 artı gün numarası |
+| 200000 ve üstü | Serbest oyun, `FREE_PLAY_ID_BASE + boyut × 10000 + zorluk × 1000` |

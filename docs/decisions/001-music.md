@@ -30,5 +30,6 @@ Dokunuş notaları:
 
 ## İsimler
 - Ayar: `musicEnabled`, varsayılan `true`. Mevcut `soundEnabled` Ses efektleri olarak kalır.
+- Kayıt denetimi: `musicEnabled`, `src/store/persistedData.ts` içindeki `SettingsData` türüne ve `BOOLEAN_SETTINGS` listesine eklenir. Eklenmezse kayıttan okunurken alan atılır ve kapatılan müzik uygulama yeniden açılınca geri gelir; bunu yakalayan bir test yazılır. Eski kayıtta alan yoksa varsayılan `true` kullanılır.
 - Çeviri anahtarları: `settings.music`, `settings.soundEffects`.
 - Hook: `useMusic`, kök `_layout.tsx` içinde bir kez.
