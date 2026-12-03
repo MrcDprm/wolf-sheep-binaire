@@ -87,7 +87,7 @@ export default function DailyScreen() {
       <GameView engine={engine} title={title} onClose={close}>
         {engine.result && (
           <DailyCompleteModal
-            visible={!dismissed}
+            visible={!dismissed && !engine.celebrating}
             level={level}
             result={engine.result}
             onClose={() => setDismissed(true)}

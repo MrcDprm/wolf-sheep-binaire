@@ -60,6 +60,8 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
     handleUndo,
     handleApplyHint,
     resetUserCells,
+    celebrating,
+    skipCelebration,
   } = engine;
 
   const handleReset = useCallback(() => {
@@ -131,6 +133,7 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
             grid={grid}
             onTapCell={handleTapCell}
             hint={lastHint}
+            celebrate={celebrating}
             overlay={
               isPaused ? (
                 <>
@@ -187,6 +190,16 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
           style={styles.control}
         />
       </View>
+
+      {/* ── Çözüm anı sürerken ekranın neresine dokunulursa gösteri atlanır ── */}
+      {celebrating && (
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={skipCelebration}
+          accessibilityRole="button"
+          accessibilityLabel={t('game.skipCelebration')}
+        />
+      )}
 
       {children}
     </SafeAreaView>

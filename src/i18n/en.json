@@ -111,6 +111,7 @@
     "pause": "Pause",
     "paused": "Paused",
     "pausedBody": "The clock is stopped. Carry on when you are ready.",
+    "skipCelebration": "Show the result",
     "resume": "Resume",
     "levelComplete": "Level complete",
     "shareResult": "Share result",
