@@ -126,80 +126,84 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
         {title}
       </GameHeader>
 
-      {/* ── Tahta ── */}
-      <View style={styles.boardArea}>
-        {ready && (
-          <GameGrid
-            grid={grid}
-            onTapCell={handleTapCell}
-            hint={lastHint}
-            celebrate={celebrating}
-            overlay={
-              isPaused ? (
-                <>
-                  <Text style={styles.pausedTitle} accessibilityRole="header">
-                    {t('game.paused')}
-                  </Text>
-                  <Text style={styles.pausedBody}>{t('game.pausedBody')}</Text>
-                  <Button
-                    title={t('game.resume')}
-                    onPress={resume}
-                    leading={<Icon name="play" size={18} color={palette.ink} />}
-                    style={styles.resume}
-                  />
-                </>
-              ) : undefined
-            }
+      {/* Tahta, hata satırı ve kontroller; üst çubuk bunun dışında kalır */}
+      <View style={styles.body}>
+        {/* ── Tahta ── */}
+        <View style={styles.boardArea}>
+          {ready && (
+            <GameGrid
+              grid={grid}
+              onTapCell={handleTapCell}
+              hint={lastHint}
+              celebrate={celebrating}
+              overlay={
+                isPaused ? (
+                  <>
+                    <Text style={styles.pausedTitle} accessibilityRole="header">
+                      {t('game.paused')}
+                    </Text>
+                    <Text style={styles.pausedBody}>{t('game.pausedBody')}</Text>
+                    <Button
+                      title={t('game.resume')}
+                      onPress={resume}
+                      leading={<Icon name="play" size={18} color={palette.ink} />}
+                      style={styles.resume}
+                    />
+                  </>
+                ) : undefined
+              }
+            />
+          )}
+        </View>
+
+        {/* ── Hata ya da ipucu satırı (yer hep ayrılı; tahta zıplamasın) ── */}
+        <Text
+          style={[styles.error, { color: hintMessage ? dayPhase.text : errorColor }]}
+          accessibilityLiveRegion="polite"
+          numberOfLines={2}
+        >
+          {hintMessage || errorMessage}
+        </Text>
+
+        {/* ── Kontroller (bitmiş, süresi dolmuş ya da duraklatılmış tahtada hepsi pasif) ── */}
+        <View style={styles.controls}>
+          <ToolButton
+            icon="reset"
+            label={t('game.reset')}
+            onPress={handleReset}
+            disabled={boardLocked}
+            style={styles.control}
+          />
+          <ToolButton
+            icon="undo"
+            label={t('game.undo')}
+            onPress={handleUndo}
+            disabled={boardLocked || !canUndo}
+            style={styles.control}
+          />
+          <ToolButton
+            icon="hint"
+            label={t('game.hint')}
+            onPress={onHint}
+            disabled={boardLocked}
+            primary
+            badge={availableHints}
+            accessibilityLabel={`${t('game.hint')}, ${t('hints.available', { count: availableHints })}`}
+            style={styles.control}
+          />
+        </View>
+
+        {/* ── Çözüm anı sürerken tahtaya ya da kontrollere dokununca gösteri atlanır;
+            üst çubuktaki Kapat ve seviye okları kendi işini yapmaya devam eder ── */}
+        {celebrating && (
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={skipCelebration}
+            accessibilityRole="button"
+            accessibilityLabel={t('game.skipCelebration')}
           />
         )}
       </View>
-
-      {/* ── Hata ya da ipucu satırı (yer hep ayrılı; tahta zıplamasın) ── */}
-      <Text
-        style={[styles.error, { color: hintMessage ? dayPhase.text : errorColor }]}
-        accessibilityLiveRegion="polite"
-        numberOfLines={2}
-      >
-        {hintMessage || errorMessage}
-      </Text>
-
-      {/* ── Kontroller (bitmiş, süresi dolmuş ya da duraklatılmış tahtada hepsi pasif) ── */}
-      <View style={styles.controls}>
-        <ToolButton
-          icon="reset"
-          label={t('game.reset')}
-          onPress={handleReset}
-          disabled={boardLocked}
-          style={styles.control}
-        />
-        <ToolButton
-          icon="undo"
-          label={t('game.undo')}
-          onPress={handleUndo}
-          disabled={boardLocked || !canUndo}
-          style={styles.control}
-        />
-        <ToolButton
-          icon="hint"
-          label={t('game.hint')}
-          onPress={onHint}
-          disabled={boardLocked}
-          primary
-          badge={availableHints}
-          accessibilityLabel={`${t('game.hint')}, ${t('hints.available', { count: availableHints })}`}
-          style={styles.control}
-        />
-      </View>
-
-      {/* ── Çözüm anı sürerken ekranın neresine dokunulursa gösteri atlanır ── */}
-      {celebrating && (
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={skipCelebration}
-          accessibilityRole="button"
-          accessibilityLabel={t('game.skipCelebration')}
-        />
-      )}
 
       {children}
     </SafeAreaView>
@@ -244,6 +248,9 @@ const styles = StyleSheet.create({
   },
   resume: {
     alignSelf: 'stretch',
+  },
+  body: {
+    flex: 1,
   },
   boardArea: {
     flex: 1,
