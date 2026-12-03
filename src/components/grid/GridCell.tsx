@@ -5,6 +5,7 @@
  * - Başta açık verilen ve ipucuyla açılan hücreler daha koyu yuvadadır, dokunulamaz.
  * - Taş konunca küçük bir zıplama, kural ihlalinde kırmızı halka ve sallanma.
  * - İpucu: hedef hücre saman sarısı halkayla, gerekçe taşları açık saman zeminle vurgulanır.
+ * - Çözüm anı: koyun zıplar, kurt zıplarken başını kaldırır gibi geriye yatar.
  * - Hareketi azalt ayarı açıksa animasyon yapılmaz.
  */
 import { memo, useEffect, useRef } from 'react';
@@ -13,6 +14,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withSequence,
   withSpring,
   withTiming,
@@ -31,15 +33,25 @@ interface GridCellProps {
   onTap: (row: number, col: number) => void;
   /** Son ipucundaki rolü: hedef hücre ya da gerekçe taşı */
   highlight?: 'target' | 'reason';
+  /** Verilirse çözüm anı: taş bu kadar ms sonra zıplar */
+  celebrateDelay?: number;
 }
+
+/** Çözüm anında taşın yükseldiği yükseklik, hücre boyuna oranla */
+const HOP_HEIGHT = 0.3;
+/** Kurdun zıplarken geriye yattığı açı (derece) */
+const WOLF_TILT = -14;
 
 const VALUE_KEY = { 0: 'cell.empty', 1: 'cell.wolf', 2: 'cell.sheep' } as const;
 
-function GridCellComponent({ cell, cellSize, gap, onTap, highlight }: GridCellProps) {
+function GridCellComponent({ cell, cellSize, gap, onTap, highlight, celebrateDelay }: GridCellProps) {
   const t = useTranslation();
   const reduceMotion = useReducedMotion();
   const offsetX = useSharedValue(0);
   const scale = useSharedValue(1);
+  const lift = useSharedValue(0);
+  const tilt = useSharedValue(0);
+  const size = cellSize - gap;
 
   // Taş değişince zıpla (ilk çizimde değil)
   const previousValue = useRef(cell.value);
@@ -67,10 +79,34 @@ function GridCellComponent({ cell, cellSize, gap, onTap, highlight }: GridCellPr
     }
   }, [cell.hasError, reduceMotion, offsetX]);
 
-  const slotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offsetX.value }] }));
-  const pieceStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // Çözüm anı: satırın sırası gelince bir kez zıpla, yere yaylanarak in
+  const celebrating = celebrateDelay !== undefined;
+  const isWolf = cell.value === 1;
+  useEffect(() => {
+    if (!celebrating || cell.value === 0 || reduceMotion) return;
+    const delay = celebrateDelay ?? 0;
+    lift.value = withDelay(
+      delay,
+      withSequence(
+        withTiming(-size * HOP_HEIGHT, { duration: 170 }),
+        withSpring(0, { damping: 9, stiffness: 240 }),
+      ),
+    );
+    if (isWolf) {
+      tilt.value = withDelay(
+        delay,
+        withSequence(withTiming(WOLF_TILT, { duration: 170 }), withSpring(0, { damping: 8, stiffness: 200 })),
+      );
+    }
+    // Yalnızca çözüm anı başladığında; boyut ya da taş değişince yeniden oynamasın
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [celebrating]);
 
-  const size = cellSize - gap;
+  const slotStyle = useAnimatedStyle(() => ({ transform: [{ translateX: offsetX.value }] }));
+  const pieceStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: lift.value }, { rotate: `${tilt.value}deg` }, { scale: scale.value }],
+  }));
+
   const label = t('cell.label', {
     row: cell.row + 1,
     col: cell.col + 1,
