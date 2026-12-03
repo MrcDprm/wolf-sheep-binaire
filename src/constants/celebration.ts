@@ -22,12 +22,26 @@ export const WOOL_START_MS = 380;
 /** Yün parçacıklarının yükselme süresi (ms) */
 export const WOOL_RISE_MS = 700;
 
+/**
+ * Gösteri şu an oynuyor mu: tahta çözülmüş, bu sonucun gösterisi bitmemiş ya da atlanmamış.
+ * Ekran okuyucu açıksa gösteri hiç oynamaz; sonuç penceresi hemen açılır.
+ */
+export function isCelebrating<T>(result: T | null, celebratedResult: T | null, screenReaderOn: boolean): boolean {
+  return !screenReaderOn && result !== null && celebratedResult !== result;
+}
+
 /** `row`. satırın zıplamaya başlama gecikmesi (ms); tek satırlık tahtada 0 */
 export function rowDelay(row: number, size: number): number {
   if (size <= 1) return 0;
   const clamped = Math.min(Math.max(row, 0), size - 1);
   return Math.round((clamped * ROW_WAVE_MS) / (size - 1));
 }
+
+/** Yün topağının genişliğinin yüksekliğine oranı */
+export const TUFT_ASPECT = 1.6;
+
+/** Yün topağının yükselişin sonundaki büyüklüğü; başta 0,6 */
+export const TUFT_END_SCALE = 1.1;
 
 export interface WoolTuft {
   /** Tahtanın solundan yüzde */
@@ -46,7 +60,8 @@ export interface WoolTuft {
  */
 export function woolTufts(count = 14): WoolTuft[] {
   return Array.from({ length: count }, (_, i) => ({
-    left: 6 + ((i * 37) % 88),
+    // Sağdaki en büyük topak da 6x6 tahtanın sağ kenarından taşmasın diye en fazla yüzde 83
+    left: 4 + ((i * 37) % 80),
     top: 30 + ((i * 53) % 62),
     delay: (i % 5) * 50,
     scale: 0.24 + (i % 3) * 0.06,

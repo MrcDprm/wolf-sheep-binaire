@@ -19,6 +19,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import {
   REDUCED_CELEBRATION_MS,
+  TUFT_ASPECT,
+  TUFT_END_SCALE,
   WOOL_RISE_MS,
   WOOL_START_MS,
   woolTufts,
@@ -45,9 +47,9 @@ function Tuft({ tuft, cellSize }: { tuft: WoolTuft; cellSize: number }) {
   const style = useAnimatedStyle(() => {
     const p = progress.value;
     return {
-      // Başta görünmez, hızla belirir; yolun yüzde 75ine kadar tam görünür, son çeyrekte söner
+      // Başta görünmez, hızla belirir; yolun yüzde 75'ine kadar tam görünür, son çeyrekte söner
       opacity: p === 0 ? 0 : p < 0.75 ? Math.min(1, p * 6) : (1 - p) / 0.25,
-      transform: [{ translateY: -p * cellSize * RISE }, { scale: 0.6 + p * 0.5 }, { rotate: `${p * 40}deg` }],
+      transform: [{ translateY: -p * cellSize * RISE }, { scale: 0.6 + p * (TUFT_END_SCALE - 0.6) }, { rotate: `${p * 40}deg` }],
     };
   });
 
@@ -55,7 +57,7 @@ function Tuft({ tuft, cellSize }: { tuft: WoolTuft; cellSize: number }) {
   const side = Math.round(size * 0.62);
   return (
     <Animated.View
-      style={[styles.tuft, { left: `${tuft.left}%`, top: `${tuft.top}%`, width: size * 1.6, height: size }, style]}
+      style={[styles.tuft, { left: `${tuft.left}%`, top: `${tuft.top}%`, width: size * TUFT_ASPECT, height: size }, style]}
     >
       <View style={[styles.puff, { width: side, height: side, borderRadius: side / 2, left: 0, top: size - side }]} />
       <View style={[styles.puff, { width: side, height: side, borderRadius: side / 2, right: 0, top: size - side }]} />
