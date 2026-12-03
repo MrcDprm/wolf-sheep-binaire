@@ -1,0 +1,32 @@
+# Her PR'da ve main'e her push'ta lint, tip kontrolü ve birim testleri.
+# Testler telefon gerektirmez: kural motoru, seviyeler, store'lar ve yardımcılar Node'da çalışır.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Aynı dala yeni bir push gelince eski çalışma iptal edilir.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    name: Lint, tip ve birim testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
