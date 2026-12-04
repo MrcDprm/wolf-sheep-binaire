@@ -27,6 +27,8 @@ Dokunuş notaları:
 - Uygulama boyutu yaklaşık 1 MB artar.
 - Müzik beğenilmezse yeniden sentezlemek gerekir; tohum ve parametreler betikte durduğu için hızlı.
 - `expo-audio` ile döngü: `player.loop = true`. Arka plana geçişte durdurma `AppState` ile, mevcut duraklatma akışına eklenir.
+- Ses oturumu açılışta `setAudioModeAsync` ile ambient kurulur: sessiz anahtarına uyar, oyuncunun kendi müziğiyle birlikte çalar. Kurulmazsa iOS'un varsayılan oturumu diğer uygulamaların sesini keser.
+- Kulaklık çıkarılınca iOS müziği durdurur ve uygulama onu kendiliğinden yeniden başlatmaz; ses hoparlörden birden çıkmasın diye bilerek böyle bırakıldı. Müzik uygulamaya dönüşte ya da ayar açılıp kapatılınca sürer.
 
 ## İsimler
 - Ayar: `musicEnabled`, varsayılan `true`. Mevcut `soundEnabled` Ses efektleri olarak kalır.
