@@ -11,7 +11,7 @@
  */
 import type { BoardSize, FreePlayDifficulty, GameLevel, RawGrid } from '../types/game';
 import { carvePuzzle, generateSolution } from './generator';
-import { createRng } from './random';
+import { createRng, type Rng } from './random';
 import { solvableByLogic } from './solvable';
 
 export const BOARD_SIZES: readonly BoardSize[] = [6, 8, 10];
@@ -81,24 +81,29 @@ export function newSeed(now: number = Date.now()): number {
   return now >>> 0;
 }
 
-/** Tohumdan bulmaca. Aynı boyut, zorluk ve tohum her telefonda aynı bulmacayı verir. */
-export function createFreePlayLevel(size: BoardSize, difficulty: FreePlayDifficulty, seed: number): GameLevel {
-  const rng = createRng(seed);
+/**
+ * Tahminsiz çözülebilen bulmaca ve çözümü. `startClues` açık taşla başlar; bir taş sayısında
+ * 50 denemede bulamazsa taşı bir artırır. Tam açık tahta da tahminsiz çözüldüğü için biter.
+ * Dışa açık olması test içindir: artırma yolu gerçek zorluklarda neredeyse hiç gerekmiyor.
+ */
+export function generateLogicPuzzle(
+  size: number,
+  startClues: number,
+  rng: Rng,
+): { puzzle: RawGrid; solution: RawGrid; clues: number } {
   const cellCount = size * size;
-  let puzzle: RawGrid | null = null;
-  let solution: RawGrid = [];
-
-  for (let clues = freePlayClues(size, difficulty); puzzle === null; clues = Math.min(cellCount, clues + 1)) {
+  for (let clues = Math.min(cellCount, startClues); ; clues = Math.min(cellCount, clues + 1)) {
     for (let attempt = 0; attempt < ATTEMPTS_PER_CLUE_COUNT; attempt++) {
-      const candidate = generateSolution(size, rng);
-      const carved = carvePuzzle(candidate, clues, rng);
-      if (carved && solvableByLogic(carved, candidate)) {
-        puzzle = carved;
-        solution = candidate;
-        break;
-      }
+      const solution = generateSolution(size, rng);
+      const puzzle = carvePuzzle(solution, clues, rng);
+      if (puzzle && solvableByLogic(puzzle, solution)) return { puzzle, solution, clues };
     }
   }
+}
+
+/** Tohumdan bulmaca. Aynı boyut, zorluk ve tohum her telefonda aynı bulmacayı verir. */
+export function createFreePlayLevel(size: BoardSize, difficulty: FreePlayDifficulty, seed: number): GameLevel {
+  const { puzzle, solution } = generateLogicPuzzle(size, freePlayClues(size, difficulty), createRng(seed));
 
   return {
     id: freePlayLevelId(size, difficulty),
