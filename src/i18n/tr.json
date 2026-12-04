@@ -14,6 +14,7 @@
     "settings": "Ayarlar",
     "continueLevel": "Devam et",
     "levels": "Seviyeler",
+    "freePlay": "Serbest oyun",
     "points": "{{count}} puan"
   },
   "daily": {
@@ -168,6 +169,24 @@
     "tripleSheep": "Yan yana 3 koyun olamaz.",
     "tripleWolf": "Yan yana 3 kurt olamaz.",
     "balance": "Her satırda ve sütunda 3 kurt, 3 koyun olmalı."
+  },
+  "freePlay": {
+    "title": "Serbest oyun",
+    "intro": "Bulmacalar bitmez. Süre sınırı yok, en iyi süren kaydedilir.",
+    "board": "{{size}}×{{size}}",
+    "subtitle": "{{board}} · {{difficulty}}",
+    "solved": "{{count}} çözüldü",
+    "notYet": "Çözülmedi",
+    "best": "En iyi {{time}}",
+    "tileLabel": "{{board}} {{difficulty}}, {{solved}}",
+    "tileBest": "en iyi süre {{time}}",
+    "tileInProgress": "yarım kalan bulmaca var",
+    "preparing": "Bulmaca hazırlanıyor",
+    "notFound": "Bu tahta bulunamadı.",
+    "complete": "Bulmaca çözüldü",
+    "solvedFact": "Çözülen",
+    "next": "Sonraki bulmaca",
+    "choose": "Başka tahta seç"
   },
   "difficulty": {
     "easiest": "En Kolay",

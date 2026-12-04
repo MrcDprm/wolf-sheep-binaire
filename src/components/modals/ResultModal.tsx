@@ -5,8 +5,8 @@
  * Hareketi azalt ayarı açıksa her şey doğrudan görünür. Kartın dışına dokununca
  * pencere kapanır, bitmiş tahta görünür kalır.
  *
- * Seviye ve günün bulmacası pencereleri bu kartı kullanır; başlık, iki bilgi
- * (ör. süre ve puan), rozet ve düğmeler pencereye göre değişir.
+ * Seviye, günün bulmacası ve serbest oyun pencereleri bu kartı kullanır; başlık, iki bilgi
+ * (ör. süre ve puan), rozet ve düğmeler pencereye göre değişir. Serbest oyunda yıldız yoktur.
  */
 import { useEffect, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -42,7 +42,8 @@ interface ResultModalProps {
   title: string;
   /** Başlığın altındaki satır (seviye adı ya da tarih) */
   subtitle: string;
-  stars: 0 | 1 | 2 | 3;
+  /** Verilmezse yıldız satırı gösterilmez */
+  stars?: 0 | 1 | 2 | 3;
   /** Yıldızların altındaki bilgiler (ör. süre ve puan) */
   facts: ResultFact[];
   /** Bilgilerin altındaki rozet: vurgulu ("Yeni rekor!") ya da sönük ("En iyi süren: …") */
@@ -132,16 +133,20 @@ export function ResultModal({
           </Text>
           <Text style={[styles.subtitle, { color: card.muted }]}>{subtitle}</Text>
 
-          <View
-            style={styles.stars}
-            accessible
-            accessibilityLabel={t('levels.stars', { count: stars })}
-          >
-            <Star value={star1} on={stars >= 1} offColor={card.starOff} />
-            <Star value={star2} on={stars >= 2} offColor={card.starOff} />
-            <Star value={star3} on={stars >= 3} offColor={card.starOff} />
-          </View>
-          <Text style={[styles.starLabel, { color: card.text }]}>{t(STAR_LABEL[stars])}</Text>
+          {stars !== undefined ? (
+            <>
+              <View
+                style={styles.stars}
+                accessible
+                accessibilityLabel={t('levels.stars', { count: stars })}
+              >
+                <Star value={star1} on={stars >= 1} offColor={card.starOff} />
+                <Star value={star2} on={stars >= 2} offColor={card.starOff} />
+                <Star value={star3} on={stars >= 3} offColor={card.starOff} />
+              </View>
+              <Text style={[styles.starLabel, { color: card.text }]}>{t(STAR_LABEL[stars])}</Text>
+            </>
+          ) : null}
 
           <View style={styles.facts}>
             {facts.map((fact) => (

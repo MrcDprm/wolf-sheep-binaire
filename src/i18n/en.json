@@ -14,6 +14,7 @@
     "settings": "Settings",
     "continueLevel": "Continue",
     "levels": "Levels",
+    "freePlay": "Free play",
     "points": "{{count}} points"
   },
   "daily": {
@@ -168,6 +169,24 @@
     "tripleSheep": "No three sheep side by side.",
     "tripleWolf": "No three wolves side by side.",
     "balance": "Each row and column needs 3 wolves and 3 sheep."
+  },
+  "freePlay": {
+    "title": "Free play",
+    "intro": "The puzzles never run out. No time limit, your best time is saved.",
+    "board": "{{size}}×{{size}}",
+    "subtitle": "{{board}} · {{difficulty}}",
+    "solved": "{{count}} solved",
+    "notYet": "Not solved",
+    "best": "Best {{time}}",
+    "tileLabel": "{{board}} {{difficulty}}, {{solved}}",
+    "tileBest": "best time {{time}}",
+    "tileInProgress": "a puzzle is in progress",
+    "preparing": "Preparing the puzzle",
+    "notFound": "This board was not found.",
+    "complete": "Puzzle solved",
+    "solvedFact": "Solved",
+    "next": "Next puzzle",
+    "choose": "Choose another board"
   },
   "difficulty": {
     "easiest": "Easiest",
