@@ -206,7 +206,8 @@
   "settings": {
     "title": "Ayarlar",
     "language": "Dil",
-    "sound": "Ses",
+    "music": "Müzik",
+    "soundEffects": "Ses efektleri",
     "haptic": "Titreşim",
     "timeLimit": "Süre sınırı",
     "reminder": "Günlük hatırlatma",

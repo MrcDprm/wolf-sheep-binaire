@@ -2,7 +2,7 @@
  * Ayarlar
  *
  * - Dil (Türkçe / English)
- * - Ses ve titreşim
+ * - Müzik, ses efektleri ve titreşim
  * - Süre sınırı (kapalıysa süre sadece ileri sayar, seviye kaybedilmez)
  * - Günlük hatırlatma ve saati (bildirim izni anahtar açılırken istenir; izin sonradan
  *   telefonun ayarlarından kapatılırsa uyarı ve ayarlara giden düğme çıkar)
@@ -45,12 +45,14 @@ export default function SettingsScreen() {
   const dayPhase = useDayPhase();
   const {
     language,
+    musicEnabled,
     soundEnabled,
     hapticEnabled,
     timeLimitEnabled,
     reminderEnabled,
     reminderHour,
     setLanguage,
+    toggleMusic,
     toggleSound,
     toggleHaptic,
     toggleTimeLimit,
@@ -143,11 +145,23 @@ export default function SettingsScreen() {
           </View>
 
           <Row background={dayPhase.surface}>
-            <Text style={[styles.rowLabel, { color: dayPhase.text }]}>{t('settings.sound')}</Text>
+            <Text style={[styles.rowLabel, { color: dayPhase.text }]}>{t('settings.music')}</Text>
+            <Toggle
+              value={musicEnabled}
+              onValueChange={toggleMusic}
+              accessibilityLabel={t('settings.music')}
+              {...toggleColors}
+            />
+          </Row>
+
+          <Row background={dayPhase.surface}>
+            <Text style={[styles.rowLabel, { color: dayPhase.text }]}>
+              {t('settings.soundEffects')}
+            </Text>
             <Toggle
               value={soundEnabled}
               onValueChange={toggleSound}
-              accessibilityLabel={t('settings.sound')}
+              accessibilityLabel={t('settings.soundEffects')}
               {...toggleColors}
             />
           </Row>
