@@ -3,7 +3,8 @@
  *
  * Sonuç kartında (ResultModal) tarih, yıldızlar, süre ve seri. Altında tek not: seri en
  * uzun seriyi geçtiyse "En uzun serin!", geçmediyse en uzun seri, ikisi de değilse
- * "Yeni bulmaca yarın". Düğmeler: Sonucu paylaş, Menüye dön.
+ * "Yeni bulmaca yarın". Ayın rozet kademesi bugün dolduysa rozet de gösterilir.
+ * Düğmeler: Sonucu paylaş, Menüye dön.
  */
 import { memo } from 'react';
 import { useRouter } from 'expo-router';
@@ -15,9 +16,11 @@ import {
   isNewLongestStreak,
   longestStreak,
 } from '../../engine/dailyResults';
+import { newBadgeTier } from '../../utils/badges';
 import { formatDayKey, formatDays } from '../../utils/dailyText';
 import { formatTime } from '../../utils/scoring';
 import { dailyShareHref } from '../../utils/shareText';
+import { BadgeAward } from '../badges/BadgeAward';
 import { Button } from '../ui/Button';
 import { ResultLink, ResultModal } from './ResultModal';
 import type { GameLevel, LevelResult } from '../../types/game';
@@ -39,6 +42,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
   const results = addDailyResult(saved, date, result);
   const streak = currentStreak(results, date);
   const longest = longestStreak(results);
+  const tier = newBadgeTier(results, date);
 
   const badge = isNewLongestStreak(results, date)
     ? { text: t('daily.newLongest'), highlight: true }
@@ -72,6 +76,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
         { value: formatDays(streak, t), label: t('daily.streak') },
       ]}
       badge={badge}
+      award={tier ? <BadgeAward month={Number(date.slice(5, 7))} tier={tier} /> : null}
       onClose={onClose}
     >
       <Button title={t('game.shareResult')} onPress={goShare} />

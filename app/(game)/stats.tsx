@@ -3,6 +3,7 @@
  *
  * - Günün bulmacası: keçe kartta seri (alev), en uzun seri, çözülen gün ve son 5 haftanın
  *   takvimi; çözülen her güne bir koyun oturur. Bugün çözülmediyse bulmacaya giden düğme.
+ * - Aylık rozetler: bu ayın ilerlemesi ve yıl yıl rozet rafı.
  * - Unvan: puan ve sonraki unvana ilerleme.
  * - Seviyeler: tamamlanan, yıldız, kusursuz; her zorlukta ilerleme, en iyi ve ortalama süre.
  *
@@ -20,6 +21,7 @@ import { useDailyStore } from '../../src/store/useDailyStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useUserStore } from '../../src/store/useUserStore';
 import { titleName } from '../../src/constants/titles';
+import { badgeShelf } from '../../src/utils/badges';
 import { formatDays } from '../../src/utils/dailyText';
 import { formatTime } from '../../src/utils/scoring';
 import {
@@ -30,6 +32,7 @@ import {
   type DifficultyStats,
 } from '../../src/utils/stats';
 import type { DailyResults } from '../../src/engine/dailyResults';
+import { BadgeShelf } from '../../src/components/stats/BadgeShelf';
 import { StreakCalendar } from '../../src/components/stats/StreakCalendar';
 import { Button } from '../../src/components/ui/Button';
 import { Icon } from '../../src/components/ui/Icon';
@@ -61,6 +64,7 @@ export default function StatsScreen() {
   const levels = useMemo(() => levelStats(completedLevels), [completedLevels]);
   const daily = dailyStats(results, today);
   const weeks = streakCalendar(results, today);
+  const shelf = useMemo(() => badgeShelf(results, today), [results, today]);
   const rank = titleProgress(totalPoints);
 
   return (
@@ -118,6 +122,8 @@ export default function StatsScreen() {
             />
           ) : null}
         </View>
+
+        <BadgeShelf shelf={shelf} />
 
         {/* ── Unvan ── */}
         <View style={[styles.card, { backgroundColor: card.background }]}>
