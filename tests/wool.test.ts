@@ -1,0 +1,82 @@
+/// <reference types="node" />
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MEADOW_ITEMS, meadowPrice } from '../src/constants/meadow';
+import type { DailyResults } from '../src/engine/dailyResults';
+import type { LevelResult } from '../src/types/game';
+import {
+  DAILY_WOOL,
+  dailyWool,
+  earnedWool,
+  freePlayWool,
+  levelWool,
+  levelWoolGain,
+  woolBalance,
+} from '../src/utils/wool';
+
+const level = (stars: 0 | 1 | 2 | 3): LevelResult => ({ stars, time: 60, hintsUsed: 0, score: stars * 10 });
+const day = { time: 60, stars: 3 as const, hintsUsed: 0 };
+
+test('mera: 18 parça, toplam 1600 yün, aşama toplamları karar kaydındaki gibi', () => {
+  assert.equal(MEADOW_ITEMS.length, 18);
+  assert.equal(new Set(MEADOW_ITEMS.map((item) => item.id)).size, 18);
+  assert.equal(MEADOW_ITEMS.reduce((sum, item) => sum + item.price, 0), 1600);
+  const byStage = [1, 2, 3, 4].map((stage) =>
+    MEADOW_ITEMS.filter((item) => item.stage === stage).reduce((sum, item) => sum + item.price, 0),
+  );
+  assert.deepEqual(byStage, [160, 420, 480, 540]);
+  assert.equal(meadowPrice('kaval'), 135);
+  assert.equal(meadowPrice('yok'), undefined);
+});
+
+test('seviye yünü yalnızca 1-300 numaralı seviyelerin en iyi yıldızı', () => {
+  assert.equal(levelWool({}), 0);
+  assert.equal(levelWool({ '1': level(3), '2': level(1), '300': level(2) }), 6);
+  // 300'ün dışı ve bozuk anahtarlar sayılmaz
+  assert.equal(levelWool({ '0': level(3), '301': level(3), '01': level(3), abc: level(3), '1.5': level(3), '200000': level(3) }), 0);
+  const all: Record<string, LevelResult> = {};
+  for (let id = 1; id <= 320; id++) all[String(id)] = level(3);
+  assert.equal(levelWool(all), 900);
+});
+
+test('günün bulmacası yünü: geçerli gün başına 5', () => {
+  const results: DailyResults = { '2026-12-01': day, '2026-12-02': day, bozuk: day, '2026-02-30': day };
+  assert.equal(dailyWool(results), 2 * DAILY_WOOL);
+  assert.equal(dailyWool({}), 0);
+});
+
+test('serbest oyun yünü tahta boyuna göre', () => {
+  assert.equal(
+    freePlayWool({
+      '6-easy': { solved: 3, bestTime: 40 },
+      '8-hard': { solved: 2, bestTime: 90 },
+      '10-medium': { solved: 1, bestTime: 300 },
+      '08-hard': { solved: 50, bestTime: 1 },
+    }),
+    3 * 2 + 2 * 4 + 1 * 6,
+  );
+});
+
+test('kazanılan yün üç kaynağın toplamı', () => {
+  assert.equal(
+    earnedWool({ completedLevels: { '1': level(3) } }, { '2026-12-01': day }, { '10-hard': { solved: 1, bestTime: 99 } }),
+    3 + 5 + 6,
+  );
+});
+
+test('bakiye: alınan parçalar düşülür, aynı parça bir kez, bilinmeyen sayılmaz, en az 0', () => {
+  assert.equal(woolBalance(500, []), 500);
+  assert.equal(woolBalance(500, ['fence', 'barn']), 500 - 40 - 70);
+  assert.equal(woolBalance(500, ['fence', 'fence']), 460);
+  assert.equal(woolBalance(500, ['yok']), 500);
+  assert.equal(woolBalance(30, ['rainbow']), 0);
+});
+
+test('seviye sonucu yalnızca en iyi yıldız artınca yün kazandırır', () => {
+  assert.equal(levelWoolGain(12, 0, 3), 3);
+  assert.equal(levelWoolGain(12, 1, 3), 2);
+  assert.equal(levelWoolGain(12, 3, 3), 0);
+  assert.equal(levelWoolGain(12, 3, 1), 0);
+  assert.equal(levelWoolGain(301, 0, 3), 0);
+  assert.equal(levelWoolGain(0, 0, 3), 0);
+});
