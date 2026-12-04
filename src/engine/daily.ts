@@ -13,17 +13,17 @@
  * UTC gece yarıları üzerinden sayılır; yaz saati geçişinde bir gün 23 ya da 25 saat
  * sürse de gün numarası tam sayıdır.
  */
-import type { Difficulty, GameLevel, Grid, RawGrid } from '../types/game';
+import type { Difficulty, GameLevel, RawGrid } from '../types/game';
 import { DIFFICULTIES, GRID_SIZE } from '../constants/difficulties';
+import { FREE_PLAY_ID_BASE } from './freePlay';
 import { carvePuzzle, generateSolution } from './generator';
-import { findHint } from './hint';
 import { createRng } from './random';
-import { buildGridFromRaw } from './validator';
+import { solvableByLogic } from './solvable';
 
 const DAY_MS = 86_400_000;
 const KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Günün bulmacalarının seviye numaraları bundan başlar; 1-300 seviyelerle karışmaz */
+/** Günün bulmacalarının seviye numaraları bundan başlar; 1-300 seviyelerle karışmaz, serbest oyunun numaralarından önce biter */
 export const DAILY_ID_BASE = 100_000;
 
 /** Haftanın gününe göre zorluk (0 = Pazar, Date.getUTCDay sırası) */
@@ -76,22 +76,12 @@ export function dailyDifficulty(day: number): Difficulty {
   return WEEKDAY_DIFFICULTY[weekdayOf(day)];
 }
 
+/**
+ * Günün bulmacası numarası mı? Üst sınır şart: eski kayıtları silen clearOldDailyGames
+ * serbest oyunun yarım bulmacalarını günlük sanıp silmesin.
+ */
 export function isDailyLevelId(id: number): boolean {
-  return Number.isInteger(id) && id >= DAILY_ID_BASE;
-}
-
-/** Bulmaca, cevap açmadan yalnızca ipucu motorunun mantık adımlarıyla çözülebiliyor mu? */
-function solvableByLogic(puzzle: RawGrid, solution: RawGrid): boolean {
-  let grid: Grid = buildGridFromRaw(puzzle);
-  for (;;) {
-    const hint = findHint(grid, solution);
-    if (hint === null) return true;
-    if (hint.kind === 'wrong' || hint.kind === 'reveal') return false;
-    const { row, col, value } = hint;
-    grid = grid.map((cells) =>
-      cells.map((cell) => (cell.row === row && cell.col === col ? { ...cell, value } : cell)),
-    );
-  }
+  return Number.isInteger(id) && id >= DAILY_ID_BASE && id < FREE_PLAY_ID_BASE;
 }
 
 /** Mantıkla çözülebilen bulmaca bu kadar denemede çıkmazsa ilk tek çözümlü bulmaca alınır */
