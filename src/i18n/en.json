@@ -97,6 +97,7 @@
     "progress": "{{month}}: {{solved}}/{{target}} days",
     "toNext": "{{days}} to go for {{tier}}",
     "complete": "Every day this month is solved.",
+    "outOfReach": "Not enough days are left this month for a higher badge.",
     "cellEarned": "{{month}} {{year}}: {{tier}} badge, {{days}}",
     "cellNone": "{{month}} {{year}}: no badge, {{days}}",
     "cellFuture": "{{month}} {{year}}: not yet",

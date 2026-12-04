@@ -97,6 +97,7 @@
     "progress": "{{month}}: {{solved}}/{{target}} gün",
     "toNext": "{{tier}} rozet için {{days}} daha",
     "complete": "Bu ayın bütün günleri çözüldü.",
+    "outOfReach": "Bu ay daha yüksek bir rozete yetecek gün kalmadı.",
     "cellEarned": "{{month}} {{year}}: {{tier}} rozet, {{days}}",
     "cellNone": "{{month}} {{year}}: rozet yok, {{days}}",
     "cellFuture": "{{month}} {{year}}: henüz gelmedi",

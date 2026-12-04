@@ -5,6 +5,7 @@ import type { DailyResults } from '../src/engine/dailyResults';
 import {
   badgeShelf,
   badgeTier,
+  currentShelfMonth,
   daysInMonth,
   monthlyBadges,
   newBadgeTier,
@@ -39,10 +40,37 @@ test('kademe sınırları: 9 gün yok, 10 bronz, 19 bronz, 20 gümüş, bütün 
 });
 
 test('sıradaki kademe ve hedef gün', () => {
-  assert.deepEqual(nextTier(4, 31), { tier: 'bronze', target: 10 });
-  assert.deepEqual(nextTier(10, 31), { tier: 'silver', target: 20 });
-  assert.deepEqual(nextTier(20, 30), { tier: 'gold', target: 30 });
-  assert.equal(nextTier(31, 31), null);
+  assert.deepEqual(nextTier(4, 31, 27), { tier: 'bronze', target: 10 });
+  assert.deepEqual(nextTier(10, 31, 21), { tier: 'silver', target: 20 });
+  assert.deepEqual(nextTier(20, 30, 10), { tier: 'gold', target: 30 });
+  assert.equal(nextTier(31, 31, 0), null);
+});
+
+test('kalan günler yetmeyen kademe vaat edilmez', () => {
+  // 25 Aralık, bugün çözülmedi: 25-31 arası 7 gün kaldı
+  assert.equal(nextTier(22, 31, 7), null);
+  assert.equal(nextTier(12, 31, 7), null);
+  assert.deepEqual(nextTier(13, 31, 7), { tier: 'silver', target: 20 });
+  assert.deepEqual(nextTier(24, 31, 7), { tier: 'gold', target: 31 });
+});
+
+test('raf: bu ayın kalan günleri bugünün çözülüp çözülmediğine bakar', () => {
+  const notYet = badgeShelf(days('2026-12', 22), '2026-12-25')[0].months[11];
+  assert.equal(notYet.daysLeft, 7);
+  const solvedToday = badgeShelf({ ...days('2026-12', 22), '2026-12-25': solved }, '2026-12-25')[0].months[11];
+  assert.equal(solvedToday.daysLeft, 6);
+  const months = badgeShelf({}, '2026-06-15')[0].months;
+  assert.equal(months[4].daysLeft, 0);
+  assert.equal(months[6].daysLeft, 31);
+});
+
+test('raf: sonraki yıla ait bir gün bu ayı gizlemez', () => {
+  const shelf = badgeShelf({ '2027-01-01': solved, ...days('2026-12', 5) }, '2026-12-31');
+  assert.equal(shelf[0].year, 2027);
+  const current = currentShelfMonth(shelf);
+  assert.equal(current?.year, 2026);
+  assert.equal(current?.month, 12);
+  assert.equal(current?.solvedDays, 5);
 });
 
 test('aylık rozetler ay ay sayılır, bozuk anahtarlar atılır', () => {

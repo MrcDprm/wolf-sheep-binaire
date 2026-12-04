@@ -27,12 +27,25 @@ export function badgeTier(solvedDays: number, monthDays: number): BadgeTier | nu
   return null;
 }
 
-/** Sıradaki kademe ve onun için gereken gün; altın alındıysa null */
-export function nextTier(solvedDays: number, monthDays: number): { tier: BadgeTier; target: number } | null {
-  if (solvedDays < BRONZE_DAYS) return { tier: 'bronze', target: BRONZE_DAYS };
-  if (solvedDays < SILVER_DAYS) return { tier: 'silver', target: SILVER_DAYS };
-  if (solvedDays < monthDays) return { tier: 'gold', target: monthDays };
-  return null;
+/**
+ * Sıradaki kademe ve onun için gereken gün. Geçmiş günler oynanamadığı için ayın kalan
+ * günleri yetmiyorsa null: ulaşılamayacak bir kademe vaat edilmez. Altın alındıysa da null.
+ * Sıradaki kademeye yetmeyen gün ondan yüksek kademelere de yetmez.
+ */
+export function nextTier(
+  solvedDays: number,
+  monthDays: number,
+  daysLeft: number,
+): { tier: BadgeTier; target: number } | null {
+  const next =
+    solvedDays < BRONZE_DAYS
+      ? { tier: 'bronze' as const, target: BRONZE_DAYS }
+      : solvedDays < SILVER_DAYS
+        ? { tier: 'silver' as const, target: SILVER_DAYS }
+        : solvedDays < monthDays
+          ? { tier: 'gold' as const, target: monthDays }
+          : null;
+  return next && solvedDays + daysLeft >= next.target ? next : null;
 }
 
 /** "2026-12" biçiminde ay anahtarı; gün anahtarı bozuksa null */
@@ -74,6 +87,8 @@ export type MonthState = 'past' | 'current' | 'future';
 
 export interface ShelfMonth extends MonthBadge {
   state: MonthState;
+  /** Bu ay içinde daha çözülebilecek gün: bugün çözülmediyse bugün de sayılır; geçmiş ayda 0 */
+  daysLeft: number;
 }
 
 export interface ShelfYear {
@@ -104,9 +119,23 @@ export function badgeShelf(results: DailyResults, today: string): ShelfYear[] {
         const solvedDays = counts.get(key) ?? 0;
         const monthDays = daysInMonth(year, month);
         const state: MonthState = key < todayMonth ? 'past' : key === todayMonth ? 'current' : 'future';
-        return { year, month, solvedDays, monthDays, tier: badgeTier(solvedDays, monthDays), state };
+        const daysLeft =
+          state === 'past'
+            ? 0
+            : state === 'future'
+              ? monthDays
+              : monthDays - Number(today.slice(8, 10)) + (results[today] === undefined ? 1 : 0);
+        return { year, month, solvedDays, monthDays, tier: badgeTier(solvedDays, monthDays), state, daysLeft };
       }),
     }));
+}
+
+/**
+ * Raftaki bu ay. İlk yıl her zaman bu yıl değildir: saat ileri alınıp sonraki yılın bir günü
+ * çözüldüyse o yıl en üstte durur; bu ay bütün raf içinde aranır.
+ */
+export function currentShelfMonth(shelf: ShelfYear[]): ShelfMonth | undefined {
+  return shelf.flatMap((year) => year.months).find((month) => month.state === 'current');
 }
 
 /**
