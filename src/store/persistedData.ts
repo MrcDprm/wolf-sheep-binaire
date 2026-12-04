@@ -39,7 +39,9 @@ function levelResultFrom(value: unknown): LevelResult | null {
     stars,
     // Bozuk süre en uzun süre sayılır: sonraki çözüm rekor olur, kayıt kendiliğinden düzelir
     time: isIntIn(value.time, 0, MAX_TIME) ? value.time : MAX_TIME,
-    score: isCount(value.score) ? value.score : STAR_POINTS[stars],
+    // Puan yıldızdan türer; ayrı onarılırsa ikisi çelişebilir, birleştirme puana bakarken
+    // seviye yünü yıldıza bakar. Bu yüzden kayıttaki puan değil yıldızın puanı alınır.
+    score: STAR_POINTS[stars],
     hintsUsed: isIntIn(value.hintsUsed, 0, MAX_HINTS) ? value.hintsUsed : 0,
   };
   if (isIntIn(value.bestTime, 0, MAX_TIME)) result.bestTime = value.bestTime;

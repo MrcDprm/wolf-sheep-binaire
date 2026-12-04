@@ -81,6 +81,26 @@ test('seviye sonuçları: geçersiz anahtar atılır, bozuk alan onarılır, sev
   assert.equal(profile.totalPoints, 8);
 });
 
+test('seviye sonucu: puan her zaman yıldızdan türer, ikisi çelişemez', () => {
+  const profile = userProfileFrom(
+    fromDisk({
+      completedLevels: {
+        '1': { stars: '3', time: 10, hintsUsed: 0, score: 12 },
+        '2': { stars: 3, time: 10, hintsUsed: 0, score: 0 },
+        '3': { stars: 1, time: 10, hintsUsed: 2, score: 99 },
+      },
+    }),
+  );
+  assert.deepEqual(
+    ['1', '2', '3'].map((id) => [profile.completedLevels![id].stars, profile.completedLevels![id].score]),
+    [
+      [0, 0],
+      [3, 12],
+      [1, 4],
+    ],
+  );
+});
+
 test('ayarlar: kapatılan müzik kayıttan okununca kapalı kalır', () => {
   // Alan denetim listesinde olmasaydı atılırdı ve müzik uygulama açılınca geri gelirdi
   assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: false, soundEnabled: true })), {
