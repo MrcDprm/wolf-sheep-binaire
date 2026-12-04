@@ -2,8 +2,8 @@
  * Ay rozetlerinin çizimleri
  *
  * Her ayın kendi çizimi var; mevsimle ilgili, dini ya da resmi bir güne bağlı değil.
- * Çizimler 100x100'lük alanda, merkezden en fazla 45 birim uzakta durur: madalyonun
- * yuvarlak iç yüzüne sığar.
+ * Çizimler 100x100'lük alanda, merkezde durur. Madalyon çizimi yuvarlak iç yüzüyle kırpar;
+ * kenara yakın bir uç taşsa da halkaya binmez.
  *
  * Her şekil rengini `paint` üzerinden alır. Kazanılmamış rozette paint bütün renkleri
  * tek bir griye çevirir ve çizim silüete döner.
@@ -67,13 +67,13 @@ function February(p: Paint) {
   return (
     <>
       <Path
-        d="M18 12 L38 30 L62 30 L82 12 L80 50 L50 84 L20 50 Z"
+        d="M24 16 L38 30 L62 30 L76 16 L80 50 L50 84 L20 50 Z"
         fill={p(palette.slate)}
         stroke={p(palette.slateEdge)}
         strokeWidth={3}
         strokeLinejoin="round"
       />
-      <Path d="M25 23 L34 31 L27 38 Z M75 23 L66 31 L73 38 Z" fill={p(palette.slateDark)} />
+      <Path d="M28 25 L35 31 L29 37 Z M72 25 L65 31 L71 37 Z" fill={p(palette.slateDark)} />
       <Path d="M35 54 L50 47 L65 54 L50 78 Z" fill={p(palette.muzzle)} />
       <Path d="M32 44 L42 42 L39 48 Z M68 44 L58 42 L61 48 Z" fill={p(palette.straw)} />
       <Path d="M45 59 L55 59 L50 65 Z" fill={p(palette.slateDark)} />

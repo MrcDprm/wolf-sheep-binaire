@@ -43,7 +43,7 @@ export function BadgeAward({ month, tier }: { month: number; tier: BadgeTier }) 
 
   return (
     <Animated.View style={[styles.award, style]} accessible accessibilityLabel={text} accessibilityLiveRegion="polite">
-      <MonthBadge month={month} tier={tier} size={64} />
+      <MonthBadge month={month} tier={tier} size={64} dark={dayPhase.dark} />
       <Text style={[styles.text, { color: card.text }]}>{text}</Text>
     </Animated.View>
   );

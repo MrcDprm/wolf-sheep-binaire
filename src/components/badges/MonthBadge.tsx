@@ -4,10 +4,10 @@
  * Kademe dış halkanın rengidir: bronz, gümüş, altın aynı çizimin çerçevesi.
  * Kazanılmamış rozet gri silüettir; çizim aynı kalır, her şekli tek renge döner.
  * Rozet süstür, ekran okuyucuya açıklamayı onu içeren satır verir.
+ * Gün dilimi (`dark`) dışarıdan gelir: rafta onlarca rozet her biri kendi saatini kurmasın.
  */
 import { memo } from 'react';
-import Svg, { Circle, G } from 'react-native-svg';
-import { useDayPhase } from '../../hooks/useDayPhase';
+import Svg, { Circle, ClipPath, Defs, G } from 'react-native-svg';
 import { cardColors, palette } from '../../theme';
 import type { BadgeTier } from '../../utils/badges';
 import { MONTH_DRAWINGS, type Paint } from './monthDrawings';
@@ -35,14 +35,17 @@ interface MonthBadgeProps {
   /** Kazanılmadıysa null: gri silüet */
   tier: BadgeTier | null;
   size: number;
+  /** Gece renkleri: yalnızca silüeti etkiler */
+  dark: boolean;
 }
 
-function MonthBadgeComponent({ month, tier, size }: MonthBadgeProps) {
-  const dayPhase = useDayPhase();
+function MonthBadgeComponent({ month, tier, size, dark }: MonthBadgeProps) {
   const drawing = MONTH_DRAWINGS[month - 1];
   if (!drawing) return null;
 
-  const silhouette = dayPhase.dark ? SILHOUETTE.dark : SILHOUETTE.light;
+  const silhouette = dark ? SILHOUETTE.dark : SILHOUETTE.light;
+  // Aynı aydaki rozetlerin kırpma dairesi aynıdır; kimliğin tekrarlanması sorun olmaz
+  const clipId = `badge-face-${month}`;
   const rim = tier ? TIER_COLORS[tier] : { face: silhouette.rim, edge: silhouette.rim };
   const face = tier ? cardColors(false).background : silhouette.face;
   const paint: Paint = tier ? asIs : () => silhouette.shape;
@@ -50,9 +53,16 @@ function MonthBadgeComponent({ month, tier, size }: MonthBadgeProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Circle cx={50} cy={50} r={47} fill={rim.face} stroke={rim.edge} strokeWidth={3} />
+      <Defs>
+        <ClipPath id={clipId}>
+          <Circle cx={50} cy={50} r={38} />
+        </ClipPath>
+      </Defs>
       <Circle cx={50} cy={50} r={38} fill={face} />
-      {/* Çizim 100x100'den iç yüze ölçeklenir: merkezden 45 birim, 0.8 katıyla 36 olur, 38'lik yüze sığar */}
-      <G transform="translate(10 10) scale(0.8)">{drawing(paint)}</G>
+      {/* Çizim 100x100'den iç yüze 0.8 katıyla ölçeklenir ve iç yüzle kırpılır */}
+      <G clipPath={`url(#${clipId})`}>
+        <G transform="translate(10 10) scale(0.8)">{drawing(paint)}</G>
+      </G>
     </Svg>
   );
 }
