@@ -206,7 +206,8 @@
   "settings": {
     "title": "Settings",
     "language": "Language",
-    "sound": "Sound",
+    "music": "Music",
+    "soundEffects": "Sound effects",
     "haptic": "Haptic",
     "timeLimit": "Time limit",
     "reminder": "Daily reminder",
