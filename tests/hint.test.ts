@@ -129,7 +129,7 @@ test('ipucu gerekçesi cümleye çevrilir (İngilizcede tekil/çoğul)', async (
   const { describeHint } = await import('../src/utils/hintText');
   const en: Record<string, string> = {
     'hintReason.pair': '{{line}} has two {{animals}} side by side, so a {{other}} goes next to them.',
-    'hintReason.balance': '{{line}} already has 3 {{animals}}, so the remaining cells are {{others}}.',
+    'hintReason.balance': '{{line}} already has {{half}} {{animals}}, so the remaining cells are {{others}}.',
     'hintReason.row': 'Row {{n}}',
     'hintReason.col': 'Column {{n}}',
     'hintReason.wolf': 'wolf',
@@ -141,6 +141,10 @@ test('ipucu gerekçesi cümleye çevrilir (İngilizcede tekil/çoğul)', async (
   const t = (key: string, vars?: Record<string, string | number>) =>
     (en[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, k) => String(vars?.[k] ?? ''));
   const pair = findHint(board(['KK....', '......', '......', '......', '......', '......']), SOLUTION)!;
-  assert.equal(describeHint(pair, t), 'Row 1 has two wolves side by side, so a sheep goes next to them.');
-  assert.equal(describeHint({ kind: 'wrong', row: 0, col: 0 }, t), 'wrong');
+  assert.equal(describeHint(pair, t, 6), 'Row 1 has two wolves side by side, so a sheep goes next to them.');
+  assert.equal(describeHint({ kind: 'wrong', row: 0, col: 0 }, t, 6), 'wrong');
+  // Sayı tahtanın yarısıdır: 8×8'de bir sütunda 4 kurt olunca kalanlar koyun
+  const balance = { kind: 'balance' as const, row: 5, col: 1, value: 2 as const, reasons: [], line: { axis: 'col' as const, index: 1 } };
+  assert.equal(describeHint(balance, t, 8), 'Column 2 already has 4 wolves, so the remaining cells are sheep.');
+  assert.equal(describeHint(balance, t, 6), 'Column 2 already has 3 wolves, so the remaining cells are sheep.');
 });

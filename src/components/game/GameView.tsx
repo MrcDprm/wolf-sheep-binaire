@@ -87,9 +87,9 @@ export function GameView({ engine, title, onClose, children, placeholder }: Game
       ? t('errors.tripleSheep')
       : triples.wolf
         ? t('errors.tripleWolf')
-        : t('errors.balance');
+        : t('errors.balance', { half: grid.length / 2 });
   // Aynı satırda son ipucunun gerekçesi öne geçer (bir sonraki hamlede kalkar)
-  const hintMessage = lastHint ? describeHint(lastHint, t) : '';
+  const hintMessage = lastHint ? describeHint(lastHint, t, grid.length) : '';
 
   // Süre sınırı açıkken geri sayar, kapalıyken ileri; sona yaklaşınca ve dolunca kırmızı
   const clock = formatTime(secondsLeft ?? elapsedSeconds);
