@@ -30,7 +30,7 @@ Seçenek 2. Menüde yeni Serbest oyun girişi.
 - Ölçüm, 2026-12-03, Node: her boyutta Zor için 30'ar bulmaca üretildi, hepsi en fazla 2 denemede tahminsiz çözülebilir çıktı. Süreler 6×6 en fazla 5 ms, 8×8 en fazla 16 ms, 10×10 ortanca 27 ms ve en fazla 125 ms. Telefon birkaç kat yavaş olabileceği için üretim ekran açıldıktan sonraki karede yapılır, bu sırada kısa bir yükleniyor görünümü gösterilir.
 
 ## İsimler
-- Ekran: `app/(game)/free-play.tsx` seçim, `app/(game)/free-play/[key].tsx` oyun.
+- Ekran: `app/(game)/free-play/index.tsx` seçim, `app/(game)/free-play/[key].tsx` oyun. Serbest oyunun iki ekranı aynı klasörde durur; adres yine `/free-play`.
 - Motor: `src/engine/freePlay.ts`: `createFreePlayLevel(size, difficulty, seed)`, `freePlayLevelId`, `isFreePlayLevelId`, `FREE_PLAY_ID_BASE`, `FREE_PLAY_DIFFICULTY_NUMBER`.
 - `GameLevel` alanı: `freePlay?: { size: BoardSize; difficulty: FreePlayDifficulty; seed: number }`.
 - Tür: `BoardSize = 6 | 8 | 10`, `FreePlayDifficulty = 'easy' | 'medium' | 'hard'`.
