@@ -4,16 +4,26 @@
  * Her boyut (6×6, 8×8, 10×10) bir satır, satırda Kolay, Orta ve Zor karoları.
  * Karoda o tahtada çözülen bulmaca sayısı ve en iyi süre yazar.
  * Yarım kalan bulmacası olan karo saman sarısıdır, adının yanında devam simgesi durur.
- * Kayıt yüklenmeden sayılar gösterilmez (bir an boş görünüp değişmesin).
+ * Yarım sayılmak için tohum yetmez, tahtada bir hamle de kaydedilmiş olmalı: yalnızca açılıp
+ * kapatılan tahta yarım görünmez (aynı bulmaca yine de geri gelir).
+ * Kayıtlar yüklenmeden sayılar gösterilmez, ne yazıyla ne ekran okuyucuya (bir an boş
+ * görünüp değişmesin).
  */
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useDayPhase } from '../../../src/hooks/useDayPhase';
 import { useFreePlayHydrated } from '../../../src/hooks/useFreePlayHydrated';
+import { useSavedGamesHydrated } from '../../../src/hooks/useSavedGamesHydrated';
 import { useTranslation } from '../../../src/i18n';
 import { useFreePlayStore } from '../../../src/store/useFreePlayStore';
-import { BOARD_SIZES, FREE_PLAY_DIFFICULTIES, freePlayKey } from '../../../src/engine/freePlay';
+import { useSavedGamesStore } from '../../../src/store/useSavedGamesStore';
+import {
+  BOARD_SIZES,
+  FREE_PLAY_DIFFICULTIES,
+  freePlayKey,
+  freePlayLevelId,
+} from '../../../src/engine/freePlay';
 import { formatTime } from '../../../src/utils/scoring';
 import { IconButton } from '../../../src/components/ui/IconButton';
 import { Icon } from '../../../src/components/ui/Icon';
@@ -66,22 +76,27 @@ function BoardTile({ size, difficulty }: { size: BoardSize; difficulty: FreePlay
   const router = useRouter();
   const t = useTranslation();
   const dayPhase = useDayPhase();
-  const ready = useFreePlayHydrated();
+  const freePlayReady = useFreePlayHydrated();
+  const savesReady = useSavedGamesHydrated();
+  const ready = freePlayReady && savesReady;
   const key = freePlayKey(size, difficulty);
   const record = useFreePlayStore((s) => s.records[key]);
-  const inProgress = useFreePlayStore((s) => s.seeds[key] !== undefined);
+  const hasSeed = useFreePlayStore((s) => s.seeds[key] !== undefined);
+  const hasMoves = useSavedGamesStore((s) => s.games[String(freePlayLevelId(size, difficulty))] !== undefined);
+  const inProgress = ready && hasSeed && hasMoves;
 
   const name = t(`difficulty.${difficulty}`);
   const solvedText = record ? t('freePlay.solved', { count: record.solved }) : t('freePlay.notYet');
   const label = [
-    t('freePlay.tileLabel', { board: t('freePlay.board', { size }), difficulty: name, solved: solvedText }),
-    record ? t('freePlay.tileBest', { time: formatTime(record.bestTime) }) : null,
-    ready && inProgress ? t('freePlay.tileInProgress') : null,
+    t('freePlay.tileLabel', { board: t('freePlay.board', { size }), difficulty: name }),
+    ready ? solvedText : null,
+    ready && record ? t('freePlay.tileBest', { time: formatTime(record.bestTime) }) : null,
+    inProgress ? t('freePlay.tileInProgress') : null,
   ]
     .filter(Boolean)
     .join(', ');
 
-  const highlight = ready && inProgress;
+  const highlight = inProgress;
   const face = highlight ? palette.straw : dayPhase.surface;
   const edge = highlight ? palette.strawEdge : dayPhase.surfaceEdge;
   const text = highlight ? palette.ink : dayPhase.text;

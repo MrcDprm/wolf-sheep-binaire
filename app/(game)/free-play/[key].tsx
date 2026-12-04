@@ -71,7 +71,8 @@ export default function FreePlayScreen() {
     return <Waiting size={board.size} difficulty={board.difficulty} onClose={() => router.back()} />;
   }
 
-  return <FreePlayGame boardKey={key} size={board.size} difficulty={board.difficulty} />;
+  // Anahtar değişirse oyun baştan kurulur: tohum ve bulmaca bir tahtadan ötekine geçmesin
+  return <FreePlayGame key={key} boardKey={key} size={board.size} difficulty={board.difficulty} />;
 }
 
 /** Kayıtlar yüklenirken: üst çubuk ve tahtanın yerinde kısa yazı */
