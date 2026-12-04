@@ -11,6 +11,7 @@ import {
   freePlayClues,
   freePlayKey,
   freePlayLevelId,
+  generateLogicPuzzle,
   isFreePlayLevelId,
   isValidSeed,
   newSeed,
@@ -18,6 +19,9 @@ import {
 } from '../src/engine/freePlay';
 import { addFreePlayResult, freePlayDataFrom, withSolvedPuzzle } from '../src/engine/freePlayRecords';
 import { countSolutions } from '../src/engine/generator';
+import { createRng } from '../src/engine/random';
+import { createSnapshot, restoreSnapshot } from '../src/engine/savedGame';
+import { buildGridFromRaw } from '../src/engine/validator';
 import { solvableByLogic } from '../src/engine/solvable';
 
 const fromDisk = (value: unknown) => JSON.parse(JSON.stringify(value));
@@ -121,6 +125,63 @@ test('ilk denemesi tahmin gerektiren tohumda da tahminsiz bulmaca verilir', () =
     const level = createFreePlayLevel(size, 'hard', seed);
     assert.equal(solvableByLogic(level.puzzle, level.solution), true, `${size}-hard-${seed}`);
   }
+});
+
+test('taş sayısında bulmaca çıkmazsa açık taş artırılır ve döngü biter', () => {
+  // 6×6'da 4 açık taşla tek çözümlü bulmaca olmuyor; üretici taşı artırmak zorunda
+  for (const seed of [1, 2, 3]) {
+    const { puzzle, solution, clues } = generateLogicPuzzle(6, 4, createRng(seed));
+    assert.ok(clues > 4, `tohum ${seed}: ${clues}`);
+    assert.equal(puzzle.flat().filter((v) => v !== 0).length, clues);
+    assert.equal(solvableByLogic(puzzle, solution), true);
+  }
+  // Tam açık tahtadan başlasa da biter
+  const full = generateLogicPuzzle(6, 36, createRng(9));
+  assert.equal(full.clues, 36);
+});
+
+/** Tahtayı satır satır "1010/..." biçiminde yazar */
+const encode = (grid: number[][]) => grid.map((row) => row.join('')).join('/');
+
+test('tohumdan çıkan bulmaca sürümler arasında değişmez', () => {
+  // Yarım bulmaca yalnızca tohumla saklanıyor: üretici değişirse oyuncunun yarım tahtası kaybolur.
+  // Bu test kırılırsa üretim bilerek mi değişti, karar verilmeli.
+  const golden = [
+    [6, 'hard', 13, '101020/000020/110000/000010/112000/000002', '121221/221121/112212/221211/112122/212112'],
+    [
+      8,
+      'medium',
+      42,
+      '10010022/10210001/01001000/00002012/00220000/00010202/22000000/21022000',
+      '12112122/12211221/21221211/22112112/11221221/11212212/22121121/21122112',
+    ],
+    [
+      10,
+      'hard',
+      777,
+      '0001020000/0120020002/2000001020/2010000000/0000100020/1002000001/0200001000/2001000102/0010021022/0202001000',
+      '1221122112/1121122122/2112211221/2211212211/1121122122/1122121221/2212211211/2121212112/1212121122/2212211211',
+    ],
+  ] as const;
+  for (const [size, difficulty, seed, puzzle, solution] of golden) {
+    const level = createFreePlayLevel(size, difficulty, seed);
+    assert.equal(encode(level.puzzle), puzzle, `${size}-${difficulty}-${seed}`);
+    assert.equal(encode(level.solution), solution, `${size}-${difficulty}-${seed}`);
+  }
+});
+
+test('yarım tahta aynı tohumla yeniden üretilen bulmacada açılır, başka tohumda açılmaz', () => {
+  const level = createFreePlayLevel(8, 'hard', 4242);
+  const grid = buildGridFromRaw(level.puzzle);
+  const empty = grid.flat().find((cell) => !cell.isLocked)!;
+  grid[empty.row][empty.col] = { ...empty, value: level.solution[empty.row][empty.col] };
+  const saved = createSnapshot(level, grid, 95, 0);
+
+  const again = restoreSnapshot(createFreePlayLevel(8, 'hard', 4242), saved);
+  assert.ok(again);
+  assert.equal(again.elapsedSeconds, 95);
+  assert.equal(again.grid[empty.row][empty.col].value, level.solution[empty.row][empty.col]);
+  assert.equal(restoreSnapshot(createFreePlayLevel(8, 'hard', 4243), saved), null);
 });
 
 test('kayıt: bozuk alanlar atılır, sağlamlar kalır', () => {
