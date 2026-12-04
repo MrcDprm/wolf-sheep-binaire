@@ -21,13 +21,17 @@ export const LAST_WOOL_LEVEL = 300;
 export const DAILY_WOOL = 5;
 export const FREE_PLAY_WOOL: Record<BoardSize, number> = { 6: 2, 8: 4, 10: 6 };
 
+/** Yün veren seviye mi: 1-300 arası tam sayı */
+export function isWoolLevel(id: number): boolean {
+  return Number.isInteger(id) && id >= 1 && id <= LAST_WOOL_LEVEL;
+}
+
 /** Seviye yünü: 1-300 arası seviyelerin en iyi yıldızları. Başka anahtar sayılmaz. */
 export function levelWool(completedLevels: Record<string, LevelResult>): number {
   let wool = 0;
   for (const [key, result] of Object.entries(completedLevels)) {
-    const id = Number(key);
-    if (String(id) !== key || !Number.isInteger(id) || id < 1 || id > LAST_WOOL_LEVEL) continue;
-    wool += result.stars;
+    // "05" gibi anahtar sayılmaz: kayıt anahtarları seviye numarasının kendisidir
+    if (String(Number(key)) === key && isWoolLevel(Number(key))) wool += result.stars;
   }
   return wool;
 }
@@ -68,6 +72,6 @@ export function woolBalance(earned: number, ownedIds: readonly string[]): number
 
 /** Bir seviye sonucunun kazandırdığı yün: yalnızca en iyi yıldızın artışı */
 export function levelWoolGain(levelId: number, previousStars: number, stars: number): number {
-  if (!Number.isInteger(levelId) || levelId < 1 || levelId > LAST_WOOL_LEVEL) return 0;
+  if (!isWoolLevel(levelId)) return 0;
   return Math.max(0, stars - previousStars);
 }
