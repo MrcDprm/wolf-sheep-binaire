@@ -120,6 +120,7 @@ export default function DailyScreen() {
           level={level}
           stars={solved.stars}
           time={solved.time}
+          hintsUsed={solved.hintsUsed}
           streak={currentStreak(results, date)}
         />
       ) : null}
@@ -131,11 +132,13 @@ function SolvedSummary({
   level,
   stars,
   time,
+  hintsUsed,
   streak,
 }: {
   level: GameLevel;
   stars: 0 | 1 | 2 | 3;
   time: number;
+  hintsUsed: number;
   streak: number;
 }) {
   const router = useRouter();
@@ -145,7 +148,7 @@ function SolvedSummary({
 
   const share = () =>
     router.push(
-      `/share-result?daily=${level.dailyDate}&stars=${stars}&time=${time}&streak=${streak}`,
+      `/share-result?daily=${level.dailyDate}&stars=${stars}&time=${time}&hints=${hintsUsed}&streak=${streak}`,
     );
 
   return (

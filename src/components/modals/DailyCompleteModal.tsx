@@ -48,7 +48,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
   const goShare = () => {
     onClose();
     router.push(
-      `/share-result?daily=${date}&stars=${result.stars}&time=${result.time}&streak=${streak}`,
+      `/share-result?daily=${date}&stars=${result.stars}&time=${result.time}&hints=${result.hintsUsed}&streak=${streak}`,
     );
   };
 

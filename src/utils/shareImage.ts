@@ -4,6 +4,7 @@
  * Telefonda kartın ekran görüntüsü alınıp (react-native-view-shot)
  * sistemin paylaşım penceresiyle (expo-sharing) gönderilir.
  * Görüntü paylaşılamıyorsa (ör. web) sadece metin paylaşılır.
+ * Günün bulmacası ayrıca düz metin olarak da paylaşılabilir (shareText).
  */
 import type { RefObject } from 'react';
 import { Platform, Share, type View } from 'react-native';
@@ -22,6 +23,15 @@ export async function shareCard(
       return;
     }
     await Share.share({ message, title });
+  } catch {
+    // Kullanıcı paylaşımı iptal etti ya da paylaşım desteklenmiyor
+  }
+}
+
+/** Düz metni sistemin paylaşım penceresiyle gönderir */
+export async function shareText(message: string): Promise<void> {
+  try {
+    await Share.share({ message });
   } catch {
     // Kullanıcı paylaşımı iptal etti ya da paylaşım desteklenmiyor
   }
