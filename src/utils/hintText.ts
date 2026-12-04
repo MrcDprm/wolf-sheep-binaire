@@ -1,12 +1,13 @@
 /**
  * İpucunun gerekçesini oyuncunun okuyacağı cümleye çevirir.
  * Örnek: "3. satırda iki kurt yan yana; yanlarına koyun gelmeli."
+ * Bir satırdaki her hayvanın sayısı tahtanın yarısıdır: 6×6'da 3, 10×10'da 5.
  */
 import type { Hint } from '../engine/hint';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;
 
-export function describeHint(hint: Hint, t: Translate): string {
+export function describeHint(hint: Hint, t: Translate, boardSize: number): string {
   if (hint.kind === 'wrong') return t('hintReason.wrong');
   if (hint.kind === 'reveal') return t('hintReason.reveal');
 
@@ -25,5 +26,6 @@ export function describeHint(hint: Hint, t: Translate): string {
     other: name(hint.value, false),
     others: name(hint.value, true),
     value: name(hint.value, false),
+    half: boardSize / 2,
   });
 }

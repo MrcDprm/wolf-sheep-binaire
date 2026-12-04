@@ -14,6 +14,7 @@
     "settings": "Settings",
     "continueLevel": "Continue",
     "levels": "Levels",
+    "freePlay": "Free play",
     "points": "{{count}} points"
   },
   "daily": {
@@ -167,7 +168,25 @@
   "errors": {
     "tripleSheep": "No three sheep side by side.",
     "tripleWolf": "No three wolves side by side.",
-    "balance": "Each row and column needs 3 wolves and 3 sheep."
+    "balance": "Each row and column needs {{half}} wolves and {{half}} sheep."
+  },
+  "freePlay": {
+    "title": "Free play",
+    "intro": "The puzzles never run out. No time limit, your best time is saved.",
+    "board": "{{size}}×{{size}}",
+    "subtitle": "{{board}} · {{difficulty}}",
+    "solved": "{{count}} solved",
+    "notYet": "Not solved",
+    "best": "Best {{time}}",
+    "tileLabel": "{{board}} {{difficulty}}",
+    "tileBest": "best time {{time}}",
+    "tileInProgress": "a puzzle is in progress",
+    "preparing": "Preparing the puzzle",
+    "notFound": "This board was not found.",
+    "complete": "Puzzle solved",
+    "solvedFact": "Solved",
+    "next": "Next puzzle",
+    "choose": "Choose another board"
   },
   "difficulty": {
     "easiest": "Easiest",
@@ -193,8 +212,8 @@
     "wrong": "The marked piece was wrong and has been removed.",
     "pair": "{{line}} has two {{animals}} side by side, so a {{other}} goes next to them.",
     "gap": "{{line}} has one gap between two {{animals}}, so a {{other}} goes in between.",
-    "balance": "{{line}} already has 3 {{animals}}, so the remaining cells are {{others}}.",
-    "line": "{{line}} only works with a {{value}} here: 3 of each and no three in a row.",
+    "balance": "{{line}} already has {{half}} {{animals}}, so the remaining cells are {{others}}.",
+    "line": "{{line}} only works with a {{value}} here: {{half}} of each and no three in a row.",
     "reveal": "This cell needed deeper reasoning, so its answer was revealed.",
     "row": "Row {{n}}",
     "col": "Column {{n}}",

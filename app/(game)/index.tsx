@@ -5,7 +5,7 @@
  * Başlığın iki yanında koyun ve kurt taşı durur.
  * Düğmelerin üstünde günün bulmacası kartı (takvim yaprağı ve seri).
  * "Devam et" en son oynanan zorlukta bitirilmemiş ilk seviyeyi açar.
- * En altta İstatistikler ve Ayarlar yan yana.
+ * Altında Seviyeler ve Serbest oyun, en altta İstatistikler ve Ayarlar yan yana.
  */
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -117,12 +117,21 @@ export default function MainMenu() {
             }
             onPress={() => router.push(`/(game)/level/${nextId}`)}
           />
-          <Button
-            title={t('menu.levels')}
-            variant="secondary"
-            onPress={() => router.push('/(game)/levels')}
-          />
-          {/* İstatistikler ve Ayarlar yan yana: menü küçük telefonlarda da sığsın */}
+          {/* İkişer düğme yan yana: menü küçük telefonlarda da sığsın */}
+          <View style={styles.pair}>
+            <Button
+              title={t('menu.levels')}
+              variant="secondary"
+              onPress={() => router.push('/(game)/levels')}
+              style={styles.half}
+            />
+            <Button
+              title={t('menu.freePlay')}
+              variant="secondary"
+              onPress={() => router.push('/(game)/free-play')}
+              style={styles.half}
+            />
+          </View>
           <View style={styles.pair}>
             <Button
               title={t('menu.stats')}

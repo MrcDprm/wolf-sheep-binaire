@@ -2,8 +2,10 @@
  * Oyun motoru hook'u
  *
  * Store, kural motoru, süre, kayıt, titreşim ve sesleri tek yerde toplar.
- * Seviye ekranı (`level/[id].tsx`) ve günün bulmacası ekranı (`daily.tsx`) bu hook'u kullanır;
- * günün bulmacasının sonucu seviye ilerlemesine değil günlük kayda yazılır.
+ * Seviye ekranı (`level/[id].tsx`), günün bulmacası ekranı (`daily.tsx`) ve serbest oyun
+ * (`free-play/[key].tsx`) bu hook'u kullanır. Günün bulmacasının sonucu günlük kayda,
+ * serbest oyunun sonucu serbest oyun kaydına yazılır; puan, unvan ve Devam et yalnızca
+ * 1-300 seviyelerden gelir.
  */
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +16,8 @@ import { warningSecondsFor } from '../constants/difficulties';
 import { createSnapshot } from '../engine/savedGame';
 import { findTripleAnimals } from '../engine/validator';
 import { useDailyStore } from '../store/useDailyStore';
+import { useFreePlayStore } from '../store/useFreePlayStore';
+import { freePlayKey } from '../engine/freePlay';
 import { useGameStore } from '../store/useGameStore';
 import { useSavedGamesStore } from '../store/useSavedGamesStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -99,11 +103,14 @@ export function useGameEngine(level: GameLevel | undefined) {
   const recordLevelResult = useUserStore((s) => s.recordLevelResult);
   const setLastLevel = useUserStore((s) => s.setLastLevel);
   const recordDailyResult = useDailyStore((s) => s.recordResult);
+  const recordFreePlayResult = useFreePlayStore((s) => s.recordResult);
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
   const { trigger: haptic } = useHaptics();
 
   // Ekrandaki seviye store'dakiyle aynı mı? (seviye değişirken eski tahta görünmesin)
-  const ready = level !== undefined && activeLevel?.id === level.id;
+  // Numara değil nesne karşılaştırılır: serbest oyunda sonraki bulmaca aynı numarayı taşır,
+  // eski bulmacanın bitmiş tahtası yeni bulmacanın sonucu sayılmasın
+  const ready = level !== undefined && activeLevel === level;
   // Yarım kalan seviyeler telefondan yüklenmeden seviye başlatılmaz
   const savesReady = useSavedGamesHydrated();
 
@@ -112,7 +119,7 @@ export function useGameEngine(level: GameLevel | undefined) {
   useEffect(() => {
     if (!level || !savesReady) return;
     initGame(level, timeLimitFor(level), useSavedGamesStore.getState().games[String(level.id)]);
-    if (level.dailyDate === undefined) setLastLevel(level.id);
+    if (level.dailyDate === undefined && level.freePlay === undefined) setLastLevel(level.id);
     return () => {
       // Çıkarken (kapat, oklar, Sonraki seviye) kaldığı yer kaydedilir
       saveProgress();
@@ -174,8 +181,10 @@ export function useGameEngine(level: GameLevel | undefined) {
   useEffect(() => {
     if (!result || !level) return;
     if (level.dailyDate !== undefined) recordDailyResult(level.dailyDate, result);
-    else recordLevelResult(level.id, result);
-  }, [result, level, recordLevelResult, recordDailyResult]);
+    else if (level.freePlay !== undefined) {
+      recordFreePlayResult(freePlayKey(level.freePlay.size, level.freePlay.difficulty), result.time);
+    } else recordLevelResult(level.id, result);
+  }, [result, level, recordLevelResult, recordDailyResult, recordFreePlayResult]);
 
   // --- Çözüm anı: sonuç penceresinden önce kısa gösteri ---
   // Gösteri biten sonuç tutulur; yeni bir sonuç gelince gösteri yeniden başlar.

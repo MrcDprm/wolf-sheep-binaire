@@ -7,8 +7,9 @@
  *   Hata ya da ipucu satırı: ne yanlışsa ya da ipucunun gerekçesi
  *   Kontroller: Sıfırla | Geri al | İpucu (kalan sayı)
  *
- * Seviye ekranı ve günün bulmacası ekranı aynı oyun alanını kullanır; ekrana göre
- * değişen yalnızca başlık ve bitince açılan pencerelerdir (`children`).
+ * Seviye, günün bulmacası ve serbest oyun ekranları aynı oyun alanını kullanır; ekrana göre
+ * değişen yalnızca başlık ve bitince açılan pencerelerdir (`children`). Tahta hazır
+ * değilken tahtanın yerinde `placeholder` görünür (serbest oyunda bulmaca üretilirken).
  */
 import { useCallback, type ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -35,9 +36,11 @@ interface GameViewProps {
   onClose: () => void;
   /** Tamamlama ve süre doldu pencereleri */
   children?: ReactNode;
+  /** Tahta hazır değilken tahtanın yerinde gösterilir */
+  placeholder?: ReactNode;
 }
 
-export function GameView({ engine, title, onClose, children }: GameViewProps) {
+export function GameView({ engine, title, onClose, children, placeholder }: GameViewProps) {
   const t = useTranslation();
   const dayPhase = useDayPhase();
   const {
@@ -84,9 +87,9 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
       ? t('errors.tripleSheep')
       : triples.wolf
         ? t('errors.tripleWolf')
-        : t('errors.balance');
+        : t('errors.balance', { half: grid.length / 2 });
   // Aynı satırda son ipucunun gerekçesi öne geçer (bir sonraki hamlede kalkar)
-  const hintMessage = lastHint ? describeHint(lastHint, t) : '';
+  const hintMessage = lastHint ? describeHint(lastHint, t, grid.length) : '';
 
   // Süre sınırı açıkken geri sayar, kapalıyken ileri; sona yaklaşınca ve dolunca kırmızı
   const clock = formatTime(secondsLeft ?? elapsedSeconds);
@@ -130,6 +133,7 @@ export function GameView({ engine, title, onClose, children }: GameViewProps) {
       <View style={styles.body}>
         {/* ── Tahta ── */}
         <View style={styles.boardArea}>
+          {!ready && placeholder}
           {ready && (
             <GameGrid
               grid={grid}

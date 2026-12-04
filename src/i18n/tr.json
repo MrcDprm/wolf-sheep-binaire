@@ -14,6 +14,7 @@
     "settings": "Ayarlar",
     "continueLevel": "Devam et",
     "levels": "Seviyeler",
+    "freePlay": "Serbest oyun",
     "points": "{{count}} puan"
   },
   "daily": {
@@ -167,7 +168,25 @@
   "errors": {
     "tripleSheep": "Yan yana 3 koyun olamaz.",
     "tripleWolf": "Yan yana 3 kurt olamaz.",
-    "balance": "Her satırda ve sütunda 3 kurt, 3 koyun olmalı."
+    "balance": "Her satırda ve sütunda {{half}} kurt, {{half}} koyun olmalı."
+  },
+  "freePlay": {
+    "title": "Serbest oyun",
+    "intro": "Bulmacalar bitmez. Süre sınırı yok, en iyi süren kaydedilir.",
+    "board": "{{size}}×{{size}}",
+    "subtitle": "{{board}} · {{difficulty}}",
+    "solved": "{{count}} çözüldü",
+    "notYet": "Çözülmedi",
+    "best": "En iyi {{time}}",
+    "tileLabel": "{{board}} {{difficulty}}",
+    "tileBest": "en iyi süre {{time}}",
+    "tileInProgress": "yarım kalan bulmaca var",
+    "preparing": "Bulmaca hazırlanıyor",
+    "notFound": "Bu tahta bulunamadı.",
+    "complete": "Bulmaca çözüldü",
+    "solvedFact": "Çözülen",
+    "next": "Sonraki bulmaca",
+    "choose": "Başka tahta seç"
   },
   "difficulty": {
     "easiest": "En Kolay",
@@ -193,7 +212,7 @@
     "wrong": "İşaretli taş yanlıştı, kaldırıldı.",
     "pair": "{{line}} iki {{animal}} yan yana; yanlarına {{other}} gelmeli.",
     "gap": "{{line}} iki {{animal}} arasında tek boşluk var; araya {{other}} gelmeli.",
-    "balance": "{{line}} 3 {{animal}} tamam; kalan hücrelere {{other}} gelmeli.",
+    "balance": "{{line}} {{half}} {{animal}} tamam; kalan hücrelere {{other}} gelmeli.",
     "line": "{{line}} başka türlü kurallara uygun dolmuyor; buraya {{value}} gelmeli.",
     "reveal": "Bu hücre daha derin bir akıl yürütme istiyordu; cevabı açıldı.",
     "row": "{{n}}. satırda",
