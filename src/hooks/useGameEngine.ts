@@ -19,7 +19,7 @@ import { useSavedGamesStore } from '../store/useSavedGamesStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUserStore } from '../store/useUserStore';
 import { computeLevelScore } from '../utils/scoring';
-import { INITIAL_NOTE_STATE, nextNote } from '../utils/tapNotes';
+import { INITIAL_NOTE_STATE, nextNote, shouldPlayNote } from '../utils/tapNotes';
 import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
 import { useSavedGamesHydrated } from './useSavedGamesHydrated';
@@ -260,6 +260,9 @@ export function useGameEngine(level: GameLevel | undefined) {
     return () => {
       Object.values(players).forEach((p) => p?.remove());
       notes.forEach((p) => p?.remove());
+      // Silinen oynatıcılar ref'te kalırsa sonraki çalışlar hata verip sessizce susar
+      playersRef.current = {};
+      notePlayersRef.current = [];
     };
   }, []);
 
@@ -322,10 +325,14 @@ export function useGameEngine(level: GameLevel | undefined) {
       tapCell(row, col);
       if (announceMistake(before.hasActiveError)) return;
       haptic('light');
-      // Dokunuş bir şey değiştirmediyse, ör. kilitli hücre ya da duraklatılmış oyun, nota da yok
-      const valueBefore = before.grid[row]?.[col]?.value;
-      const valueAfter = useGameStore.getState().grid[row]?.[col]?.value;
-      if (soundEnabled && valueAfter !== 0 && valueAfter !== valueBefore) playNote();
+      const after = useGameStore.getState();
+      const play = shouldPlayNote({
+        before: before.grid[row]?.[col]?.value,
+        after: after.grid[row]?.[col]?.value,
+        soundEnabled,
+        solved: after.isComplete,
+      });
+      if (play) playNote();
     },
     [tapCell, haptic, announceMistake, soundEnabled, playNote],
   );
