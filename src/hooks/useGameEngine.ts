@@ -19,6 +19,7 @@ import { useSavedGamesStore } from '../store/useSavedGamesStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUserStore } from '../store/useUserStore';
 import { computeLevelScore } from '../utils/scoring';
+import { INITIAL_NOTE_STATE, nextNote } from '../utils/tapNotes';
 import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
 import { useSavedGamesHydrated } from './useSavedGamesHydrated';
@@ -35,6 +36,18 @@ const SOUND_MAP = {
 };
 
 type SoundName = keyof typeof SOUND_MAP;
+
+// Taş konunca çalan tel notaları, pentatonik dizide yükselir (scripts/make-music.py)
+const NOTE_SOUNDS = [
+  require('../../assets/sounds/note-1.mp3'),
+  require('../../assets/sounds/note-2.mp3'),
+  require('../../assets/sounds/note-3.mp3'),
+  require('../../assets/sounds/note-4.mp3'),
+  require('../../assets/sounds/note-5.mp3'),
+  require('../../assets/sounds/note-6.mp3'),
+  require('../../assets/sounds/note-7.mp3'),
+  require('../../assets/sounds/note-8.mp3'),
+];
 
 /** Uygulama ön planda mı? ("unknown" gibi ara durumlar ön plan sayılır, süre durmasın) */
 const isForeground = (state: AppStateStatus) => state !== 'background' && state !== 'inactive';
@@ -200,13 +213,20 @@ export function useGameEngine(level: GameLevel | undefined) {
     return player;
   }, []);
 
-  /** Sesi baştan bir kez çalar; başka bir ses çalıyorsa önce onu susturur (sesler üst üste binmez) */
+  // Notalar ayrı havuzda: art arda konan taşlarda bir önceki nota kesilmeden söner
+  const notePlayersRef = useRef<(AudioPlayer | undefined)[]>([]);
+  const noteStateRef = useRef(INITIAL_NOTE_STATE);
+
+  /** Sesi baştan bir kez çalar; başka bir ses ya da nota çalıyorsa önce onu susturur (sesler üst üste binmez) */
   const playOnce = useCallback(
     (type: SoundName) => {
       try {
         for (const [name, other] of Object.entries(playersRef.current)) {
           if (name !== type && other?.playing) other.pause();
         }
+        notePlayersRef.current.forEach((note) => {
+          if (note?.playing) note.pause();
+        });
         const player = getPlayer(type);
         player.seekTo(0);
         player.play();
@@ -217,10 +237,29 @@ export function useGameEngine(level: GameLevel | undefined) {
     [getPlayer],
   );
 
+  /** Taş konunca sıradaki notayı çalar; 1,5 saniye ara verilince sıra başa döner */
+  const playNote = useCallback(() => {
+    try {
+      const note = nextNote(noteStateRef.current, Date.now());
+      noteStateRef.current = note;
+      let player = notePlayersRef.current[note.index];
+      if (!player) {
+        player = createAudioPlayer(NOTE_SOUNDS[note.index]);
+        notePlayersRef.current[note.index] = player;
+      }
+      player.seekTo(0);
+      player.play();
+    } catch {
+      // Nota çalınamadıysa oyun sessizce devam eder
+    }
+  }, []);
+
   useEffect(() => {
     const players = playersRef.current;
+    const notes = notePlayersRef.current;
     return () => {
       Object.values(players).forEach((p) => p?.remove());
+      notes.forEach((p) => p?.remove());
     };
   }, []);
 
@@ -275,14 +314,20 @@ export function useGameEngine(level: GameLevel | undefined) {
   }, [result]);
 
   // --- Hücreye dokunma (bitmiş ya da süresi dolmuş tahtada boşuna titremesin) ---
+  // Taş konunca nota çalar, taş kalkınca çalmaz; hata varsa yalnızca hata sesi duyulur
   const handleTapCell = useCallback(
     (row: number, col: number) => {
       const before = useGameStore.getState();
       if (before.isComplete || before.isTimeUp) return;
       tapCell(row, col);
-      if (!announceMistake(before.hasActiveError)) haptic('light');
+      if (announceMistake(before.hasActiveError)) return;
+      haptic('light');
+      // Dokunuş bir şey değiştirmediyse, ör. kilitli hücre ya da duraklatılmış oyun, nota da yok
+      const valueBefore = before.grid[row]?.[col]?.value;
+      const valueAfter = useGameStore.getState().grid[row]?.[col]?.value;
+      if (soundEnabled && valueAfter !== 0 && valueAfter !== valueBefore) playNote();
     },
-    [tapCell, haptic, announceMistake],
+    [tapCell, haptic, announceMistake, soundEnabled, playNote],
   );
 
   /** Son hamleyi geri alır; tahtayı hatalı dolu bırakırsa dokunuş gibi bildirilir */
