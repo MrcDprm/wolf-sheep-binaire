@@ -189,7 +189,39 @@
     "choose": "Başka tahta seç"
   },
   "meadow": {
-    "wool": "Yün"
+    "wool": "Yün",
+    "title": "Mera",
+    "empty": "Mera, henüz boş",
+    "stage": "Aşama {{stage}}/4",
+    "buy": "Al · {{price}} yün",
+    "buyLabel": "{{name}} al, {{price}} yün",
+    "need": "{{count}} yün daha gerekli",
+    "bought": "{{name}} meraya kondu",
+    "owned": "alındı",
+    "tileLabel": "{{name}}, {{price}} yün",
+    "balanceLabel": "{{count}} yün",
+    "complete": "Meradaki bütün parçalar alındı.",
+    "how": "Yün seviyelerde kazanılan yıldızlardan, günün bulmacasından ve serbest oyundan gelir.",
+    "items": {
+      "fence": "Çit",
+      "hay-bale": "Saman balyası",
+      "water-trough": "Su yalağı",
+      "tree": "Ağaç",
+      "barn": "Ahır",
+      "sheepdog": "Çoban köpeği",
+      "well": "Kuyu",
+      "flower-field": "Çiçek tarlası",
+      "lamb-1": "Ak kuzu",
+      "lamb-2": "Kara kuzu",
+      "stream-bridge": "Dere ve köprü",
+      "shepherd-hut": "Çoban kulübesi",
+      "beehive": "Arı kovanı",
+      "fruit-tree": "Elma ağacı",
+      "windmill": "Yel değirmeni",
+      "shepherd": "Çoban",
+      "kaval": "Kaval",
+      "rainbow": "Gökkuşağı"
+    }
   },
   "difficulty": {
     "easiest": "En Kolay",
