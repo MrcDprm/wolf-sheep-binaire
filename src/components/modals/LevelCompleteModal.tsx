@@ -1,8 +1,8 @@
 /**
  * Seviye tamamlama penceresi
  *
- * Sonuç kartında (ResultModal) seviye adı, yıldızlar, süre, kazanılan puan ve en iyi yıldız
- * arttıysa kazanılan yün;
+ * Sonuç kartında (ResultModal) seviye adı, yıldızlar, süre; en iyi sonuç arttıysa kazanılan
+ * puan ve yün, yani toplama gerçekten eklenen miktar;
  * süre rekoru kırıldıysa "Yeni rekor!", kırılmadıysa en iyi süre.
  * Düğmeler: Sonraki seviye, Sonucu paylaş, Menüye dön.
  * Sonraki seviye başka bir zorluktaysa (ör. Kolay 50 → Orta 1) düğmede adı yazar.
@@ -39,9 +39,9 @@ function LevelCompleteModalComponent({
   const card = cardColors(dayPhase.dark);
   const level = getLevelById(levelId);
   const completedLevels = useUserStore((s) => s.completedLevels);
-  // Rekor bilgisi sonuç kaydedilince gelir; bu seviyeye aitse gösterilir
+  // Rekor bilgisi sonuç kaydedilince gelir; bu sonuca aitse gösterilir
   const lastRecord = useUserStore((s) => s.lastRecord);
-  const record = lastRecord?.levelId === levelId ? lastRecord : null;
+  const record = lastRecord?.result === result ? lastRecord : null;
   // Bu seviyenin sonucu kayda bir sonraki çizimde geçiyor; burada şimdiden bitmiş sayılır
   const nextId = levelAfter(levelId, { ...completedLevels, [String(levelId)]: result });
   const nextLevel = nextId === null ? undefined : getLevelById(nextId);
@@ -88,7 +88,9 @@ function LevelCompleteModalComponent({
       stars={result.stars}
       facts={[
         { value: formatTime(result.time), label: t('game.time') },
-        { value: `+${result.score}`, label: t('scoring.totalScore') },
+        ...(record && record.scoreGain > 0
+          ? [{ value: `+${record.scoreGain}`, label: t('scoring.totalScore') }]
+          : []),
         ...(record && record.woolGain > 0
           ? [{ value: `+${record.woolGain}`, label: t('meadow.wool') }]
           : []),

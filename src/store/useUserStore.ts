@@ -18,10 +18,17 @@ interface UserState extends UserProfile {
    */
   recordLevelResult: (levelId: number, result: LevelResult) => void;
   /**
-   * Son kaydedilen seviyenin rekor bilgisi ve kazandırdığı yün (tamamlama penceresi için;
-   * telefona yazılmaz). Yün yalnızca en iyi yıldız artınca gelir.
+   * Son kaydedilen sonucun rekor bilgisi, kazandırdığı puan ve yün (tamamlama penceresi için;
+   * telefona yazılmaz). Puan ve yün yalnızca en iyi sonuç artınca gelir. Pencere kaydı seviye
+   * numarasıyla değil sonucun kendisiyle eşleştirir: aynı seviyenin önceki denemesi görünmesin.
    */
-  lastRecord: { levelId: number; best: number; isNew: boolean; woolGain: number } | null;
+  lastRecord: {
+    result: LevelResult;
+    best: number;
+    isNew: boolean;
+    scoreGain: number;
+    woolGain: number;
+  } | null;
   claimDailyBonus: () => void;
   /** Açılan seviyeyi "son oynanan" olarak kaydeder */
   setLastLevel: (levelId: number) => void;
@@ -58,9 +65,10 @@ export const useUserStore = create<UserState>()(
             completedLevels: { ...s.completedLevels, [key]: merged.next },
             totalPoints: s.totalPoints + merged.scoreGain,
             lastRecord: {
-              levelId,
+              result,
               best: merged.best,
               isNew: merged.isNewRecord,
+              scoreGain: merged.scoreGain,
               woolGain: levelWoolGain(levelId, previous?.stars ?? 0, merged.next.stars),
             },
           };
