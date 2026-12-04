@@ -47,10 +47,10 @@ Her madde ayrı branch ve ayrı PR. Sıra, küçük ve bağımsız işten büyü
 Günün bulmacası sonucunda mevcut görsel paylaşımın yanına Metin olarak paylaş düğmesi. Örnek:
 
 ```
-Koyun & Kurt · 3 Aralık · Orta
-⏱ 1:23 · 💡 0 · 🔥 12 gün
+Koyun & Kurt · 3 Aralık · Zor
+⏱️ 01:23 · 💡 0 · 🔥 12 gün
 🐑🐺🐑🐺🐑🐺
-apps.apple.com/app/id6829908940
+https://apps.apple.com/app/id6829908940
 ```
 
 Bulmacanın cevabı metne girmez; altıncı satırdaki hayvan dizisi süsdür, her gün aynıdır. Metin `src/utils/shareText.ts` içinde saf fonksiyon, testli.

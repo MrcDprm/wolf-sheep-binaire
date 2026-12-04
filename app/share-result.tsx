@@ -3,7 +3,8 @@
  *
  * Bitirilen seviyenin bilgisini (seviye, yıldız, süre, puan) bir kart
  * halinde gösterir; "Paylaş" kartın görüntüsünü paylaşır. Günün bulmacasında
- * (`daily` parametresi) seviye yerine tarih, puan yerine seri yazar.
+ * (`daily` parametresi) seviye yerine tarih, puan yerine seri yazar ve sonuç
+ * ayrıca kısa bir metin olarak da paylaşılabilir.
  * Bilgiler bağlantı parametresinden geldiği için sınırlar içinde okunur.
  */
 import { useRef } from 'react';
@@ -13,7 +14,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from '../src/i18n';
 import { useDayPhase } from '../src/hooks/useDayPhase';
 import { formatTime } from '../src/utils/scoring';
-import { shareCard } from '../src/utils/shareImage';
+import { shareCard, shareText } from '../src/utils/shareImage';
+import { dailyShareText } from '../src/utils/shareText';
 import { getLevelById, TOTAL_LEVELS } from '../src/constants/levels';
 import { parseDayKey } from '../src/engine/daily';
 import { formatDayKey, formatDays } from '../src/utils/dailyText';
@@ -39,6 +41,7 @@ export default function ShareResultScreen() {
     time: string;
     score: string;
     daily: string;
+    hints: string;
     streak: string;
   }>();
   const cardRef = useRef<View>(null);
@@ -50,6 +53,8 @@ export default function ShareResultScreen() {
   // Günün bulmacası: tarih geçerliyse
   const dailyDate = parseDayKey(params.daily) !== null ? params.daily : null;
   const streak = readInt(params.streak, 0, 99_999);
+  const hintsUsed = readInt(params.hints, 0, 999);
+  const text = dailyDate ? dailyShareText({ dateKey: dailyDate, time, hintsUsed, streak }, t) : null;
 
   const levelName = t('game.level', {
     difficulty: t(`difficulty.${level.difficulty}`),
@@ -115,6 +120,9 @@ export default function ShareResultScreen() {
 
       <View style={styles.buttons}>
         <Button title={t('share.button')} onPress={handleShare} />
+        {text ? (
+          <Button title={t('share.textButton')} variant="secondary" onPress={() => shareText(text)} />
+        ) : null}
         <Button title={t('share.close')} variant="secondary" onPress={() => router.back()} />
       </View>
     </SafeAreaView>

@@ -227,7 +227,9 @@
     "message": "I solved {{level}} in Sheep & Wolf in {{time}}. Give it a try!",
     "title": "Sheep & Wolf: {{level}} complete",
     "button": "Share",
-    "close": "Close"
+    "close": "Close",
+    "textButton": "Share as text",
+    "textDate": "{{month}} {{day}}"
   },
   "levels": {
     "title": "Levels",

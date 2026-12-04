@@ -17,6 +17,7 @@ import {
 } from '../../engine/dailyResults';
 import { formatDayKey, formatDays } from '../../utils/dailyText';
 import { formatTime } from '../../utils/scoring';
+import { dailyShareHref } from '../../utils/shareText';
 import { Button } from '../ui/Button';
 import { ResultLink, ResultModal } from './ResultModal';
 import type { GameLevel, LevelResult } from '../../types/game';
@@ -48,7 +49,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
   const goShare = () => {
     onClose();
     router.push(
-      `/share-result?daily=${date}&stars=${result.stars}&time=${result.time}&streak=${streak}`,
+      dailyShareHref({ dateKey: date, time: result.time, hintsUsed: result.hintsUsed, streak }, result.stars),
     );
   };
 
