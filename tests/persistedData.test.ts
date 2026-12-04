@@ -81,6 +81,16 @@ test('seviye sonuçları: geçersiz anahtar atılır, bozuk alan onarılır, sev
   assert.equal(profile.totalPoints, 8);
 });
 
+test('ayarlar: kapatılan müzik kayıttan okununca kapalı kalır', () => {
+  // Alan denetim listesinde olmasaydı atılırdı ve müzik uygulama açılınca geri gelirdi
+  assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: false, soundEnabled: true })), {
+    musicEnabled: false,
+    soundEnabled: true,
+  });
+  // 1.1 kaydında alan yok: ayar varsayılanda, yani açık kalır
+  assert.equal('musicEnabled' in settingsFrom(fromDisk({ soundEnabled: false })), false);
+});
+
 test('profil kaydı düz nesne değilse hiçbir şey alınmaz', () => {
   for (const bad of [null, undefined, 'yazı', 5, [], true]) assert.deepEqual(userProfileFrom(bad), {});
 });
@@ -92,7 +102,7 @@ test('ayarlar: 1.0 ve 1.1 ayarları değişmeden geçer, bozuk alanlar varsayıl
   assert.deepEqual(settingsFrom(fromDisk(current)), current);
 
   const broken = settingsFrom(
-    fromDisk({ language: 'xx', soundEnabled: 'true', hapticEnabled: 1, reminderEnabled: null, reminderHour: 24, tutorialCompleted: true }),
+    fromDisk({ language: 'xx', musicEnabled: 'false', soundEnabled: 'true', hapticEnabled: 1, reminderEnabled: null, reminderHour: 24, tutorialCompleted: true }),
   );
   assert.deepEqual(broken, { tutorialCompleted: true });
   assert.deepEqual(settingsFrom(fromDisk({ reminderHour: 7.5 })), {});

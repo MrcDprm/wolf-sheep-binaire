@@ -9,6 +9,9 @@ import { safeJSONStorage } from './safeStorage';
 
 interface SettingsState {
   language: Language;
+  /** Mera müziği; 1.2'den önceki kayıtlarda alan yok, açık başlar */
+  musicEnabled: boolean;
+  /** Ses efektleri ve dokunuş notaları */
   soundEnabled: boolean;
   hapticEnabled: boolean;
   /** Seviyelerde süre sınırı; kapalıysa süre sadece ileri sayar, seviye kaybedilmez */
@@ -21,6 +24,7 @@ interface SettingsState {
 
   // Actions
   setLanguage: (lang: Language) => void;
+  toggleMusic: () => void;
   toggleSound: () => void;
   toggleHaptic: () => void;
   toggleTimeLimit: () => void;
@@ -34,6 +38,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       // Kayıtlı ayar yoksa (ilk açılış) cihaz dili kullanılır
       language: pickLanguage(getLocales().map((l) => l.languageCode)),
+      musicEnabled: true,
       soundEnabled: true,
       hapticEnabled: true,
       // Kayıtlı ayarlarda bu alan yoksa (1.0'dan gelen oyuncu) açık başlar
@@ -44,6 +49,7 @@ export const useSettingsStore = create<SettingsState>()(
       tutorialCompleted: false,
 
       setLanguage: (lang) => set({ language: lang }),
+      toggleMusic: () => set((s) => ({ musicEnabled: !s.musicEnabled })),
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleHaptic: () => set((s) => ({ hapticEnabled: !s.hapticEnabled })),
       toggleTimeLimit: () => set((s) => ({ timeLimitEnabled: !s.timeLimitEnabled })),

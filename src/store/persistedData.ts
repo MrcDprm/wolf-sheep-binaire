@@ -83,6 +83,7 @@ export function userProfileFrom(value: unknown): Partial<UserProfile> {
 
 export interface SettingsData {
   language: Language;
+  musicEnabled: boolean;
   soundEnabled: boolean;
   hapticEnabled: boolean;
   timeLimitEnabled: boolean;
@@ -92,6 +93,7 @@ export interface SettingsData {
 }
 
 const BOOLEAN_SETTINGS = [
+  'musicEnabled',
   'soundEnabled',
   'hapticEnabled',
   'timeLimitEnabled',
