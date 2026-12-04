@@ -4,6 +4,7 @@
  * Expo Router Stack navigasyonunu tanımlar. Oyuncu ilerlemesi
  * Zustand + AsyncStorage ile telefonda saklanır; sunucu yoktur.
  * Baloo 2 yazı tipi yüklenene kadar açılış ekranı ekranda kalır.
+ * Mera müziği burada bir kez başlar ve bütün ekranlarda döner (useMusic).
  */
 import { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -19,6 +20,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useDayPhase } from '../src/hooks/useDayPhase';
+import { useMusic } from '../src/hooks/useMusic';
 import { MAX_APP_WIDTH } from '../src/constants/layout';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -31,6 +33,7 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const dayPhase = useDayPhase();
+  useMusic();
   const [fontsLoaded, fontError] = useFonts({
     Baloo2_500Medium,
     Baloo2_600SemiBold,
