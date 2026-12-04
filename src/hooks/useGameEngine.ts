@@ -8,6 +8,8 @@
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { CELEBRATION_MS, REDUCED_CELEBRATION_MS, isCelebrating } from '../constants/celebration';
 import { warningSecondsFor } from '../constants/difficulties';
 import { createSnapshot } from '../engine/savedGame';
 import { findTripleAnimals } from '../engine/validator';
@@ -20,6 +22,7 @@ import { computeLevelScore } from '../utils/scoring';
 import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
 import { useSavedGamesHydrated } from './useSavedGamesHydrated';
+import { useScreenReaderEnabled } from './useScreenReaderEnabled';
 
 // Sesler scripts/make-sounds.py ile sentezlenir; hiçbiri döngüde çalmaz
 const SOUND_MAP = {
@@ -161,6 +164,29 @@ export function useGameEngine(level: GameLevel | undefined) {
     else recordLevelResult(level.id, result);
   }, [result, level, recordLevelResult, recordDailyResult]);
 
+  // --- Çözüm anı: sonuç penceresinden önce kısa gösteri ---
+  // Gösteri biten sonuç tutulur; yeni bir sonuç gelince gösteri yeniden başlar.
+  // Sonuç kaydı yukarıda hemen yapılır, gösteri yalnızca pencereyi geciktirir.
+  // Ekran okuyucu açıksa gösteri yok: sessiz bir bekleme olmasın, pencere hemen açılsın.
+  const reduceMotion = useReducedMotion();
+  const screenReaderOn = useScreenReaderEnabled();
+  const [celebratedResult, setCelebratedResult] = useState<typeof result>(null);
+  const celebrating = isCelebrating(result, celebratedResult, screenReaderOn);
+
+  useEffect(() => {
+    if (!result) return;
+    const timer = setTimeout(
+      () => setCelebratedResult(result),
+      reduceMotion ? REDUCED_CELEBRATION_MS : CELEBRATION_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [result, reduceMotion]);
+
+  /** Tahtaya ya da kontrollere dokununca gösteri atlanır, pencere hemen açılır */
+  const skipCelebration = useCallback(() => {
+    if (result) setCelebratedResult(result);
+  }, [result]);
+
   // --- Sesler ---
   // Her ses bir kez yüklenir ve tekrar kullanılır
   const playersRef = useRef<Partial<Record<SoundName, AudioPlayer>>>({});
@@ -294,6 +320,8 @@ export function useGameEngine(level: GameLevel | undefined) {
     triples,
     availableHints,
     result,
+    celebrating,
+    skipCelebration,
     canUndo,
     lastHint,
     isPaused,

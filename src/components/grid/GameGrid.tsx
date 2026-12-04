@@ -7,6 +7,8 @@
 import { memo, useMemo, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GridCell } from './GridCell';
+import { WoolBurst } from './WoolBurst';
+import { rowDelay } from '../../constants/celebration';
 import { useDayPhase } from '../../hooks/useDayPhase';
 import { EDGE, palette, radius } from '../../theme';
 import { GRID_VERTICAL_RESERVE, MAX_APP_WIDTH, MAX_CELL_SIZE } from '../../constants/layout';
@@ -20,6 +22,8 @@ interface GameGridProps {
   hint?: Hint | null;
   /** Verilirse hücreleri tamamen örter (duraklatınca tahta görünmesin); tahta boyu değişmez */
   overlay?: ReactNode;
+  /** Çözüm anı: satırlar sırayla zıplar, yün parçacıkları yükselir */
+  celebrate?: boolean;
 }
 
 function highlightOf(hint: Hint | null | undefined, row: number, col: number) {
@@ -36,7 +40,7 @@ const BOARD_PADDING = 10;
 /** Hücreler arası boşluk (px) */
 const GAP = 5;
 
-function GameGridComponent({ grid, onTapCell, hint, overlay }: GameGridProps) {
+function GameGridComponent({ grid, onTapCell, hint, overlay, celebrate = false }: GameGridProps) {
   const dayPhase = useDayPhase();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const gridSize = grid.length;
@@ -69,10 +73,12 @@ function GameGridComponent({ grid, onTapCell, hint, overlay }: GameGridProps) {
                 gap={GAP}
                 onTap={onTapCell}
                 highlight={highlightOf(hint, cell.row, cell.col)}
+                celebrateDelay={celebrate ? rowDelay(rowIdx, gridSize) : undefined}
               />
             ))}
           </View>
         ))}
+        {celebrate && <WoolBurst cellSize={cellSize} />}
       </View>
     </View>
   );

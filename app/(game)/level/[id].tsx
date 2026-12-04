@@ -36,11 +36,12 @@ export default function LevelScreen() {
   const level = unlocked ? getLevelById(levelId) : undefined;
 
   const engine = useGameEngine(level);
-  const { ready, timeLimit, isTimeUp, result, restartLevel } = engine;
+  const { ready, timeLimit, isTimeUp, result, celebrating, restartLevel } = engine;
 
-  // Pencere kapatılınca hangi seviye için kapatıldığı tutulur; yeni seviyede yeniden açılır
+  // Pencere kapatılınca hangi seviye için kapatıldığı tutulur; yeni seviyede yeniden açılır.
+  // Çözüm anı bitmeden pencere açılmaz.
   const [dismissedLevel, setDismissedLevel] = useState<number | null>(null);
-  const modalVisible = result !== null && dismissedLevel !== levelId;
+  const modalVisible = result !== null && !celebrating && dismissedLevel !== levelId;
 
   const goTo = useCallback(
     (target: number) => router.replace(`/(game)/level/${target}`),
