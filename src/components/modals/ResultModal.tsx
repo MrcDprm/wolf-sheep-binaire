@@ -47,6 +47,8 @@ interface ResultModalProps {
   facts: ResultFact[];
   /** Bilgilerin altındaki rozet: vurgulu ("Yeni rekor!") ya da sönük ("En iyi süren: …") */
   badge?: { text: string; highlight: boolean };
+  /** Notun altında, düğmelerden önce gösterilen ödül (ör. yeni ay rozeti) */
+  award?: ReactNode;
   onClose: () => void;
   /** Düğmeler */
   children: ReactNode;
@@ -79,6 +81,7 @@ export function ResultModal({
   stars,
   facts,
   badge,
+  award,
   onClose,
   children,
 }: ResultModalProps) {
@@ -156,6 +159,8 @@ export function ResultModal({
           ) : badge ? (
             <Text style={[styles.note, { color: card.muted }]}>{badge.text}</Text>
           ) : null}
+
+          {award}
 
           <View style={styles.buttons}>{children}</View>
         </Animated.View>
