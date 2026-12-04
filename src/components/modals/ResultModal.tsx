@@ -148,7 +148,8 @@ export function ResultModal({
             </>
           ) : null}
 
-          <View style={styles.facts}>
+          {/* Üç bilgi yan yana sığsın diye aralık daralır */}
+          <View style={[styles.facts, facts.length > 2 && styles.factsThree]}>
             {facts.map((fact) => (
               <View key={fact.label} style={styles.fact}>
                 <Text style={[styles.factValue, { color: card.text }]}>{fact.value}</Text>
@@ -248,6 +249,9 @@ const styles = StyleSheet.create({
     gap: 40,
     marginTop: 14,
     marginBottom: 18,
+  },
+  factsThree: {
+    gap: 24,
   },
   fact: {
     alignItems: 'center',

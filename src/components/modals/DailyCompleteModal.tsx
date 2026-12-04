@@ -1,7 +1,7 @@
 /**
  * Günün bulmacası tamamlama penceresi
  *
- * Sonuç kartında (ResultModal) tarih, yıldızlar, süre ve seri. Altında tek not: seri en
+ * Sonuç kartında (ResultModal) tarih, yıldızlar, süre, seri ve kazanılan yün. Altında tek not: seri en
  * uzun seriyi geçtiyse "En uzun serin!", geçmediyse en uzun seri, ikisi de değilse
  * "Yeni bulmaca yarın". Ayın rozet kademesi bugün dolduysa rozet de gösterilir.
  * Düğmeler: Sonucu paylaş, Menüye dön.
@@ -17,6 +17,7 @@ import {
   longestStreak,
 } from '../../engine/dailyResults';
 import { newBadgeTier } from '../../utils/badges';
+import { DAILY_WOOL } from '../../utils/wool';
 import { formatDayKey, formatDays } from '../../utils/dailyText';
 import { formatTime } from '../../utils/scoring';
 import { dailyShareHref } from '../../utils/shareText';
@@ -74,6 +75,8 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
       facts={[
         { value: formatTime(result.time), label: t('game.time') },
         { value: formatDays(streak, t), label: t('daily.streak') },
+        // Günün bulmacası günde bir kez çözülür; pencere her açıldığında yün yeni kazanılmıştır
+        { value: `+${DAILY_WOOL}`, label: t('meadow.wool') },
       ]}
       badge={badge}
       award={tier ? <BadgeAward month={Number(date.slice(5, 7))} tier={tier} /> : null}

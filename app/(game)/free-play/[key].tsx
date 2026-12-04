@@ -178,6 +178,7 @@ function FreePlayGame({
         <FreePlayCompleteModal
           visible={!engine.celebrating && dismissedSeed !== seed}
           subtitle={boardName}
+          size={size}
           result={engine.result}
           before={puzzle.before}
           onNext={next}

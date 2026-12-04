@@ -5,6 +5,7 @@ import type { LevelResult } from '../types/game';
 import type { UserProfile } from '../types/user';
 import { BASE_HINT_POOL, DAILY_LOGIN_HINT_BONUS } from '../constants/scoring';
 import { mergeLevelResult } from '../utils/scoring';
+import { levelWoolGain } from '../utils/wool';
 import { userProfileFrom } from './persistedData';
 import { safeJSONStorage } from './safeStorage';
 
@@ -16,8 +17,11 @@ interface UserState extends UserProfile {
    * en iyi süre her zaman güncellenir.
    */
   recordLevelResult: (levelId: number, result: LevelResult) => void;
-  /** Son kaydedilen seviyenin rekor bilgisi (tamamlama penceresi için; telefona yazılmaz) */
-  lastRecord: { levelId: number; best: number; isNew: boolean } | null;
+  /**
+   * Son kaydedilen seviyenin rekor bilgisi ve kazandırdığı yün (tamamlama penceresi için;
+   * telefona yazılmaz). Yün yalnızca en iyi yıldız artınca gelir.
+   */
+  lastRecord: { levelId: number; best: number; isNew: boolean; woolGain: number } | null;
   claimDailyBonus: () => void;
   /** Açılan seviyeyi "son oynanan" olarak kaydeder */
   setLastLevel: (levelId: number) => void;
@@ -48,11 +52,17 @@ export const useUserStore = create<UserState>()(
       recordLevelResult: (levelId, result) => {
         set((s) => {
           const key = String(levelId);
-          const merged = mergeLevelResult(s.completedLevels[key], result);
+          const previous = s.completedLevels[key];
+          const merged = mergeLevelResult(previous, result);
           return {
             completedLevels: { ...s.completedLevels, [key]: merged.next },
             totalPoints: s.totalPoints + merged.scoreGain,
-            lastRecord: { levelId, best: merged.best, isNew: merged.isNewRecord },
+            lastRecord: {
+              levelId,
+              best: merged.best,
+              isNew: merged.isNewRecord,
+              woolGain: levelWoolGain(levelId, previous?.stars ?? 0, merged.next.stars),
+            },
           };
         });
       },

@@ -1,7 +1,8 @@
 /**
  * Seviye tamamlama penceresi
  *
- * Sonuç kartında (ResultModal) seviye adı, yıldızlar, süre ve kazanılan puan;
+ * Sonuç kartında (ResultModal) seviye adı, yıldızlar, süre, kazanılan puan ve en iyi yıldız
+ * arttıysa kazanılan yün;
  * süre rekoru kırıldıysa "Yeni rekor!", kırılmadıysa en iyi süre.
  * Düğmeler: Sonraki seviye, Sonucu paylaş, Menüye dön.
  * Sonraki seviye başka bir zorluktaysa (ör. Kolay 50 → Orta 1) düğmede adı yazar.
@@ -88,6 +89,9 @@ function LevelCompleteModalComponent({
       facts={[
         { value: formatTime(result.time), label: t('game.time') },
         { value: `+${result.score}`, label: t('scoring.totalScore') },
+        ...(record && record.woolGain > 0
+          ? [{ value: `+${record.woolGain}`, label: t('meadow.wool') }]
+          : []),
       ]}
       badge={badge}
       onClose={onClose}

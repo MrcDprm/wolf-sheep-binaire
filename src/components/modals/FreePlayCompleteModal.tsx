@@ -1,7 +1,8 @@
 /**
  * Serbest oyun tamamlama penceresi
  *
- * Sonuç kartında (ResultModal) tahta, süre ve bu tahtada çözülen bulmaca sayısı; yıldız yok.
+ * Sonuç kartında (ResultModal) tahta, süre, bu tahtada çözülen bulmaca sayısı ve kazanılan
+ * yün; yıldız yok.
  * Altında tek not: süre en iyi süreden kısaysa "Yeni rekor!", değilse en iyi süre.
  * İlk çözülen bulmacada not yoktur, karşılaştırılacak süre yok.
  * Düğmeler: Sonraki bulmaca, Başka tahta seç.
@@ -13,14 +14,16 @@ import { memo } from 'react';
 import { useTranslation } from '../../i18n';
 import type { FreePlayRecord } from '../../engine/freePlayRecords';
 import { formatTime } from '../../utils/scoring';
+import { FREE_PLAY_WOOL } from '../../utils/wool';
 import { Button } from '../ui/Button';
 import { ResultLink, ResultModal } from './ResultModal';
-import type { LevelResult } from '../../types/game';
+import type { BoardSize, LevelResult } from '../../types/game';
 
 interface FreePlayCompleteModalProps {
   visible: boolean;
   /** "8×8 · Zor" */
   subtitle: string;
+  size: BoardSize;
   result: LevelResult;
   /** Bu tahtanın bulmaca başlarken okunan kaydı; ilk bulmacada yok */
   before: FreePlayRecord | undefined;
@@ -32,6 +35,7 @@ interface FreePlayCompleteModalProps {
 function FreePlayCompleteModalComponent({
   visible,
   subtitle,
+  size,
   result,
   before,
   onNext,
@@ -56,6 +60,7 @@ function FreePlayCompleteModalComponent({
       facts={[
         { value: formatTime(result.time), label: t('game.time') },
         { value: String(solved), label: t('freePlay.solvedFact') },
+        { value: `+${FREE_PLAY_WOOL[size]}`, label: t('meadow.wool') },
       ]}
       badge={badge}
       onClose={onClose}
