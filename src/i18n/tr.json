@@ -188,6 +188,9 @@
     "next": "Sonraki bulmaca",
     "choose": "Başka tahta seç"
   },
+  "meadow": {
+    "wool": "Yün"
+  },
   "difficulty": {
     "easiest": "En Kolay",
     "easy": "Kolay",

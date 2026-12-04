@@ -188,6 +188,9 @@
     "next": "Next puzzle",
     "choose": "Choose another board"
   },
+  "meadow": {
+    "wool": "Wool"
+  },
   "difficulty": {
     "easiest": "Easiest",
     "easy": "Easy",

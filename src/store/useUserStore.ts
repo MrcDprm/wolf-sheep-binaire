@@ -5,6 +5,7 @@ import type { LevelResult } from '../types/game';
 import type { UserProfile } from '../types/user';
 import { BASE_HINT_POOL, DAILY_LOGIN_HINT_BONUS } from '../constants/scoring';
 import { mergeLevelResult } from '../utils/scoring';
+import { levelWoolGain } from '../utils/wool';
 import { userProfileFrom } from './persistedData';
 import { safeJSONStorage } from './safeStorage';
 
@@ -16,8 +17,18 @@ interface UserState extends UserProfile {
    * en iyi süre her zaman güncellenir.
    */
   recordLevelResult: (levelId: number, result: LevelResult) => void;
-  /** Son kaydedilen seviyenin rekor bilgisi (tamamlama penceresi için; telefona yazılmaz) */
-  lastRecord: { levelId: number; best: number; isNew: boolean } | null;
+  /**
+   * Son kaydedilen sonucun rekor bilgisi, kazandırdığı puan ve yün (tamamlama penceresi için;
+   * telefona yazılmaz). Puan ve yün yalnızca en iyi sonuç artınca gelir. Pencere kaydı seviye
+   * numarasıyla değil sonucun kendisiyle eşleştirir: aynı seviyenin önceki denemesi görünmesin.
+   */
+  lastRecord: {
+    result: LevelResult;
+    best: number;
+    isNew: boolean;
+    scoreGain: number;
+    woolGain: number;
+  } | null;
   claimDailyBonus: () => void;
   /** Açılan seviyeyi "son oynanan" olarak kaydeder */
   setLastLevel: (levelId: number) => void;
@@ -48,11 +59,18 @@ export const useUserStore = create<UserState>()(
       recordLevelResult: (levelId, result) => {
         set((s) => {
           const key = String(levelId);
-          const merged = mergeLevelResult(s.completedLevels[key], result);
+          const previous = s.completedLevels[key];
+          const merged = mergeLevelResult(previous, result);
           return {
             completedLevels: { ...s.completedLevels, [key]: merged.next },
             totalPoints: s.totalPoints + merged.scoreGain,
-            lastRecord: { levelId, best: merged.best, isNew: merged.isNewRecord },
+            lastRecord: {
+              result,
+              best: merged.best,
+              isNew: merged.isNewRecord,
+              scoreGain: merged.scoreGain,
+              woolGain: levelWoolGain(levelId, previous?.stars ?? 0, merged.next.stars),
+            },
           };
         });
       },

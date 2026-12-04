@@ -5,8 +5,9 @@
  * Hareketi azalt ayarı açıksa her şey doğrudan görünür. Kartın dışına dokununca
  * pencere kapanır, bitmiş tahta görünür kalır.
  *
- * Seviye, günün bulmacası ve serbest oyun pencereleri bu kartı kullanır; başlık, iki bilgi
- * (ör. süre ve puan), rozet ve düğmeler pencereye göre değişir. Serbest oyunda yıldız yoktur.
+ * Seviye, günün bulmacası ve serbest oyun pencereleri bu kartı kullanır; başlık, iki ya da üç
+ * bilgi (ör. süre, puan ve yün), rozet ve düğmeler pencereye göre değişir. Serbest oyunda
+ * yıldız yoktur. Bilgiler büyük yazı boyutunda sığmazsa alt satıra geçer.
  */
 import { useEffect, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -44,7 +45,7 @@ interface ResultModalProps {
   subtitle: string;
   /** Verilmezse yıldız satırı gösterilmez */
   stars?: 0 | 1 | 2 | 3;
-  /** Yıldızların altındaki bilgiler (ör. süre ve puan) */
+  /** Yıldızların altındaki bilgiler (ör. süre, puan ve yün) */
   facts: ResultFact[];
   /** Bilgilerin altındaki rozet: vurgulu ("Yeni rekor!") ya da sönük ("En iyi süren: …") */
   badge?: { text: string; highlight: boolean };
@@ -148,7 +149,8 @@ export function ResultModal({
             </>
           ) : null}
 
-          <View style={styles.facts}>
+          {/* Üç bilgi yan yana sığsın diye aralık daralır */}
+          <View style={[styles.facts, facts.length > 2 && styles.factsThree]}>
             {facts.map((fact) => (
               <View key={fact.label} style={styles.fact}>
                 <Text style={[styles.factValue, { color: card.text }]}>{fact.value}</Text>
@@ -245,9 +247,15 @@ const styles = StyleSheet.create({
   },
   facts: {
     flexDirection: 'row',
-    gap: 40,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    rowGap: 10,
+    columnGap: 40,
     marginTop: 14,
     marginBottom: 18,
+  },
+  factsThree: {
+    columnGap: 24,
   },
   fact: {
     alignItems: 'center',
