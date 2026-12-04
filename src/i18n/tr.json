@@ -86,6 +86,22 @@
       "Paz"
     ]
   },
+  "badges": {
+    "title": "Aylık rozetler",
+    "rule": "Bir ayda 10 gün çözersen bronz, 20 gün çözersen gümüş, ayın bütün günlerini çözersen altın rozet alırsın.",
+    "tiers": {
+      "bronze": "Bronz",
+      "silver": "Gümüş",
+      "gold": "Altın"
+    },
+    "progress": "{{month}}: {{solved}}/{{target}} gün",
+    "toNext": "{{tier}} rozet için {{days}} daha",
+    "complete": "Bu ayın bütün günleri çözüldü.",
+    "cellEarned": "{{month}} {{year}}: {{tier}} rozet, {{days}}",
+    "cellNone": "{{month}} {{year}}: rozet yok, {{days}}",
+    "cellFuture": "{{month}} {{year}}: henüz gelmedi",
+    "earned": "{{month}} rozeti: {{tier}}"
+  },
   "stats": {
     "title": "İstatistikler",
     "streakUnit": "günlük seri",

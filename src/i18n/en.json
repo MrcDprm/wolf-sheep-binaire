@@ -86,6 +86,22 @@
       "Sun"
     ]
   },
+  "badges": {
+    "title": "Monthly badges",
+    "rule": "Solve 10 days in a month for bronze, 20 days for silver and every day of the month for gold.",
+    "tiers": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "progress": "{{month}}: {{solved}}/{{target}} days",
+    "toNext": "{{days}} to go for {{tier}}",
+    "complete": "Every day this month is solved.",
+    "cellEarned": "{{month}} {{year}}: {{tier}} badge, {{days}}",
+    "cellNone": "{{month}} {{year}}: no badge, {{days}}",
+    "cellFuture": "{{month}} {{year}}: not yet",
+    "earned": "{{month}} badge: {{tier}}"
+  },
   "stats": {
     "title": "Statistics",
     "streakUnit": "day streak",
