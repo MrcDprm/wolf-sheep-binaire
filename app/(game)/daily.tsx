@@ -24,6 +24,7 @@ import { createDailyLevel, dayKey } from '../../src/engine/daily';
 import { currentStreak } from '../../src/engine/dailyResults';
 import { buildGridFromRaw } from '../../src/engine/validator';
 import { formatDayKey } from '../../src/utils/dailyText';
+import { dailyShareHref } from '../../src/utils/shareText';
 import { formatTime } from '../../src/utils/scoring';
 import { useTranslation } from '../../src/i18n';
 import { GameView } from '../../src/components/game/GameView';
@@ -147,9 +148,7 @@ function SolvedSummary({
   const grid = useMemo(() => solvedGrid(level), [level]);
 
   const share = () =>
-    router.push(
-      `/share-result?daily=${level.dailyDate}&stars=${stars}&time=${time}&hints=${hintsUsed}&streak=${streak}`,
-    );
+    router.push(dailyShareHref({ dateKey: level.dailyDate ?? '', time, hintsUsed, streak }, stars));
 
   return (
     <>

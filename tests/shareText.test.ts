@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ANIMAL_ROW, APP_STORE_URL, dailyShareText } from '../src/utils/shareText';
+import { ANIMAL_ROW, APP_STORE_URL, dailyShareHref, dailyShareText } from '../src/utils/shareText';
 
 /** Gerçek çeviri dosyasıyla çalışan sade t (uygulamadakiyle aynı iç içe anahtar ve {{yer}} kuralı) */
 function translator(language: 'tr' | 'en') {
@@ -20,14 +20,14 @@ const share = { dateKey: '2026-12-03', time: 83, hintsUsed: 0, streak: 12 };
 test('metin dört satır: başlık, sonuç, süs ve mağaza bağlantısı', () => {
   assert.equal(
     dailyShareText(share, translator('tr')),
-    ['Koyun & Kurt · 3 Aralık · Zor', '⏱ 01:23 · 💡 0 · 🔥 12 gün', ANIMAL_ROW, APP_STORE_URL].join('\n'),
+    ['Koyun & Kurt · 3 Aralık · Zor', '\u23F1\uFE0F 01:23 · 💡 0 · 🔥 12 gün', ANIMAL_ROW, APP_STORE_URL].join('\n'),
   );
 });
 
 test('İngilizcede ay önce gelir, tek gün tekil yazılır', () => {
   assert.equal(
     dailyShareText({ ...share, dateKey: '2026-12-07', hintsUsed: 2, streak: 1 }, translator('en')),
-    ['Sheep & Wolf · December 7 · Easy', '⏱ 01:23 · 💡 2 · 🔥 1 day', ANIMAL_ROW, APP_STORE_URL].join('\n'),
+    ['Sheep & Wolf · December 7 · Easy', '\u23F1\uFE0F 01:23 · 💡 2 · 🔥 1 day', ANIMAL_ROW, APP_STORE_URL].join('\n'),
   );
 });
 
@@ -46,4 +46,11 @@ test('süs satırı yalnızca koyun ve kurttan oluşur, bulmacayla değişmez', 
   const b = dailyShareText({ ...share, dateKey: '2026-12-07' }, translator('tr'))!.split('\n')[2];
   assert.equal(a, b);
   assert.match(a, /^(?:🐑|🐺)+$/u);
+});
+
+test('paylaşım bağlantısı bütün değerleri taşır, ipucu sayısı düşmez', () => {
+  const href = dailyShareHref({ ...share, hintsUsed: 3 }, 2);
+  assert.ok(href.startsWith('/share-result?'));
+  const params = Object.fromEntries(href.split('?')[1].split('&').map((pair) => pair.split('=')));
+  assert.deepEqual(params, { daily: '2026-12-03', stars: '2', time: '83', hints: '3', streak: '12' });
 });
