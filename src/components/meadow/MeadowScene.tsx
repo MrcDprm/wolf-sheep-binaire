@@ -77,6 +77,8 @@ interface Placement {
   w: number;
   h: number;
   rotate?: number;
+  /** Çizim sırası için y; yoksa y. Eldeki kaval çobanın önünde çizilsin diye ondan büyüktür. */
+  sortY?: number;
 }
 
 const SHEPHERD = MEADOW_ITEMS.find((item) => item.id === 'shepherd');
@@ -84,7 +86,7 @@ const SHEPHERD = MEADOW_ITEMS.find((item) => item.id === 'shepherd');
 function placementOf(item: MeadowItem, owned: readonly string[]): Placement {
   // Çobanın elinden ağzına eğik tutulur: çoban kutusuna göre sabit bir yer
   if (item.id === 'kaval' && SHEPHERD && owned.includes('shepherd')) {
-    return { x: SHEPHERD.x - 7.5, y: SHEPHERD.y - 19.5, w: item.w, h: item.h, rotate: -65 };
+    return { x: SHEPHERD.x - 7.5, y: SHEPHERD.y - 19.5, w: item.w, h: item.h, rotate: -65, sortY: SHEPHERD.y + 0.1 };
   }
   return { x: item.x, y: item.y, w: item.w, h: item.h };
 }
@@ -139,15 +141,11 @@ function MeadowSceneComponent({
 
   const render = (entry: Entry) => {
     const id = entry.kind === 'item' ? entry.item.id : (entry.id ?? entry.wander.key);
+    const drop = moving && !entry.ghost && id === dropped;
+    // Düşen parça ayrı anahtarla yeniden kurulur: soluk önizlemenin görünümü sürerse parça
+    // düşüş başlamadan bir kare yerinde tam görünürdü
     return (
-      <SceneEntry
-        key={id}
-        entry={entry}
-        scale={scale}
-        clock={clock}
-        moving={moving}
-        drop={moving && !entry.ghost && id === dropped}
-      />
+      <SceneEntry key={drop ? `${id}:drop` : id} entry={entry} scale={scale} clock={clock} moving={moving} drop={drop} />
     );
   };
 
@@ -171,7 +169,7 @@ function MeadowSceneComponent({
 export const MeadowScene = memo(MeadowSceneComponent);
 
 function entryY(entry: Entry): number {
-  return entry.kind === 'item' ? entry.place.y : entry.wander.y;
+  return entry.kind === 'item' ? (entry.place.sortY ?? entry.place.y) : entry.wander.y;
 }
 
 interface SceneEntryProps {
@@ -212,15 +210,14 @@ const LAND_MS = 360;
 
 /**
  * Düşüş: 1 yukarıda, 0 yerinde. Hızlanarak düşer, yere değince bir kez hafifçe seker;
- * yay hareketi parçayı yerin altına indirip geri çekiyordu. Hayalet olarak duran parça
- * alınınca aynı görünüm kalır, bu yüzden düşüş yukarıdan yeniden başlatılır.
+ * yay hareketi parçayı yerin altına indirip geri çekiyordu. Düşen parça ayrı anahtarla
+ * yeniden kurulduğu için ilk karede de yukarıdadır.
  */
 function useFall(drop: boolean): SharedValue<number> {
   const fall = useSharedValue(drop ? 1 : 0);
   useEffect(() => {
     if (!drop) return;
     fall.value = withSequence(
-      withTiming(1, { duration: 0 }),
       withTiming(0, { duration: LAND_MS, easing: Easing.in(Easing.quad) }),
       withTiming(0.07, { duration: 110, easing: Easing.out(Easing.quad) }),
       withTiming(0, { duration: 110, easing: Easing.in(Easing.quad) }),
