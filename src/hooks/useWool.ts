@@ -5,24 +5,12 @@
  * da telefondan yüklenmeden `ready` false döner. Yüklenmemiş kayıtla hesaplanan bakiye eksik
  * olurdu; mera ekranı satın almayı ve menü bakiyeyi buna göre bekletir.
  */
-import { useSyncExternalStore } from 'react';
 import { useDailyStore } from '../store/useDailyStore';
 import { useFreePlayStore } from '../store/useFreePlayStore';
 import { useMeadowStore } from '../store/useMeadowStore';
 import { useUserStore } from '../store/useUserStore';
 import { earnedWool, woolBalance } from '../utils/wool';
-
-interface PersistApi {
-  onFinishHydration: (listener: () => void) => () => void;
-  hasHydrated: () => boolean;
-}
-
-function useHydrated(api: PersistApi): boolean {
-  return useSyncExternalStore(
-    (onChange) => api.onFinishHydration(onChange),
-    () => api.hasHydrated(),
-  );
-}
+import { useHydrated } from './useHydrated';
 
 export function useWool() {
   const userReady = useHydrated(useUserStore.persist);
