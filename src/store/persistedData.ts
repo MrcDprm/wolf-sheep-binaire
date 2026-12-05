@@ -100,6 +100,7 @@ export interface SettingsData {
   reminderEnabled: boolean;
   reminderHour: number;
   tutorialCompleted: boolean;
+  gameCenterSignedIn: boolean;
 }
 
 const BOOLEAN_SETTINGS = [
@@ -109,6 +110,7 @@ const BOOLEAN_SETTINGS = [
   'timeLimitEnabled',
   'reminderEnabled',
   'tutorialCompleted',
+  'gameCenterSignedIn',
 ] as const;
 
 /** Telefondan okunan ayarlar: yalnızca sağlam alanlar döner, gerisi varsayılanda kalır */

@@ -14,6 +14,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { CELEBRATION_MS, REDUCED_CELEBRATION_MS, isCelebrating } from '../constants/celebration';
 import { warningSecondsFor } from '../constants/difficulties';
 import { createSnapshot } from '../engine/savedGame';
+import { gameCenter } from '../services/gameCenter';
 import { findTripleAnimals } from '../engine/validator';
 import { useDailyStore } from '../store/useDailyStore';
 import { useFreePlayStore } from '../store/useFreePlayStore';
@@ -23,6 +24,7 @@ import { useSavedGamesStore } from '../store/useSavedGamesStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUserStore } from '../store/useUserStore';
 import { computeLevelScore } from '../utils/scoring';
+import { levelWool } from '../utils/wool';
 import { INITIAL_NOTE_STATE, nextNote, shouldPlayNote } from '../utils/tapNotes';
 import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
@@ -180,10 +182,18 @@ export function useGameEngine(level: GameLevel | undefined) {
 
   useEffect(() => {
     if (!result || !level) return;
-    if (level.dailyDate !== undefined) recordDailyResult(level.dailyDate, result);
-    else if (level.freePlay !== undefined) {
+    // Game Center'a girmiş oyuncunun skoru da gider; girmemişse ya da gönderim başarısız
+    // olursa sessizce geçilir (karar kaydı 006)
+    if (level.dailyDate !== undefined) {
+      recordDailyResult(level.dailyDate, result);
+      void gameCenter.submitDailyTime(level.dailyDate, result);
+    } else if (level.freePlay !== undefined) {
       recordFreePlayResult(freePlayKey(level.freePlay.size, level.freePlay.difficulty), result.time);
-    } else recordLevelResult(level.id, result);
+    } else {
+      recordLevelResult(level.id, result);
+      // Kayıt eşzamanlı güncellenir; toplam yıldız yeni sonuçla hesaplanır
+      void gameCenter.submitTotalStars(levelWool(useUserStore.getState().completedLevels));
+    }
   }, [result, level, recordLevelResult, recordDailyResult, recordFreePlayResult]);
 
   // --- Çözüm anı: sonuç penceresinden önce kısa gösteri ---

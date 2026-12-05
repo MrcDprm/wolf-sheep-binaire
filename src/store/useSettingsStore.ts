@@ -21,6 +21,11 @@ interface SettingsState {
   /** Hatırlatma saati (0-23) */
   reminderHour: number;
   tutorialCompleted: boolean;
+  /**
+   * Oyuncu Sıralama'dan Game Center'a bir kez girdi mi (karar kaydı 006). Girdiyse sonraki
+   * açılışlarda ekran açılmadan yeniden girilir, çözülen süreler gönderilebilsin.
+   */
+  gameCenterSignedIn: boolean;
 
   // Actions
   setLanguage: (lang: Language) => void;
@@ -31,6 +36,7 @@ interface SettingsState {
   setReminderEnabled: (enabled: boolean) => void;
   setReminderHour: (hour: number) => void;
   completeTutorial: () => void;
+  markGameCenterSignedIn: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -47,6 +53,7 @@ export const useSettingsStore = create<SettingsState>()(
       reminderEnabled: false,
       reminderHour: DEFAULT_REMINDER_HOUR,
       tutorialCompleted: false,
+      gameCenterSignedIn: false,
 
       setLanguage: (lang) => set({ language: lang }),
       toggleMusic: () => set((s) => ({ musicEnabled: !s.musicEnabled })),
@@ -56,6 +63,7 @@ export const useSettingsStore = create<SettingsState>()(
       setReminderEnabled: (enabled) => set({ reminderEnabled: enabled }),
       setReminderHour: (hour) => set({ reminderHour: reminderHourOf(hour) }),
       completeTutorial: () => set({ tutorialCompleted: true }),
+      markGameCenterSignedIn: () => set({ gameCenterSignedIn: true }),
     }),
     {
       name: 'koyun-kurt-settings',

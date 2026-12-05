@@ -4,11 +4,12 @@
  * Sonuç kartında (ResultModal) tarih, yıldızlar, süre, seri ve kazanılan yün. Altında tek not: seri en
  * uzun seriyi geçtiyse "En uzun serin!", geçmediyse en uzun seri, ikisi de değilse
  * "Yeni bulmaca yarın". Ayın rozet kademesi bugün dolduysa rozet de gösterilir.
- * Düğmeler: Sonucu paylaş, Menüye dön.
+ * Düğmeler: Sonucu paylaş, Game Center varsa Sıralama, Menüye dön.
  */
 import { memo } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from '../../i18n';
+import { useLeaderboard } from '../../hooks/useLeaderboard';
 import { useDailyStore } from '../../store/useDailyStore';
 import {
   addDailyResult,
@@ -39,6 +40,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
   const t = useTranslation();
   const date = level.dailyDate ?? '';
   const saved = useDailyStore((s) => s.results);
+  const leaderboard = useLeaderboard();
   // Sonuç kayda bir sonraki çizimde geçiyor; seri burada şimdiden bugünle hesaplanır
   const results = addDailyResult(saved, date, result);
   const streak = currentStreak(results, date);
@@ -83,6 +85,13 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
       onClose={onClose}
     >
       <Button title={t('game.shareResult')} onPress={goShare} />
+      {leaderboard.available ? (
+        <ResultLink
+          title={t('leaderboard.open')}
+          accessibilityLabel={t('leaderboard.daily')}
+          onPress={() => void leaderboard.open('daily')}
+        />
+      ) : null}
       <ResultLink title={t('game.backToMenu')} onPress={goMenu} />
     </ResultModal>
   );
