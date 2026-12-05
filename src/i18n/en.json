@@ -12,6 +12,7 @@
     "play": "Play",
     "stats": "Statistics",
     "settings": "Settings",
+    "collection": "Collection",
     "continueLevel": "Continue",
     "levels": "Levels",
     "freePlay": "Free play",
@@ -315,5 +316,46 @@
     "wolf": "wolf",
     "sheep": "sheep",
     "fixed": "fixed"
+  },
+  "collection": {
+    "title": "Collection",
+    "sheep": "Sheep",
+    "wolves": "Wolves",
+    "selected": "Selected",
+    "open": "unlocked",
+    "locked": "locked",
+    "progress": "{{current}}/{{target}}",
+    "seasonalHat": "Seasonal hat",
+    "seasons": {
+      "winter": "Winter",
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn"
+    },
+    "hats": {
+      "winter": "Beanie and scarf",
+      "spring": "Flower crown",
+      "summer": "Straw hat",
+      "autumn": "Leaves"
+    },
+    "unlock": {
+      "stars": "{{count}} stars",
+      "goldBadge": "A gold badge",
+      "badges": "{{count}} badges",
+      "freePlay": "{{count}} free play puzzles",
+      "freePlay10": "{{count}} puzzles on 10×10"
+    },
+    "skins": {
+      "curly": "Kivircik",
+      "merino": "Merino",
+      "karaman": "Karaman",
+      "sakiz": "Sakiz",
+      "black": "Black sheep",
+      "grey": "Grey wolf",
+      "red": "Red wolf",
+      "winter": "Winter wolf",
+      "night": "Night wolf",
+      "old": "Old wolf"
+    }
   }
 }
