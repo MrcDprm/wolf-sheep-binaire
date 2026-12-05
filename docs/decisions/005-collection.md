@@ -43,7 +43,7 @@ Mevsim şapkası:
 Görünüm her yerde geçerli: tahta, takvim, paylaşım görseli, öğretici.
 
 ## Bedel
-- 8 yeni görünüm ve 4 şapka çizimi. `Piece.tsx` bir `variant` ve `hat` alacak şekilde açılır.
+- 8 yeni görünüm ve 4 şapka çizimi. `Piece.tsx` bir `skin` ve `hat` alacak şekilde açılır.
 - Yeni bir görünüm eklemek için kod değişikliği gerekir; bu bilerek böyle, ayrı bir veri dosyası yok.
 
 ## İsimler
