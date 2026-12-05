@@ -2,7 +2,7 @@
 
 # Sheep & Wolf
 
-A calm logic puzzle for your phone: fill a 6×6 pasture with sheep and wolves so that no three of the same animal stand side by side and every row and column holds 3 of each. 300 hand-checked levels and a new daily puzzle every day, fully offline.
+A calm logic puzzle for your phone in the takuzu, or binairo, family: fill the pasture with sheep and wolves so that no three of the same animal stand side by side and every row and column holds as many sheep as wolves. 300 hand-checked levels on a 6×6 board, a new daily puzzle every day and endless free play up to 10×10, all playable offline.
 
 **[Download on the App Store](https://apps.apple.com/app/koyun-kurt-sheep-wolf/id6829908940)**
 
@@ -20,10 +20,16 @@ A calm logic puzzle for your phone: fill a 6×6 pasture with sheep and wolves so
 - **Mistakes show when the board is full:** red marks and one short sound appear only once every cell is filled, so tapping at random can't solve a puzzle. A clear message says what is wrong.
 - **Best times:** every level keeps your fastest time and shows a new record when you beat it.
 - **Pick up where you left off:** leave a level or close the app, and the board, the hints and the clock are waiting when you come back.
+- **Free play:** puzzles that never run out on 6×6, 8×8 and 10×10 boards, in Easy, Medium and Hard. Each one is generated on the phone and can be solved by reasoning alone. There is no time limit, and your best time is saved.
+- **Monthly badges:** solve the daily puzzle on 10 days of a month for bronze, 20 days for silver and every day for gold. Every month has its own drawing, and Statistics keeps a badge shelf year by year. Days solved before the update count too.
+- **Wool and the meadow:** stars on levels, solved daily puzzles and solved free play puzzles earn wool. Spend it on 18 meadow items in four stages, from a fence to a windmill, and watch the sheep and lambs wander around.
+- **Collection:** sheep and wolf looks that open as you play, such as the Merino at 100 stars or the Night wolf after 50 free play puzzles, and a seasonal hat that follows the date. Sheep stay round and wolves stay angular in every look.
+- **Game Center leaderboards:** a daily leaderboard for the daily puzzle time and an all-time leaderboard for total stars. Sign-in is asked only when you open a leaderboard, and times solved with hints are not sent.
+- **Solve moment and music:** when a board is solved, the rows bounce one after another and wool rises from the felt. A looping meadow tune plays, and each piece you place plays a rising note. Music and sound effects have separate switches.
 - **Sky that follows the clock:** morning, afternoon, evening and night colors. The board and pieces stay the same.
-- **Drawn pieces and sounds:** the round sheep and the angular wolf can be told apart by shape alone. All sounds are synthesized in the project to match the drawings.
-- **Turkish and English**, a tutorial on first launch, sound, haptics and time limit settings, and sharing your level and daily puzzle results as an image.
-- **Offline and private:** no account, no ads, no data leaves the phone.
+- **Drawn pieces and sounds:** the round sheep and the angular wolf can be told apart by shape alone. All sounds and the music are synthesized in the project to match the drawings.
+- **Turkish and English**, a tutorial on first launch, music, sound effects, haptics and time limit settings, and sharing your results as an image, or for the daily puzzle as text too.
+- **Offline and private:** no account, no ads. The game works without internet. The only data that leaves the phone is your leaderboard scores, sent to Apple's Game Center after you sign in.
 
 ## Screenshots
 
@@ -42,6 +48,8 @@ A calm logic puzzle for your phone: fill a 6×6 pasture with sheep and wolves so
 - Zustand with AsyncStorage, so progress stays on the device
 - React Native Reanimated, react-native-svg, expo-audio, expo-haptics, expo-sharing
 - expo-notifications for the daily reminder, using local notifications only
+- A local Expo module in Swift for GameKit: Game Center sign-in, scores and leaderboards
+- GitHub Actions: lint, types and tests on every pull request, and a macOS runner that compiles the Swift code and an iOS simulator build
 - Node.js test runner with tsx
 - EAS Build and EAS Submit for the App Store build
 
@@ -65,10 +73,11 @@ Press `w` to open the web version in a browser. To run it on a phone with Expo G
 ### Tests and tools
 
 ```bash
-npm test                    # levels, rule engine, hints, daily puzzle, streaks, statistics, reminders and saves
+npm test                    # levels, rule engine, hints, daily puzzle, free play, streaks, badges, wool, collection, leaderboards, reminders and saves
 npm run lint
 npm run generate-levels     # rebuilds src/constants/levelData.ts, same result every time
 python scripts/make-sounds.py   # synthesizes the sounds with numpy, scipy and ffmpeg
+python scripts/make-music.py    # synthesizes the meadow tune and the piece notes the same way
 python scripts/make-icons.py    # renders the icons with Playwright and Edge
 ```
 
@@ -97,6 +106,12 @@ npx eas-cli build -p ios --profile production --auto-submit
 - Drawing the pieces with SVG and designing them so shape, not color, tells them apart.
 - Synthesizing the sounds myself in Python instead of using recordings, matching their loudness, and playing one short sound at a time so they never pile up.
 - Respecting the system reduce motion setting and labeling every cell for screen readers.
+- Writing a small native module of my own: Game Center sign-in, scores and leaderboards in Swift as a local Expo module. I develop on Windows and EAS builds are limited each month, so a GitHub Actions macOS runner compiles the Swift code and an iOS simulator build on every change.
+- Matching a worldwide daily leaderboard to a puzzle that changes at local midnight: the app reads the leaderboard period from GameKit instead of trusting the phone's clock, and sends a time only when the period and the puzzle fall on the same day in Turkish time.
+- Generating endless puzzles on the phone with a retry limit: if no puzzle that can be solved by reasoning appears in 50 tries, one more starting piece is revealed, so generation always ends. An unfinished puzzle is saved as its seed, not as the board.
+- Computing the wool balance, badges and unlocks from saved results instead of storing them, the same rule as streaks, so the update could show badges for days solved before it existed.
+- Making a tune that loops without a seam: the script adds the echo tail of the end to the start, so the loop point cannot be heard.
+- Keeping side effects testable: the leaderboard flow takes Game Center, the score upload and the timer as arguments, so tests check the order, the busy lock and the timeout with fakes.
 - Building an Android APK in the cloud with EAS Build.
 - Shipping to the App Store from Windows: cloud iOS builds with EAS, a privacy manifest and privacy policy page, store screenshots in the required sizes, and a second submission with review notes and a screen recording after App Review asked for more information.
 

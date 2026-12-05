@@ -2,7 +2,7 @@
 
 # Koyun & Kurt
 
-Telefon için sakin bir mantık bulmacası: 6×6'lık merayı koyun ve kurtlarla doldur; aynı hayvan yan yana üç kez gelmesin, her satır ve sütunda 3 koyun ve 3 kurt olsun. Hepsi kontrol edilmiş 300 seviye ve her gün yeni bir günün bulmacası, tamamen internetsiz.
+Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: merayı koyun ve kurtlarla doldur; aynı hayvan yan yana üç kez gelmesin, her satır ve sütunda koyun ve kurt sayısı eşit olsun. 6×6 tahtada hepsi kontrol edilmiş 300 seviye, her gün yeni bir günün bulmacası ve 10×10'a kadar bitmeyen serbest oyun; hepsi internetsiz oynanır.
 
 **[App Store'dan indir](https://apps.apple.com/app/koyun-kurt-sheep-wolf/id6829908940)**
 
@@ -20,10 +20,16 @@ Telefon için sakin bir mantık bulmacası: 6×6'lık merayı koyun ve kurtlarla
 - **Hatalar tahta dolunca görünür:** kırmızı işaretler ve tek kısa ses ancak bütün hücreler dolunca gelir, rastgele dokunarak bulmaca çözülemez. Ekrandaki mesaj neyin yanlış olduğunu söyler.
 - **En iyi süreler:** her seviye en hızlı süreni saklar, geçince yeni rekor yazar.
 - **Kaldığın yerden devam:** seviyeden çıksan da uygulamayı kapatsan da tahta, ipuçları ve süre döndüğünde seni bekler.
+- **Serbest oyun:** 6×6, 8×8 ve 10×10 tahtalarda, Kolay, Orta ve Zor seçenekleriyle bitmeyen bulmacalar. Her biri telefonda üretilir ve yalnızca mantıkla çözülebilir. Süre sınırı yok, en iyi süren saklanır.
+- **Aylık rozetler:** bir ayda günün bulmacasını 10 gün çöz bronz, 20 gün çöz gümüş, her gün çöz altın. Her ayın kendi çizimi var, İstatistikler'deki rozet rafı yıl yıl dizilir. Güncellemeden önce çözülen günler de sayılır.
+- **Yün ve mera:** seviyelerdeki yıldızlar, çözülen günün bulmacaları ve serbest oyun bulmacaları yün getirir. Yünle dört aşamadaki 18 mera parçasını, çitten yel değirmenine kadar, tek tek alırsın; koyunlar ve kuzular merada dolaşır.
+- **Koleksiyon:** oynadıkça açılan koyun ve kurt görünümleri, örneğin 100 yıldızda Merinos ya da 50 serbest oyun bulmacasında Gece kurdu, ve tarihe göre değişen mevsim şapkası. Her görünümde koyun yuvarlak, kurt köşeli kalır.
+- **Game Center sıralamaları:** günün bulmacası süresi için günlük, toplam yıldız için kalıcı bir sıralama. Giriş yalnızca bir sıralamayı açınca istenir, ipucuyla çözülen süreler gönderilmez.
+- **Çözüm anı ve müzik:** tahta çözülünce satırlar sırayla zıplar, keçeden yün yükselir. Kesintisiz dönen bir mera müziği çalar, koyduğun her taş yükselen bir nota çalar. Müzik ve ses efektlerinin ayrı anahtarları var.
 - **Saate göre gökyüzü:** sabah, öğle, akşam ve gece renkleri. Tahta ve taşlar hep aynı kalır.
-- **Çizilmiş taşlar ve sesler:** yuvarlak koyun ile köşeli kurt sadece şekilden ayırt edilebilir. Bütün sesler çizimlere uyacak şekilde projede sentezlendi.
-- **Türkçe ve İngilizce**, ilk açılışta eğitim, ses, titreşim ve süre sınırı ayarları, seviye ve günün bulmacası sonuçlarını görsel olarak paylaşma.
-- **İnternetsiz ve gizli:** hesap yok, reklam yok, hiçbir veri telefondan çıkmaz.
+- **Çizilmiş taşlar ve sesler:** yuvarlak koyun ile köşeli kurt sadece şekilden ayırt edilebilir. Bütün sesler ve müzik çizimlere uyacak şekilde projede sentezlendi.
+- **Türkçe ve İngilizce**, ilk açılışta eğitim, müzik, ses efektleri, titreşim ve süre sınırı ayarları, sonuçları görsel olarak, günün bulmacasında metin olarak da paylaşma.
+- **İnternetsiz ve gizli:** hesap yok, reklam yok. Oyun internet olmadan çalışır. Telefondan çıkan tek veri sıralama skorların; giriş yaptıktan sonra Apple'ın Game Center'ına gider.
 
 ## Ekran Görüntüleri
 
@@ -42,6 +48,8 @@ Telefon için sakin bir mantık bulmacası: 6×6'lık merayı koyun ve kurtlarla
 - Zustand ve AsyncStorage, ilerleme telefonda kalır
 - React Native Reanimated, react-native-svg, expo-audio, expo-haptics, expo-sharing
 - Günlük hatırlatma için expo-notifications, yalnızca yerel bildirim
+- GameKit için Swift ile yazılmış yerel bir Expo modülü: Game Center girişi, skorlar ve sıralamalar
+- GitHub Actions: her pull request'te lint, tip ve testler; Swift kodunu ve bir iOS simülatör derlemesini deneyen macOS makinesi
 - tsx ile Node.js test aracı
 - App Store derlemesi için EAS Build ve EAS Submit
 
@@ -65,10 +73,11 @@ Tarayıcıda web sürümünü açmak için `w` tuşuna bas. Telefonda Expo Go il
 ### Testler ve araçlar
 
 ```bash
-npm test                    # seviyeler, kural motoru, ipucu, günün bulmacası, seri, istatistik, hatırlatma ve kayıtlar
+npm test                    # seviyeler, kural motoru, ipucu, günün bulmacası, serbest oyun, seri, rozetler, yün, koleksiyon, sıralamalar, hatırlatma ve kayıtlar
 npm run lint
 npm run generate-levels     # src/constants/levelData.ts dosyasını yeniden üretir, her seferinde aynı sonuç
 python scripts/make-sounds.py   # sesleri numpy, scipy ve ffmpeg ile sentezler
+python scripts/make-music.py    # mera müziğini ve taş notalarını aynı yolla sentezler
 python scripts/make-icons.py    # ikonları Playwright ve Edge ile çizer
 ```
 
@@ -97,6 +106,12 @@ npx eas-cli build -p ios --profile production --auto-submit
 - Taşları SVG ile çizdim ve onları rengin değil şeklin ayırt etmesi için tasarladım.
 - Sesleri kayıt yerine Python ile kendim sentezlemeyi, ses yüksekliklerini eşitlemeyi ve aynı anda tek kısa ses çalarak seslerin üst üste binmemesini öğrendim.
 - Sistemdeki hareketi azalt ayarına uymayı ve her hücreyi ekran okuyucu için etiketlemeyi öğrendim.
+- Kendi küçük yerel modülümü yazmayı öğrendim: Game Center girişi, skor gönderme ve sıralamalar Swift ile yazılmış yerel bir Expo modülünde. Windows'ta geliştiriyorum ve EAS derlemeleri ayda sınırlı, bu yüzden her değişiklikte GitHub Actions'ın macOS makinesi Swift kodunu ve bir iOS simülatör derlemesini deniyor.
+- Dünyanın her yerinde aynı anda yenilenen günlük sıralamayı yerel gece yarısında değişen bulmacayla eşleştirmeyi öğrendim: uygulama sıralamanın dönemini telefonun saatine güvenmek yerine GameKit'ten okuyor, süreyi yalnızca dönem ile bulmaca Türkiye saatine göre aynı güne düşüyorsa gönderiyor.
+- Telefonda bitmeyen bulmaca üretirken deneme sınırı koymayı öğrendim: 50 denemede mantıkla çözülebilen bir bulmaca çıkmazsa bir taş daha açılıyor, böylece üretim her zaman bitiyor. Yarım bulmaca tahtanın kendisiyle değil tohumuyla saklanıyor.
+- Yün bakiyesini, rozetleri ve açılan görünümleri saklamak yerine kayıtlı sonuçlardan hesapladım; serideki kuralın aynısı. Bu sayede güncelleme, kendisinden önce çözülen günlerin rozetlerini de gösterebildi.
+- Döngü noktası duyulmayan bir müzik yapmayı öğrendim: betik parçanın sonundaki yankı kuyruğunu başına ekliyor.
+- Yan etkileri test edilebilir tutmayı öğrendim: sıralama akışı Game Center'ı, skor gönderimini ve zamanlayıcıyı dışarıdan alıyor, testler sırayı, aynı anda tek akış kilidini ve zaman aşımını sahtelerle denetliyor.
 - EAS Build ile Android APK'yı bulutta derledim.
 - Windows'tan App Store'a çıktım: EAS ile bulutta iOS derlemesi, gizlilik bildirimi yani privacy manifest ve gizlilik politikası sayfası, istenen boyutlarda mağaza görselleri; App Review ek bilgi isteyince inceleme notları ve ekran kaydıyla ikinci gönderim.
 
