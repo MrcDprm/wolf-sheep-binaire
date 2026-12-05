@@ -189,7 +189,40 @@
     "choose": "Choose another board"
   },
   "meadow": {
-    "wool": "Wool"
+    "wool": "Wool",
+    "title": "Meadow",
+    "empty": "Meadow, still empty",
+    "stage": "Stage {{stage}}/4",
+    "buy": "Buy · {{price}} wool",
+    "buyLabel": "Buy {{name}}, {{price}} wool",
+    "need": "{{count}} more wool needed",
+    "bought": "{{name}} added to the meadow",
+    "owned": "owned",
+    "tileLabel": "{{name}}, {{price}} wool",
+    "balanceLabel": "{{count}} wool",
+    "complete": "Every meadow item is yours.",
+    "completeShort": "Complete",
+    "how": "Wool comes from the stars you earn on levels, the daily puzzle and free play.",
+    "items": {
+      "fence": "Fence",
+      "hay-bale": "Hay bale",
+      "water-trough": "Water trough",
+      "tree": "Tree",
+      "barn": "Barn",
+      "sheepdog": "Sheepdog",
+      "well": "Well",
+      "flower-field": "Flower field",
+      "lamb-1": "White lamb",
+      "lamb-2": "Black lamb",
+      "stream-bridge": "Footbridge",
+      "shepherd-hut": "Shepherd's hut",
+      "beehive": "Beehive",
+      "fruit-tree": "Apple tree",
+      "windmill": "Windmill",
+      "shepherd": "Shepherd",
+      "kaval": "Kaval",
+      "rainbow": "Rainbow"
+    }
   },
   "difficulty": {
     "easiest": "Easiest",

@@ -3,7 +3,8 @@
  *
  * Gökyüzü gün dilimine göre değişir; altta mera tepeleri.
  * Başlığın iki yanında koyun ve kurt taşı durur.
- * Düğmelerin üstünde günün bulmacası kartı (takvim yaprağı ve seri).
+ * Düğmelerin üstünde günün bulmacası kartı (takvim yaprağı ve seri), altında mera kartı
+ * (meranın küçük görüntüsü ve yün bakiyesi).
  * "Devam et" en son oynanan zorlukta bitirilmemiş ilk seviyeyi açar.
  * Altında Seviyeler ve Serbest oyun, en altta İstatistikler ve Ayarlar yan yana.
  */
@@ -25,6 +26,7 @@ import { getLevelById, nextLevelToPlay } from '../../src/constants/levels';
 import { getTitleForPoints, titleName } from '../../src/constants/titles';
 import { Piece } from '../../src/components/pieces/Piece';
 import { DailyCard } from '../../src/components/daily/DailyCard';
+import { MeadowCard } from '../../src/components/meadow/MeadowCard';
 import { Button } from '../../src/components/ui/Button';
 import { fontSize, fonts } from '../../src/theme';
 
@@ -105,6 +107,7 @@ export default function MainMenu() {
             streak={dailyReady ? currentStreak(dailyResults, today) : 0}
             onPress={() => router.push('/(game)/daily')}
           />
+          <MeadowCard onPress={() => router.push('/(game)/meadow')} />
           <Button
             title={started ? t('menu.continueLevel') : t('menu.play')}
             subtitle={
@@ -178,7 +181,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 28,
-    paddingBottom: 90,
+    paddingBottom: 60,
   },
   greeting: {
     textAlign: 'center',
@@ -216,7 +219,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: fonts.semibold,
     fontSize: fontSize.small,
-    marginBottom: 32,
+    marginBottom: 20,
   },
   buttons: {
     gap: 10,

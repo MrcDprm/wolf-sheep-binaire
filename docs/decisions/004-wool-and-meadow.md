@@ -63,7 +63,7 @@ Aşama toplamları 160, 420, 480 ve 540; hepsi 1600. Bir test, listenin 18 parç
 ## Bedel
 - 18 SVG çizim projenin en büyük işi. Yapay zekayla üretilmiş görsel yok; mevcut `Piece.tsx` gibi elle yazılmış SVG.
 - Fiyatlar sonradan değişirse hesaplanan bakiye bazı oyuncularda eksiye düşebilir. Kural: bakiye en az 0 gösterilir, alınmış parça geri alınmaz. Fiyatlar yayından sonra düşürülebilir, yükseltilmez.
-- Bakiye başka bir yoldan da eksiye düşebilir: günün bulmacası ya da serbest oyun kaydı bozulup boş okunursa kazanılan yün azalır, alınan parçalar kalır. O zaman bakiye 0 görünür ve sonraki kazançlar önce bu açığı kapatır; sonuç penceresi +5 dediği halde bakiye bir süre artmaz. Açığın affedilip edilmeyeceği mera store'u yazılırken kararlaştırılır.
+- Bakiye başka bir yoldan da eksiye düşebilir: günün bulmacası ya da serbest oyun kaydı bozulup boş okunursa kazanılan yün azalır, alınan parçalar kalır. O zaman bakiye 0 görünür ve sonraki kazançlar önce bu açığı kapatır; sonuç penceresi +5 dediği halde bakiye bir süre artmaz. Açık affedilmez: affetmek için açığı telefonda ayrıca saklamak gerekirdi, bu da bakiyeyi yeniden saklanan bir sayıya çevirirdi. Mera store'u yalnızca alınan parçaların listesini saklar.
 - Para ile yün satın alınmaz. Satın alma eklenmesi ayrı bir karar olur.
 
 ## İsimler
