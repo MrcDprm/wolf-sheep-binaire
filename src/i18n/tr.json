@@ -201,6 +201,7 @@
     "tileLabel": "{{name}}, {{price}} yün",
     "balanceLabel": "{{count}} yün",
     "complete": "Meradaki bütün parçalar alındı.",
+    "completeShort": "Tamamlandı",
     "how": "Yün seviyelerde kazanılan yıldızlardan, günün bulmacasından ve serbest oyundan gelir.",
     "items": {
       "fence": "Çit",

@@ -201,6 +201,7 @@
     "tileLabel": "{{name}}, {{price}} wool",
     "balanceLabel": "{{count}} wool",
     "complete": "Every meadow item is yours.",
+    "completeShort": "Complete",
     "how": "Wool comes from the stars you earn on levels, the daily puzzle and free play.",
     "items": {
       "fence": "Fence",
@@ -219,7 +220,7 @@
       "fruit-tree": "Apple tree",
       "windmill": "Windmill",
       "shepherd": "Shepherd",
-      "kaval": "Shepherd's flute",
+      "kaval": "Kaval",
       "rainbow": "Rainbow"
     }
   },

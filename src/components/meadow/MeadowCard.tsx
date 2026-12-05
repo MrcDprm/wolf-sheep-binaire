@@ -15,7 +15,7 @@ import { MeadowScene } from './MeadowScene';
 import { YarnIcon } from './YarnIcon';
 
 /** Boş satırın yerini tutar; yalnızca boşluk olan yazı web'de yükseklik almıyor */
-const BLANK = ' ';
+const BLANK = '\u00A0';
 
 export function MeadowCard({ onPress }: { onPress: () => void }) {
   const t = useTranslation();
@@ -23,7 +23,7 @@ export function MeadowCard({ onPress }: { onPress: () => void }) {
   const { ready, balance, owned } = useWool();
   const stage = currentStage(owned);
 
-  const status = !ready ? BLANK : stage ? t('meadow.stage', { stage }) : t('meadow.complete');
+  const status = !ready ? BLANK : stage ? t('meadow.stage', { stage }) : t('meadow.completeShort');
   const label = [t('meadow.title'), ready ? status : null, ready ? t('meadow.balanceLabel', { count: balance }) : null]
     .filter(Boolean)
     .join(', ');
