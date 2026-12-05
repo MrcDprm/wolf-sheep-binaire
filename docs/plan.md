@@ -72,7 +72,7 @@ Karar kayıtlarında.
 
 - Saf mantık için Node testleri: yün hesabı, rozet, açılma koşulları, serbest oyun tohumu ve kayıt denetimi, paylaşım metni.
 - Ekranlar Expo web önizlemesinde, port 8090.
-- Game Center tek yerel değişiklik. Telefonda deneme için bir TestFlight derlemesi, yayın için bir derleme: toplam 2 iOS derlemesi. Odd Lives'ın 14 Aralık çıkışı Aralık bütçesinden önce gelir, bu yüzden Koyun & Kurt derlemeleri 14 Aralık'tan sonra.
+- Game Center tek yerel değişiklik. Telefonda deneme için bir TestFlight derlemesi, yayın için bir derleme: toplam 2 iOS derlemesi. Derleme, iş bitince alınır; bir tarih beklenmez.
 
 ## Kayıt değişiklikleri
 
