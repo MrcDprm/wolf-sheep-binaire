@@ -5,6 +5,7 @@
  * Zustand + AsyncStorage ile telefonda saklanır; sunucu yoktur.
  * Baloo 2 yazı tipi yüklenene kadar açılış ekranı ekranda kalır.
  * Mera müziği burada bir kez başlar ve bütün ekranlarda döner (useMusic).
+ * Daha önce Sıralama'dan Game Center'a giren oyuncu burada sessizce yeniden girer.
  * Taşların görünümü de burada bir kez hesaplanır (useSyncPieceLook); seçim yüklenmeden
  * ekran açılmaz.
  */
@@ -22,6 +23,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useDayPhase } from '../src/hooks/useDayPhase';
+import { useGameCenterSignIn } from '../src/hooks/useGameCenterSignIn';
 import { useMusic } from '../src/hooks/useMusic';
 import { useSyncPieceLook } from '../src/hooks/usePieceLook';
 import { MAX_APP_WIDTH } from '../src/constants/layout';
@@ -37,6 +39,7 @@ export const unstable_settings = {
 export default function RootLayout() {
   const dayPhase = useDayPhase();
   useMusic();
+  useGameCenterSignIn();
   const lookReady = useSyncPieceLook();
   const [fontsLoaded, fontError] = useFonts({
     Baloo2_500Medium,

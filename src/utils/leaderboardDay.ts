@@ -9,7 +9,9 @@
  * günün bulmacasını önceden çözen oyuncunun süresi gönderilmez.
  */
 import { dayKeyOf, parseDayKey } from '../engine/daily';
+import type { DailyResult, DailyResults } from '../engine/dailyResults';
 import type { LevelResult } from '../types/game';
+import { levelWool } from './wool';
 
 const DAY_MS = 86_400_000;
 /** Türkiye saati yaz kış UTC+3 */
@@ -44,4 +46,17 @@ export function dailyScore(result: Pick<LevelResult, 'time' | 'hintsUsed'>): num
 /** Skorun context alanı: bulmacanın gün numarası; sıralamada yanlış güne ait skor ayırt edilir */
 export function dailyContext(puzzleDayKey: string): number | null {
   return parseDayKey(puzzleDayKey);
+}
+
+/**
+ * Girişten sonra bir kez gönderilecek kayıtlı skorlar: toplam yıldız ve bugünün günlük sonucu.
+ * Toplam yıldız yalnızca 1-300 numaralı seviyelerden, yünle aynı tanım; serbest oyun sayılmaz.
+ * Bugünün sonucu gönderilirken yine dailyScore ve gün denetiminden geçer.
+ */
+export function storedScores(
+  completedLevels: Record<string, LevelResult>,
+  dailyResults: DailyResults,
+  today: string,
+): { stars: number; daily: DailyResult | null } {
+  return { stars: levelWool(completedLevels), daily: dailyResults[today] ?? null };
 }

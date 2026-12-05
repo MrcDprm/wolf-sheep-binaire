@@ -7,6 +7,7 @@ import {
   dailyContext,
   dailyScore,
   periodDayKey,
+  storedScores,
 } from '../src/utils/leaderboardDay';
 
 /** Türkiye'de 5 Aralık gece yarısı: UTC 4 Aralık 21:00 */
@@ -48,4 +49,14 @@ test('skorun context alanı bulmacanın gün numarası', () => {
   assert.equal(dailyContext('1970-01-02'), 1);
   assert.equal(dailyContext('2026-12-05'), Date.UTC(2026, 11, 5) / 86_400_000);
   assert.equal(dailyContext('bozuk'), null);
+});
+
+test('girişten sonra gönderilecekler: 1-300 seviyelerin yıldızı ve yalnızca bugünün sonucu', () => {
+  const level = (stars: 0 | 1 | 2 | 3) => ({ stars, time: 60, hintsUsed: 0, score: stars * 4 });
+  const completed = { '1': level(3), '2': level(1), '301': level(3), '100001': level(3) };
+  const today = { time: 83, stars: 3 as const, hintsUsed: 0 };
+  const results = { '2026-12-04': { time: 40, stars: 3 as const, hintsUsed: 0 }, '2026-12-05': today };
+  assert.deepEqual(storedScores(completed, results, '2026-12-05'), { stars: 4, daily: today });
+  // Bugün çözülmediyse dünkü sonuç gönderilmez
+  assert.deepEqual(storedScores({}, results, '2026-12-06'), { stars: 0, daily: null });
 });
