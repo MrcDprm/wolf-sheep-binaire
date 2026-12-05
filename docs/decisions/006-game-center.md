@@ -36,13 +36,15 @@ Akış:
 - Android ve web'de modül hiçbir şey yapmaz, Sıralama düğmesi görünmez.
 
 ## Bedel
-- **Yerel değişiklik:** Game Center yetkisi uygulamaya girer, yeni EAS iOS derlemesi gerekir. Mac olmadığı için Swift hataları ancak EAS derlemesinde görülür; derlemeden önce `npx expo config --type introspect` ile yetkiler kontrol edilir, 1.1'deki push yetkisi dersi.
+- **Yerel değişiklik:** Game Center yetkisi uygulamaya girer, yeni EAS iOS derlemesi gerekir. Mac yok; Swift kodu her PR'da GitHub Actions'ın macOS makinesinde derlenir, iş akışı `.github/workflows/ios-native.yml`; depo public olduğu için ücretsiz. Derlemeden önce `npx expo config --type introspect` ile yetkiler kontrol edilir, 1.1'deki push yetkisi dersi.
 - **Gizlilik:** Mağazadaki veri toplanmıyor beyanı yayından önce yeniden değerlendirilir. Skorlar Apple'ın servisine gider, bizim sunucumuza değil.
 - **Hile:** Skor telefondan gönderilir; değiştirilmiş uygulamayla sahte süre gönderilebilir. Telefonun saati ileri alınarak sonraki günün bulmacası önceden çözülse de süresi gönderilmez, çünkü dönem GameKit'ten okunur. Küçük bir oyunda kalan risk kabul edilir; 10 saniyenin altındaki günlük süreler gönderilmez.
 - Sıralama kimlikleri yayından sonra değiştirilemez.
 
 ## İsimler
-- Modül: `modules/game-center`, JavaScript tarafı `src/services/gameCenter.ts`: `signIn`, `submitScore`, `showLeaderboard`, `currentDailyPeriod`.
-- Gün denetimi saf fonksiyon, testli: `src/utils/leaderboardDay.ts`: `canSubmitDaily(puzzleDayKey, periodStart)`.
-- Yapılandırma eklentisi yetki için: `com.apple.developer.game-center`.
+- Modül: `modules/game-center`. `GameCenterKit.swift` GameKit kodu, `GameCenterModule.swift` Expo bağlantısı.
+- JavaScript tarafı `src/services/gameCenter.ts`, yerel modülü `src/services/gameCenterClient.ts` içindeki istemciye bağlar. İstemci sahte modülle test edilir: `signIn`, `showLeaderboard`, `currentDailyPeriod`, `submitDailyTime`, `submitTotalStars`. Tek bir `submitScore` yerine iki ayrı gönderim: kuralları farklı, günlük sürenin gün denetimi istemcinin içinde kalır.
+- Gün denetimi saf fonksiyon, testli: `src/utils/leaderboardDay.ts`: `canSubmitDaily(puzzleDayKey, periodStart)`, `dailyScore`, `dailyContext`.
+- Yetki `app.json` içinde `ios.entitlements` ile: `com.apple.developer.game-center`. Tek bir anahtar için ayrı yapılandırma eklentisi gerekmez.
+- Sıralama ekranı iOS 26'da `GKAccessPoint.trigger(leaderboardID:)` ile, öncesinde `GKGameCenterViewController` ile açılır. Eski ekran iOS 26'da kullanımdan kalktı ve bazı cihazlarda boş, kapatılması zor bir ekran açtığı bildirildi.
 - Çeviri: `leaderboard.open` Sıralama.
