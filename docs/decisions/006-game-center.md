@@ -32,6 +32,9 @@ Sıralamalar, App Store Connect'te oluşturulur:
 
 Akış:
 - Game Center girişi uygulama açılınca değil, oyuncu ilk kez Sıralama düğmesine basınca istenir. Girmeyen oyuncu için hiçbir şey değişmez.
+- GameKit girişi her açılışta yeniden ister; giriş yapılmadan skor gönderilemez. Sıralama'dan bir kez giren oyuncu için ayarlara `gameCenterSignedIn` yazılır. Sonraki açılışlarda bu oyuncu ekran açılmadan yeniden girer: GameKit giriş ekranı isterse ekran açılmaz, giriş yapılmamış sayılır. Böylece çözdüğü süreler Sıralama'yı açmasa da gider.
+- Her girişten sonra kayıtlı toplam yıldız ve bugünün günlük süresi bir kez gönderilir: Sıralama'dan önce çözülen günün bulmacası da sıralamaya girer. Game Center her dönemde oyuncunun yalnızca en iyi skorunu tutar, aynı skorun yeniden gönderilmesi bir şey değiştirmez.
+- Seviye bitince toplam yıldız gönderilir.
 - Günün bulmacası ipucusuz çözülünce, oyuncu Game Center'a girmişse ve yukarıdaki gün denetimi geçerse süre gönderilir. Gönderim başarısız olursa sessizce geçilir; oyun internete bağlı değildir.
 - Android ve web'de modül hiçbir şey yapmaz, Sıralama düğmesi görünmez.
 
@@ -47,4 +50,7 @@ Akış:
 - Gün denetimi saf fonksiyon, testli: `src/utils/leaderboardDay.ts`: `canSubmitDaily(puzzleDayKey, periodStart)`, `dailyScore`, `dailyContext`.
 - Yetki `app.json` içinde `ios.entitlements` ile: `com.apple.developer.game-center`. Tek bir anahtar için ayrı yapılandırma eklentisi gerekmez.
 - Sıralama ekranı iOS 26'da `GKAccessPoint.trigger(leaderboardID:)` ile, öncesinde `GKGameCenterViewController` ile açılır. Eski ekran iOS 26'da kullanımdan kalktı ve bazı cihazlarda boş, kapatılması zor bir ekran açtığı bildirildi.
+- Ayar: `gameCenterSignedIn`, mantıksal, varsayılan false; `persistedData.ts` içindeki `SettingsData` ve `BOOLEAN_SETTINGS`'e girer.
+- Girişten sonra gönderilecekler saf fonksiyon, testli: `storedScores(completedLevels, dailyResults, today)`.
+- Hook'lar: `useLeaderboard` Sıralama düğmesi için, `useGameCenterSignIn` kök layout'ta açılıştaki sessiz giriş için.
 - Çeviri: `leaderboard.open` Sıralama.
