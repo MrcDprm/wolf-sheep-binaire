@@ -9,7 +9,7 @@
  * Çizimler 100x100'lük bir alanda tanımlıdır, `size` ile ölçeklenir.
  */
 import { memo } from 'react';
-import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import {
   sheepSkin,
   wolfSkin,
@@ -110,6 +110,27 @@ const HAT = {
   green: '#5E8C3A',
 } as const;
 
+/** Daireyi yol olarak yazar; aynı renkteki daireler tek yolda birleşsin diye */
+function circlePath(cx: number, cy: number, r: number): string {
+  return `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
+}
+
+// Şapkalar tahtadaki her taşa çizilir: 10×10 tahtada yüz taş. Çizim öğesi sayısı az kalsın
+// diye aynı renk ve kenardaki parçalar tek yolda birleşir.
+const BERET_CREAM = `M31.5 18 H68.5 A4.5 4.5 0 0 1 68.5 27 H31.5 A4.5 4.5 0 0 1 31.5 18 Z ${circlePath(50, 6, 6)}`;
+const FLOWERS_PINK = circlePath(31, 24, 5.4) + circlePath(69, 24, 5.4);
+const FLOWERS_CREAM = circlePath(40, 17, 5.4) + circlePath(60, 17, 5.4);
+const FLOWER_YELLOW = circlePath(50, 14, 5.4);
+const FLOWER_CENTERS = [
+  [31, 24],
+  [40, 17],
+  [50, 14],
+  [60, 17],
+  [69, 24],
+]
+  .map(([x, y]) => circlePath(x, y, 2))
+  .join(' ');
+
 /** Şapkalar koyunun tepesine göre çizilir: alt kenarı y 24, ortası x 50 */
 function Hat({ season }: { season: Season }) {
   switch (season) {
@@ -117,31 +138,21 @@ function Hat({ season }: { season: Season }) {
       return (
         <G strokeLinejoin="round">
           <Path d="M30 22 Q30 6 50 6 Q70 6 70 22 Z" fill={HAT.red} stroke={HAT.redEdge} strokeWidth={2.5} />
-          <Rect x={27} y={18} width={46} height={9} rx={4.5} fill={HAT.cream} stroke={HAT.redEdge} strokeWidth={2} />
+          {/* Kıvrık kenar ve ponpon */}
+          <Path d={BERET_CREAM} fill={HAT.cream} stroke={HAT.redEdge} strokeWidth={2} />
           <Path d="M35 19.5 V25.5 M42 19.5 V25.5 M50 19.5 V25.5 M58 19.5 V25.5 M65 19.5 V25.5" stroke={HAT.redEdge} strokeWidth={1.4} />
-          <Circle cx={50} cy={6} r={6} fill={HAT.cream} stroke={HAT.redEdge} strokeWidth={2} />
         </G>
       );
-    case 'spring': {
-      const flowers: [number, number, string][] = [
-        [31, 24, '#F4A6BC'],
-        [40, 17, HAT.cream],
-        [50, 14, '#F2CF5B'],
-        [60, 17, HAT.cream],
-        [69, 24, '#F4A6BC'],
-      ];
+    case 'spring':
       return (
-        <G>
+        <G stroke="#C97C90" strokeWidth={1.2}>
           <Path d="M28 26 Q50 6 72 26" fill="none" stroke={HAT.green} strokeWidth={3} strokeLinecap="round" />
-          {flowers.map(([x, y, color]) => (
-            <G key={`${x}-${y}`}>
-              <Circle cx={x} cy={y} r={5.4} fill={color} stroke="#C97C90" strokeWidth={1.2} />
-              <Circle cx={x} cy={y} r={2} fill="#E8A23A" />
-            </G>
-          ))}
+          <Path d={FLOWERS_PINK} fill="#F4A6BC" />
+          <Path d={FLOWERS_CREAM} fill={HAT.cream} />
+          <Path d={FLOWER_YELLOW} fill="#F2CF5B" />
+          <Path d={FLOWER_CENTERS} fill="#E8A23A" stroke="none" />
         </G>
       );
-    }
     case 'summer':
       return (
         <G strokeLinejoin="round">
@@ -179,11 +190,12 @@ function Scarf({ kind }: { kind: PieceKind }) {
       ? 'M30 80 Q50 88 70 80 L71 87 Q50 95 29 87 Z'
       : 'M36 76 Q50 81 64 76 L62 83 Q50 88 38 83 Z';
   const tail = kind === 'sheep' ? 'M60 87 L66 99 L59 99 L55 89 Z' : 'M57 83 L62 95 L56 95 L53 85 Z';
+  // Uç atkının altında kalır; ayrı yol, birleşse kenar çizgisi atkının üstünde görünürdü
   return (
-    <G stroke={HAT.redEdge} strokeWidth={2} strokeLinejoin="round">
-      <Path d={tail} fill={HAT.red} />
-      <Path d={d} fill={HAT.red} />
-    </G>
+    <>
+      <Path d={tail} fill={HAT.red} stroke={HAT.redEdge} strokeWidth={2} strokeLinejoin="round" />
+      <Path d={d} fill={HAT.red} stroke={HAT.redEdge} strokeWidth={2} strokeLinejoin="round" />
+    </>
   );
 }
 
