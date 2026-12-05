@@ -126,5 +126,9 @@ test('ayarlar: 1.0 ve 1.1 ayarları değişmeden geçer, bozuk alanlar varsayıl
   );
   assert.deepEqual(broken, { tutorialCompleted: true });
   assert.deepEqual(settingsFrom(fromDisk({ reminderHour: 7.5 })), {});
+  // Game Center girişi: yalnızca mantıksal değer, 1.1 kaydında alan yok ve false kalır
+  assert.deepEqual(settingsFrom(fromDisk({ gameCenterSignedIn: true })), { gameCenterSignedIn: true });
+  assert.deepEqual(settingsFrom(fromDisk({ gameCenterSignedIn: 'true' })), {});
+  assert.equal('gameCenterSignedIn' in settingsFrom(fromDisk(old)), false);
   for (const bad of [null, 'yazı', [], 3]) assert.deepEqual(settingsFrom(bad), {});
 });
