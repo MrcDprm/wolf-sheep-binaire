@@ -1,0 +1,89 @@
+# Uygulamanın kendi Swift kodu (modules/) Windows'ta derlenemiyor; hata EAS derlemesinde çıkarsa
+# ayda 15 olan derleme hakkından biri gider. Bu iş akışı onu EAS'e gitmeden macOS'ta dener:
+# - swift: Game Center kodu iOS SDK'sına karşı denetlenir; bir dakika sürer.
+# - ios-build: bütün iOS projesi üretilip simülatör için derlenir; yerel modüller, eklentiler ve
+#   yetkiler birlikte denenir. Yarım saate yakın sürer; depo public olduğu için macOS dakikası ücretsiz.
+# Yalnızca yerel kodu etkileyen değişikliklerde kendiliğinden çalışır; EAS derlemesinden önce
+# Actions > iOS yerel kod > Run workflow ile elle de çalıştırılır.
+
+name: iOS yerel kod
+
+on:
+  pull_request:
+    paths:
+      - "modules/**"
+      - "app.json"
+      - "package.json"
+      - ".github/workflows/ios-native.yml"
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Derleme ayarı: deneme derlemesi öncesi Debug, mağaza derlemesi öncesi Release"
+        type: choice
+        options:
+          - Debug
+          - Release
+        default: Debug
+
+concurrency:
+  group: ios-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  swift:
+    name: Game Center Swift denetimi
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # GameCenterModule.swift Expo'ya bağlıdır, tek başına denetlenemez; o ios-build işinde derlenir
+      - name: Game Center kodunu iOS için denetle
+        working-directory: modules/game-center/ios
+        run: xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios16.4-simulator GameCenterKit.swift
+
+  ios-build:
+    name: iOS simülatör derlemesi
+    needs: swift
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: iOS projesini üret
+        run: npx expo prebuild --platform ios --no-install
+      - name: Pod'ları kur
+        working-directory: ios
+        run: pod install
+      - name: Simülatör için derle
+        working-directory: ios
+        env:
+          CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
+          SCHEME="${WORKSPACE%.xcworkspace}"
+          echo "Çalışma alanı: $WORKSPACE, şema: $SCHEME, ayar: $CONFIGURATION"
+          if ! xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration "$CONFIGURATION" -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/build.log" 2>&1; then
+            grep -E "error:|\*\* BUILD FAILED" "$RUNNER_TEMP/build.log" | head -n 60
+            tail -n 80 "$RUNNER_TEMP/build.log"
+            exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/build.log"
+      # Yetki dosyası derlenen projede mi: imzasız simülatör derlemesi yetkiyi pakete gömmez,
+      # bu yüzden prebuild'in ürettiği dosyaya bakılır
+      - name: Game Center yetkisini denetle
+        working-directory: ios
+        run: |
+          ENTITLEMENTS=$(ls */*.entitlements | head -n 1)
+          echo "Yetki dosyası: $ENTITLEMENTS"
+          plutil -p "$ENTITLEMENTS"
+          plutil -extract com.apple.developer.game-center raw "$ENTITLEMENTS" | grep -qx true \
+            || { echo "HATA: com.apple.developer.game-center yok"; exit 1; }
