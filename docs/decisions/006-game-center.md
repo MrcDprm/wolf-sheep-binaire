@@ -34,6 +34,9 @@ Akış:
 - Game Center girişi uygulama açılınca değil, oyuncu ilk kez Sıralama düğmesine basınca istenir. Girmeyen oyuncu için hiçbir şey değişmez.
 - GameKit girişi her açılışta yeniden ister; giriş yapılmadan skor gönderilemez. Sıralama'dan bir kez giren oyuncu için ayarlara `gameCenterSignedIn` yazılır. Sonraki açılışlarda bu oyuncu ekran açılmadan yeniden girer: GameKit giriş ekranı isterse ekran açılmaz, giriş yapılmamış sayılır. Böylece çözdüğü süreler Sıralama'yı açmasa da gider.
 - Her girişten sonra kayıtlı toplam yıldız ve bugünün günlük süresi bir kez gönderilir: Sıralama'dan önce çözülen günün bulmacası da sıralamaya girer. Game Center her dönemde oyuncunun yalnızca en iyi skorunu tutar, aynı skorun yeniden gönderilmesi bir şey değiştirmez.
+- Sıralama düğmesinde gönderim en fazla 3 saniye beklenir, sonra sıralama açılır ve gönderim arkada sürer: oyuncunun kendi skoru çoğunlukla görünür, yavaş ağda düğme ölü görünmez.
+- Akış sürerken gelen basış yok sayılır. Kilit bütün Sıralama düğmeleri için ortaktır, Game Center ekranı iki kez açılmaz.
+- GameKit'in giriş ekranı o an gösterilemezse, örneğin başka bir ekran açılıp kapanırken, giriş başarısız sayılır ve ekran saklanır; oyuncu düğmeye yeniden basınca o ekran gösterilir.
 - Seviye bitince toplam yıldız gönderilir.
 - Günün bulmacası ipucusuz çözülünce, oyuncu Game Center'a girmişse ve yukarıdaki gün denetimi geçerse süre gönderilir. Gönderim başarısız olursa sessizce geçilir; oyun internete bağlı değildir.
 - Android ve web'de modül hiçbir şey yapmaz, Sıralama düğmesi görünmez.
@@ -52,5 +55,6 @@ Akış:
 - Sıralama ekranı iOS 26'da `GKAccessPoint.trigger(leaderboardID:)` ile, öncesinde `GKGameCenterViewController` ile açılır. Eski ekran iOS 26'da kullanımdan kalktı ve bazı cihazlarda boş, kapatılması zor bir ekran açtığı bildirildi.
 - Ayar: `gameCenterSignedIn`, mantıksal, varsayılan false; `persistedData.ts` içindeki `SettingsData` ve `BOOLEAN_SETTINGS`'e girer.
 - Girişten sonra gönderilecekler saf fonksiyon, testli: `storedScores(completedLevels, dailyResults, today)`.
-- Hook'lar: `useLeaderboard` Sıralama düğmesi için, `useGameCenterSignIn` kök layout'ta açılıştaki sessiz giriş için.
+- Akışlar `src/services/leaderboardFlow.ts` içinde, bağımlılıklar dışarıdan verilir ve sahteleriyle test edilir: `createLeaderboardOpener` Sıralama düğmesi, `signInOnLaunch` açılıştaki sessiz giriş; bekleme süresi `SUBMIT_WAIT_MS`.
+- Hook'lar yalnızca bağlantı yapar: `useLeaderboard` Sıralama düğmesi için tek, ortak açıcıyı verir; `useGameCenterSignIn` kök layout'ta kayıtlar yüklenince `signInOnLaunch`'ı çağırır.
 - Çeviri: `leaderboard.open` Sıralama.
