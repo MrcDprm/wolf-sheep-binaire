@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - "modules/**"
+      - "plugins/**"
       - "app.json"
       - "package.json"
       # Yalnızca kilit dosyasıyla gelen yerel paket güncellemesi de denetlensin
@@ -82,7 +83,7 @@ jobs:
       # Yetki dosyası derlenen projede mi: imzasız simülatör derlemesi yetkiyi pakete gömmez,
       # bu yüzden prebuild'in ürettiği dosyaya bakılır. plutil -extract anahtardaki noktaları
       # iç içe yol sayar; PlistBuddy'de ayraç iki nokta üst üste olduğu için anahtar olduğu gibi okunur.
-      - name: Game Center yetkisini denetle
+      - name: Yetkileri denetle
         working-directory: ios
         run: |
           ENTITLEMENTS=$(ls */*.entitlements | head -n 1)
@@ -90,3 +91,7 @@ jobs:
           plutil -p "$ENTITLEMENTS"
           /usr/libexec/PlistBuddy -c "Print :com.apple.developer.game-center" "$ENTITLEMENTS" | grep -qx true \
             || { echo "HATA: com.apple.developer.game-center yok"; exit 1; }
+          # Push yetkisi kullanılmıyor, plugins/withoutPushEntitlement.js siler; geri gelirse dur
+          if /usr/libexec/PlistBuddy -c "Print :aps-environment" "$ENTITLEMENTS" > /dev/null 2>&1; then
+            echo "HATA: aps-environment var, push yetkisi kullanılmıyor"; exit 1
+          fi
