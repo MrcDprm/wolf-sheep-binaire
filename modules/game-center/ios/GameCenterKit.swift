@@ -12,9 +12,11 @@ final class GameCenterKit: NSObject, GKGameCenterControllerDelegate {
     GKLocalPlayer.local.isAuthenticated
   }
 
-  // Giriş. Oyuncu girmemişse GameKit'in giriş ekranı açılır. Ekranı kapatırsa ya da Game Center
-  // kapalıysa false döner; GameKit art arda reddedilen girişi bir süre yeniden sormaz.
-  func signIn(present: @escaping (UIViewController) -> Void, done: @escaping (Bool) -> Void) {
+  // Giriş. interactive true ise, oyuncu Game Center'a girmemişse GameKit'in giriş ekranı açılır;
+  // ekranı kapatırsa ya da Game Center kapalıysa false döner. GameKit art arda reddedilen girişi bir
+  // süre yeniden sormaz. interactive false ise ekran hiç açılmaz: açılışta, daha önce Sıralama'dan
+  // girmiş oyuncu için; GameKit ekran isterse giriş yapılmamış sayılır.
+  func signIn(interactive: Bool, present: @escaping (UIViewController) -> Void, done: @escaping (Bool) -> Void) {
     if isSignedIn {
       done(true)
       return
@@ -25,7 +27,11 @@ final class GameCenterKit: NSObject, GKGameCenterControllerDelegate {
     GKLocalPlayer.local.authenticateHandler = { [weak self] viewController, _ in
       DispatchQueue.main.async {
         if let viewController {
-          present(viewController)
+          if interactive {
+            present(viewController)
+          } else {
+            self?.finishSignIn(false)
+          }
           return
         }
         self?.finishSignIn(GKLocalPlayer.local.isAuthenticated)

@@ -21,7 +21,8 @@ export type LeaderboardKind = keyof typeof LEADERBOARDS;
 /** modules/game-center/ios/GameCenterModule.swift */
 export interface GameCenterNative {
   isSignedIn(): boolean;
-  signIn(): Promise<boolean>;
+  /** interactive false: GameKit giriş ekranı isterse ekran açılmaz, false döner */
+  signIn(interactive: boolean): Promise<boolean>;
   submitScore(score: number, context: number, leaderboardId: string): Promise<boolean>;
   currentPeriodStart(leaderboardId: string): Promise<number | null>;
   showLeaderboard(leaderboardId: string): Promise<boolean>;
@@ -33,6 +34,8 @@ export interface GameCenter {
   isSignedIn(): boolean;
   /** Girmemişse Game Center'ın giriş ekranını açar */
   signIn(): Promise<boolean>;
+  /** Ekran açmadan giriş; açılışta, daha önce Sıralama'dan girmiş oyuncu için */
+  signInSilently(): Promise<boolean>;
   /** Önce girişi ister, sonra sıralamayı açar */
   showLeaderboard(kind: LeaderboardKind): Promise<boolean>;
   /** Günlük sıralamanın şu anki döneminin başlangıcı, milisaniye; GameKit'ten */
@@ -67,10 +70,10 @@ export function createGameCenter(native: GameCenterNative | null): GameCenter {
     }
   }
 
-  async function signIn(): Promise<boolean> {
+  async function signIn(interactive = true): Promise<boolean> {
     if (!native) return false;
     if (isSignedIn()) return true;
-    return safely(() => native.signIn(), isBoolean, false);
+    return safely(() => native.signIn(interactive), isBoolean, false);
   }
 
   async function currentDailyPeriod(): Promise<number | null> {
@@ -81,7 +84,8 @@ export function createGameCenter(native: GameCenterNative | null): GameCenter {
   return {
     available: native !== null,
     isSignedIn,
-    signIn,
+    signIn: () => signIn(true),
+    signInSilently: () => signIn(false),
     currentDailyPeriod,
 
     async showLeaderboard(kind) {

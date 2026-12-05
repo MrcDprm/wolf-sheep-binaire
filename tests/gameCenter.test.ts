@@ -21,8 +21,8 @@ function fakeNative(options: { signedIn?: boolean; signInResult?: boolean; perio
       fail();
       return signedIn;
     },
-    signIn: async () => {
-      calls.push('signIn');
+    signIn: async (interactive) => {
+      calls.push(interactive ? 'signIn' : 'signInSilently');
       fail();
       signedIn = options.signInResult ?? true;
       return signedIn;
@@ -114,10 +114,25 @@ test('sıralama önce girişi ister; giriş reddedilirse açılmaz', async () =>
   assert.deepEqual(already.calls, [`show:${LEADERBOARDS.daily}`]);
 });
 
+test('sessiz giriş ekran açmadan dener; girmiş oyuncuda modüle hiç gitmez', async () => {
+  const out = fakeNative({ signedIn: false });
+  assert.equal(await createGameCenter(out.native).signInSilently(), true);
+  assert.deepEqual(out.calls, ['signInSilently']);
+
+  const refused = fakeNative({ signedIn: false, signInResult: false });
+  assert.equal(await createGameCenter(refused.native).signInSilently(), false);
+
+  const already = fakeNative();
+  assert.equal(await createGameCenter(already.native).signInSilently(), true);
+  assert.deepEqual(already.calls, []);
+  assert.equal(await createGameCenter(null).signInSilently(), false);
+});
+
 test('yerel modül hata fırlatırsa uygulama etkilenmez', async () => {
   const gc = createGameCenter(fakeNative({ fail: true }).native);
   assert.equal(gc.isSignedIn(), false);
   assert.equal(await gc.signIn(), false);
+  assert.equal(await gc.signInSilently(), false);
   assert.equal(await gc.showLeaderboard('daily'), false);
   assert.equal(await gc.submitDailyTime('2026-12-05', clean), false);
 });

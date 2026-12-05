@@ -14,8 +14,8 @@ public class GameCenterModule: Module {
       self.kit.isSignedIn
     }
 
-    AsyncFunction("signIn") { (promise: Promise) in
-      self.kit.signIn(present: { [weak self] controller in
+    AsyncFunction("signIn") { (interactive: Bool, promise: Promise) in
+      self.kit.signIn(interactive: interactive, present: { [weak self] controller in
         self?.present(controller)
       }) { signedIn in
         promise.resolve(signedIn)
