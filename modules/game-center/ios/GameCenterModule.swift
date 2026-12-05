@@ -16,7 +16,7 @@ public class GameCenterModule: Module {
 
     AsyncFunction("signIn") { (interactive: Bool, promise: Promise) in
       self.kit.signIn(interactive: interactive, present: { [weak self] controller in
-        self?.present(controller)
+        self?.present(controller) ?? false
       }) { signedIn in
         promise.resolve(signedIn)
       }
@@ -36,14 +36,19 @@ public class GameCenterModule: Module {
 
     AsyncFunction("showLeaderboard") { (leaderboardID: String, promise: Promise) in
       let shown = self.kit.showLeaderboard(leaderboardID) { [weak self] controller in
-        self?.present(controller)
+        self?.present(controller) ?? false
       }
       promise.resolve(shown)
     }.runOnQueue(.main)
   }
 
-  // Ekranın en üstündeki görünümün üstünde açar; açık bir pencere varsa onun üstünde
-  private func present(_ controller: UIViewController) {
-    appContext?.utilities?.currentViewController()?.present(controller, animated: true)
+  // Ekranın en üstündeki görünümün üstünde açar; açık bir pencere varsa onun üstünde. Üstte görünüm
+  // yoksa ya da o an açılıp kapanıyorsa false: UIKit o sırada gösterimi sessizce yok sayar.
+  private func present(_ controller: UIViewController) -> Bool {
+    guard let top = appContext?.utilities?.currentViewController(), !top.isBeingPresented, !top.isBeingDismissed else {
+      return false
+    }
+    top.present(controller, animated: true)
+    return true
   }
 }
