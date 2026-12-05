@@ -12,6 +12,7 @@
     "play": "Oyna",
     "stats": "İstatistikler",
     "settings": "Ayarlar",
+    "collection": "Koleksiyon",
     "continueLevel": "Devam et",
     "levels": "Seviyeler",
     "freePlay": "Serbest oyun",
@@ -315,5 +316,46 @@
     "wolf": "kurt",
     "sheep": "koyun",
     "fixed": "sabit"
+  },
+  "collection": {
+    "title": "Koleksiyon",
+    "sheep": "Koyunlar",
+    "wolves": "Kurtlar",
+    "selected": "Seçili",
+    "open": "açık",
+    "locked": "kilitli",
+    "progress": "{{current}}/{{target}}",
+    "seasonalHat": "Mevsim şapkası",
+    "seasons": {
+      "winter": "Kış",
+      "spring": "İlkbahar",
+      "summer": "Yaz",
+      "autumn": "Sonbahar"
+    },
+    "hats": {
+      "winter": "Bere ve atkı",
+      "spring": "Çiçek tacı",
+      "summer": "Hasır şapka",
+      "autumn": "Yaprak"
+    },
+    "unlock": {
+      "stars": "{{count}} yıldız",
+      "goldBadge": "Bir altın rozet",
+      "badges": "{{count}} rozet",
+      "freePlay": "{{count}} serbest oyun bulmacası",
+      "freePlay10": "10×10'da {{count}} bulmaca"
+    },
+    "skins": {
+      "curly": "Kıvırcık",
+      "merino": "Merinos",
+      "karaman": "Karaman",
+      "sakiz": "Sakız",
+      "black": "Kara koyun",
+      "grey": "Gri kurt",
+      "red": "Kızıl kurt",
+      "winter": "Kış kurdu",
+      "night": "Gece kurdu",
+      "old": "Yaşlı kurt"
+    }
   }
 }

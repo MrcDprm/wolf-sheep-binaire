@@ -10,6 +10,14 @@
  * eder, yalnızca alanları onarılır: güncellemeyi alan oyuncunun ilerlemesi silinmez.
  * 1.0 ve 1.1 kayıtları bu denetimden hiç değişmeden geçer (testler doğrular).
  */
+import {
+  DEFAULT_SHEEP_SKIN,
+  DEFAULT_WOLF_SKIN,
+  isSheepSkinId,
+  isWolfSkinId,
+  type SheepSkinId,
+  type WolfSkinId,
+} from '../constants/collection';
 import { STAR_POINTS } from '../constants/scoring';
 import { getLevelById } from '../constants/levels';
 import type { LevelResult } from '../types/game';
@@ -113,4 +121,24 @@ export function settingsFrom(value: unknown): Partial<SettingsData> {
   }
   if (isIntIn(value.reminderHour, 0, 23)) settings.reminderHour = value.reminderHour;
   return settings;
+}
+
+export interface CollectionData {
+  sheepSkin: SheepSkinId;
+  wolfSkin: WolfSkinId;
+  seasonalHat: boolean;
+}
+
+/**
+ * Telefondan okunan koleksiyon seçimi: tanınmayan görünüm ve bozuk alan varsayılana döner.
+ * Seçilen görünümün açık olup olmadığı burada denetlenmez; o her gösterimde kayıtlardan
+ * hesaplanır (utils/unlocks.ts, shownSkins).
+ */
+export function collectionFrom(value: unknown): CollectionData {
+  const data = isObject(value) ? value : {};
+  return {
+    sheepSkin: isSheepSkinId(data.sheepSkin) ? data.sheepSkin : DEFAULT_SHEEP_SKIN,
+    wolfSkin: isWolfSkinId(data.wolfSkin) ? data.wolfSkin : DEFAULT_WOLF_SKIN,
+    seasonalHat: typeof data.seasonalHat === 'boolean' ? data.seasonalHat : true,
+  };
 }
