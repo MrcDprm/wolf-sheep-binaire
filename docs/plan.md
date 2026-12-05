@@ -29,7 +29,7 @@ Her madde ayrı branch ve ayrı PR. Sıra, küçük ve bağımsız işten büyü
 | 7 | `feat/meadow` | Mera ekranı: yünle alınan parçalar, sabit yerlerde | 004 | L |
 | 8 | `feat/collection` | Koleksiyon: koyun ve kurt görünümleri, mevsim şapkası | 005 | M |
 | 9 | `feat/game-center` | Game Center: günün bulmacası günlük sıralaması ve toplam yıldız sıralaması | 006 | M |
-| 10 | `chore/release-1-2` | Sürüm 1.2.0, mağaza metinleri ve görselleri, Tango ve takuzu kelimeleri, derleme | yok | S |
+| 10 | `chore/release-1-2` | Sürüm 1.2.0, mağaza metinleri ve görselleri, takuzu ve binairo kelimeleri, derleme | yok | S |
 
 ### 1. Çözüm anı
 - Tahta çözülünce sonuç penceresinden önce 1,3 saniyelik bir gösteri: satırlar yukarıdan aşağı sırayla hafifçe zıplar, her satırda koyunlar zıplar, kurtlar başını kaldırır, sonunda keçeden yün parçacıkları yükselir.
@@ -59,7 +59,7 @@ Bulmacanın cevabı metne girmez; altıncı satırdaki hayvan dizisi süsdür, h
 Karar kayıtlarında.
 
 ### 10. Yayın
-- Mağaza açıklamasında Tango, takuzu, binairo, mantık bulmacası kelimeleri doğal cümle içinde.
+- Mağaza açıklamasında takuzu, binairo, mantık bulmacası kelimeleri doğal cümle içinde. Tango hiçbir mağaza alanına girmez: başka bir uygulamanın adı, Apple 2.3.7 maddesiyle reddeder.
 - Yeni ekran görüntüleri: mera, serbest oyun, koleksiyon, çözüm anı.
 - App Privacy formu Game Center için gözden geçirilir.
 
