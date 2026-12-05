@@ -4,12 +4,15 @@
  * Üstte mera sahnesi, altında o anki aşamanın parçaları. Bir parça seçilince sahnede yerinde
  * soluk görünür; Al düğmesiyle alınır, yukarıdan düşer ve yere değince toz kalkar.
  * Seçim yoksa aşamanın alınmamış ilk parçası seçili sayılır. Al düğmesi altta sabit durur.
- * Dört kayıt da yüklenmeden bakiye eksik hesaplanır; o zamana kadar bakiye yazılmaz ve
- * hiçbir şey alınamaz.
+ * Dört kayıt da yüklenmeden bakiye eksik hesaplanır; o zamana kadar bakiye yazılmaz,
+ * önizleme görünmez ve hiçbir şey alınamaz.
+ * Alımdan sonra düğme kısa bir süre dokunuşu yok sayar: seçim sıradaki parçaya geçtiği için
+ * hızlı bir çift dokunuş oyuncunun seçmediği ikinci parçayı alırdı.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -36,9 +39,11 @@ import { IconButton } from '../../src/components/ui/IconButton';
 import { fontSize, fonts, palette, radius } from '../../src/theme';
 
 /** Boş satırın yerini tutar; yalnızca boşluk olan yazı web'de yükseklik almıyor */
-const BLANK = ' ';
+const BLANK = '\u00A0';
 const PADDING = 16;
 const GAP = 10;
+/** Alımdan sonra Al düğmesinin dokunuşu yok saydığı süre (ms): düşme animasyonu kadar */
+const BUY_LOCK_MS = 600;
 
 export default function MeadowScreen() {
   const router = useRouter();
@@ -52,6 +57,9 @@ export default function MeadowScreen() {
 
   const [selected, setSelected] = useState<string | null>(null);
   const [dropped, setDropped] = useState<string | null>(null);
+  /** Son alınan parçanın duyurusu; oyuncu başka karoya dokununca yerini yün uyarısına bırakır */
+  const [notice, setNotice] = useState<string | null>(null);
+  const buyLocked = useRef(false);
 
   const stage = currentStage(owned);
   const items = stage ? itemsOfStage(stage) : [];
@@ -66,12 +74,28 @@ export default function MeadowScreen() {
 
   const onBuy = () => {
     if (!activeItem || !canBuy) return;
+    if (buyLocked.current) return;
     if (!buy(activeItem.id, balance)) return;
+    // Kilit yalnızca bir işaret; ekran kapanmış olsa da zamanlayıcı yalnızca onu geri açar
+    buyLocked.current = true;
+    setTimeout(() => {
+      buyLocked.current = false;
+    }, BUY_LOCK_MS);
+    const message = t('meadow.bought', { name: itemName(t, activeItem.id) });
     setDropped(activeItem.id);
     setSelected(null);
+    setNotice(message);
     void haptics('success');
-    AccessibilityInfo.announceForAccessibility(t('meadow.bought', { name: itemName(t, activeItem.id) }));
+    // Android ve web alttaki canlı bölgeyi okur; iOS'ta canlı bölge olmadığı için ayrıca duyurulur
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(message);
   };
+
+  const onSelect = (id: string) => {
+    setSelected(id);
+    setNotice(null);
+  };
+
+  const note = notice ?? (ready && activeItem && check === 'notEnough' ? t('meadow.need', { count: activeItem.price - balance }) : null);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: dayPhase.sky }]}>
@@ -94,7 +118,7 @@ export default function MeadowScreen() {
         <MeadowScene
           width={sceneWidth}
           owned={owned}
-          preview={canBuy || check === 'notEnough' ? active : null}
+          preview={ready && (check === 'ok' || check === 'notEnough') ? active : null}
           dropped={dropped}
           style={styles.scene}
           accessibilityLabel={sceneLabel}
@@ -111,7 +135,7 @@ export default function MeadowScreen() {
                   width={(sceneWidth - GAP * 2) / 3}
                   owned={owned.includes(item.id)}
                   selected={item.id === active}
-                  onPress={() => setSelected(item.id)}
+                  onPress={() => onSelect(item.id)}
                 />
               ))}
             </View>
@@ -132,8 +156,8 @@ export default function MeadowScreen() {
             onPress={onBuy}
             disabled={!canBuy}
           />
-          <Text style={[styles.note, { color: dayPhase.textMuted }]}>
-            {ready && check === 'notEnough' ? t('meadow.need', { count: activeItem.price - balance }) : BLANK}
+          <Text style={[styles.note, { color: dayPhase.textMuted }]} accessibilityLiveRegion="polite">
+            {note ?? BLANK}
           </Text>
         </View>
       ) : null}
@@ -198,7 +222,7 @@ function ItemTile({ item, width, owned, selected, onPress }: ItemTileProps) {
               </Svg>
             ) : null}
           </View>
-          <Text style={[styles.tileName, { color: text }]} numberOfLines={1}>
+          <Text style={[styles.tileName, { color: text }]} numberOfLines={2}>
             {name}
           </Text>
           <View style={styles.price}>
@@ -299,7 +323,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    height: 20,
+    minHeight: 20,
   },
   priceText: {
     fontFamily: fonts.extrabold,
