@@ -6,10 +6,11 @@
  * Düğmelerin üstünde günün bulmacası kartı (takvim yaprağı ve seri), altında mera kartı
  * (meranın küçük görüntüsü ve yün bakiyesi).
  * "Devam et" en son oynanan zorlukta bitirilmemiş ilk seviyeyi açar.
- * Altında Seviyeler ve Serbest oyun, en altta İstatistikler ve Ayarlar yan yana.
+ * Altında Seviyeler ve Serbest oyun, en altta İstatistikler ve Koleksiyon yan yana.
+ * Ayarlar sağ üst köşede dişli simgesi: menü küçük telefonlarda da bir ekrana sığsın.
  */
 import { View, Text, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { useDayPhase } from '../../src/hooks/useDayPhase';
@@ -28,6 +29,7 @@ import { Piece } from '../../src/components/pieces/Piece';
 import { DailyCard } from '../../src/components/daily/DailyCard';
 import { MeadowCard } from '../../src/components/meadow/MeadowCard';
 import { Button } from '../../src/components/ui/Button';
+import { IconButton } from '../../src/components/ui/IconButton';
 import { fontSize, fonts } from '../../src/theme';
 
 export default function MainMenu() {
@@ -45,6 +47,7 @@ export default function MainMenu() {
   const dailyResults = useDailyStore((s) => s.results);
   // Sonuçlar yüklenmeden seri ve "çözüldü" gösterilmez (bir an 0 görünüp değişmesin)
   const dailyReady = useDailyHydrated();
+  const insets = useSafeAreaInsets();
 
   const title = getTitleForPoints(totalPoints);
   const nextId = nextLevelToPlay(completedLevels, lastLevelId);
@@ -59,6 +62,15 @@ export default function MainMenu() {
   return (
     <View style={[styles.screen, { backgroundColor: dayPhase.sky }]}>
       <Hills far={dayPhase.hillFar} near={dayPhase.hillNear} />
+
+      <View style={[styles.corner, { top: insets.top + 6, right: insets.right + 10 }]}>
+        <IconButton
+          name="gear"
+          color={dayPhase.text}
+          onPress={() => router.push('/settings')}
+          accessibilityLabel={t('menu.settings')}
+        />
+      </View>
 
       <SafeAreaView style={styles.content}>
         <Text style={[styles.greeting, { color: dayPhase.textMuted }]}>
@@ -143,9 +155,9 @@ export default function MainMenu() {
               style={styles.half}
             />
             <Button
-              title={t('menu.settings')}
+              title={t('menu.collection')}
               variant="secondary"
-              onPress={() => router.push('/settings')}
+              onPress={() => router.push('/(game)/collection')}
               style={styles.half}
             />
           </View>
@@ -176,6 +188,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: 170,
+  },
+  // Ayarlar dişlisi: ortalanmış içeriğin üstünde, köşede
+  corner: {
+    position: 'absolute',
+    zIndex: 1,
   },
   content: {
     flex: 1,

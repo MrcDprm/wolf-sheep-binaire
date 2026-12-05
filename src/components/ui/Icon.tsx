@@ -20,7 +20,8 @@ export type IconName =
   | 'pause'
   | 'play'
   | 'flame'
-  | 'check';
+  | 'check'
+  | 'gear';
 
 interface IconProps {
   name: IconName;
@@ -67,6 +68,14 @@ export function Icon({ name, size = 24, color }: IconProps) {
       {name === 'pause' && <Path d="M9 6 V18 M15 6 V18" {...stroke} />}
       {name === 'play' && <Path d="M8 5.5 L18 12 L8 18.5 Z" {...stroke} fill={color} />}
       {name === 'check' && <Path d="M5.5 12.5 L10 17 L18.5 7.5" {...stroke} />}
+      {/* Dişli: ayarlar */}
+      {name === 'gear' && (
+        <>
+          <Path d="M5.5 12 A6.5 6.5 0 1 1 18.5 12 A6.5 6.5 0 1 1 5.5 12 Z" {...stroke} />
+          <Path d="M9.6 12 A2.4 2.4 0 1 1 14.4 12 A2.4 2.4 0 1 1 9.6 12 Z" {...stroke} />
+          <Path d="M18.5 14.7 L20.9 15.7 M14.7 18.5 L15.7 20.9 M9.3 18.5 L8.3 20.9 M5.5 14.7 L3.1 15.7 M5.5 9.3 L3.1 8.3 M9.3 5.5 L8.3 3.1 M14.7 5.5 L15.7 3.1 M18.5 9.3 L20.9 8.3" {...stroke} />
+        </>
+      )}
       {name === 'flame' && (
         <>
           <Path
