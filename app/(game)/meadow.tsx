@@ -132,7 +132,7 @@ export default function MeadowScreen() {
                 <ItemTile
                   key={item.id}
                   item={item}
-                  width={(sceneWidth - GAP * 2) / 3}
+                  width={Math.floor((sceneWidth - GAP * 2) / 3)}
                   owned={owned.includes(item.id)}
                   selected={item.id === active}
                   onPress={() => onSelect(item.id)}
