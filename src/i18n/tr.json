@@ -317,6 +317,11 @@
     "sheep": "koyun",
     "fixed": "sabit"
   },
+  "leaderboard": {
+    "open": "Sıralama",
+    "daily": "Günün bulmacası sıralaması",
+    "stars": "Yıldız sıralaması"
+  },
   "collection": {
     "title": "Koleksiyon",
     "sheep": "Koyunlar",

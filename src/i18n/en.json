@@ -317,6 +317,11 @@
     "sheep": "sheep",
     "fixed": "fixed"
   },
+  "leaderboard": {
+    "open": "Leaderboard",
+    "daily": "Daily puzzle leaderboard",
+    "stars": "Star leaderboard"
+  },
   "collection": {
     "title": "Collection",
     "sheep": "Sheep",

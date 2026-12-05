@@ -177,13 +177,23 @@ export function ResultModal({
 }
 
 /** Kartın altındaki yazı düğme ("Menüye dön") */
-export function ResultLink({ title, onPress }: { title: string; onPress: () => void }) {
+export function ResultLink({
+  title,
+  onPress,
+  accessibilityLabel,
+}: {
+  title: string;
+  onPress: () => void;
+  /** Yazı tek başına yetmezse ekran okuyucunun okuyacağı ad */
+  accessibilityLabel?: string;
+}) {
   const dayPhase = useDayPhase();
   const card = cardColors(dayPhase.dark);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
     >
       <Text style={[styles.linkText, { color: card.muted }]}>{title}</Text>
