@@ -11,6 +11,9 @@ import {
   meadowItem,
   meadowOwnedFrom,
 } from '../src/utils/meadow';
+import { woolBalance } from '../src/utils/wool';
+import { MEADOW_STORE_KEY, createMeadowStore } from '../src/store/meadowStore';
+import type { StateStorage } from 'zustand/middleware';
 import tr from '../src/i18n/tr.json';
 import en from '../src/i18n/en.json';
 
@@ -55,19 +58,22 @@ test('alım yeni liste döner, eskisine dokunmaz; kurala uymayan alım null', ()
   assert.equal(buyMeadowItem(owned, 'windmill', 1000), null);
 });
 
-test('bütün mera sırayla tam 1600 yünle alınır', () => {
+test('bütün mera sırayla tam 1600 yünle alınır, bakiye her adımda hesaplanır', () => {
+  const earned = 1600;
   let owned: string[] = [];
-  let balance = 1600;
   for (let stage = currentStage(owned); stage !== null; stage = currentStage(owned)) {
     for (const item of itemsOfStage(stage)) {
-      const next = buyMeadowItem(owned, item.id, balance);
+      const before = woolBalance(earned, owned);
+      const next = buyMeadowItem(owned, item.id, before);
       assert.ok(next, item.id);
       owned = next;
-      balance -= item.price;
+      assert.equal(woolBalance(earned, owned), before - item.price, item.id);
     }
   }
   assert.equal(owned.length, 18);
-  assert.equal(balance, 0);
+  assert.equal(woolBalance(earned, owned), 0);
+  // Bir yün eksikle son parça alınamaz
+  assert.equal(buyMeadowItem(owned.slice(0, -1), owned[17], 134), null);
 });
 
 test('telefondan okunan liste: bilinmeyen ve tekrar eden kimlik atılır, sıra korunur', () => {
@@ -89,4 +95,52 @@ test('her parça sahnenin içinde ve iki dilde de adı var', () => {
       assert.ok(typeof name === 'string' && name.length > 0, `${item.id} adı yok`);
     }
   }
+});
+
+/** Bellekte duran sahte AsyncStorage */
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data: Record<string, string> = { ...initial };
+  const storage: StateStorage = {
+    getItem: async (name) => data[name] ?? null,
+    setItem: async (name, value) => {
+      data[name] = value;
+    },
+    removeItem: async (name) => {
+      delete data[name];
+    },
+  };
+  return { data, storage };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+test('store: bozuk ya da yabancı kayıt temiz listeyle açılır', async () => {
+  for (const raw of ['{"state": {"owned": [', '{"state": {"owned": "fence"}, "version": 1}', 'null']) {
+    const { storage } = memoryStorage({ [MEADOW_STORE_KEY]: raw });
+    const store = createMeadowStore(() => storage);
+    await settle();
+    assert.equal(store.persist.hasHydrated(), true, raw);
+    assert.deepEqual(store.getState().owned, [], raw);
+  }
+  const stored = JSON.stringify({ state: { owned: ['tree', 'yok', 'tree', 7, 'fence'] }, version: 1 });
+  const { storage } = memoryStorage({ [MEADOW_STORE_KEY]: stored });
+  const store = createMeadowStore(() => storage);
+  await settle();
+  assert.deepEqual(store.getState().owned, ['tree', 'fence']);
+});
+
+test('store: kurala uymayan alım false döner ve hiçbir şey yazmaz; uyan alım saklanır', async () => {
+  const { data, storage } = memoryStorage();
+  const store = createMeadowStore(() => storage);
+  await settle();
+  assert.equal(store.getState().buy('fence', 39), false);
+  assert.equal(store.getState().buy('barn', 1000), false);
+  assert.deepEqual(store.getState().owned, []);
+  assert.equal(data[MEADOW_STORE_KEY], undefined);
+
+  assert.equal(store.getState().buy('fence', 40), true);
+  // Aynı parça ikinci kez alınamaz; çift dokunuş aynı parçayı iki kez almaz
+  assert.equal(store.getState().buy('fence', 1000), false);
+  await settle();
+  assert.deepEqual(JSON.parse(data[MEADOW_STORE_KEY]).state, { owned: ['fence'] });
 });
