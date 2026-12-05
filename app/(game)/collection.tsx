@@ -2,13 +2,13 @@
  * Koleksiyon: koyun ve kurt görünümleri, mevsim şapkası (karar kaydı 005)
  *
  * Üstte mevsim şapkası anahtarı ve bugünkü şapkayla iki taş. Altında koyun ve kurt
- * görünümleri karolar hâlinde; açık olana dokununca seçilir. Kilitli karoda koşul ve
+ * görünümleri karolar halinde; açık olana dokununca seçilir. Kilitli karoda koşul ve
  * ilerleme yazar, ör. 45/100 yıldız.
  * Açılma kayıtlardan hesaplanır; kayıtlar yüklenmeden yalnızca baştan açık görünümler
  * seçilebilir, ilerleme yazılmaz (bir an kilitli görünüp açılmasın).
  */
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -25,7 +25,7 @@ import { useToday } from '../../src/hooks/useToday';
 import { useUnlockStats } from '../../src/hooks/useUnlockStats';
 import { useTranslation } from '../../src/i18n';
 import { useCollectionStore } from '../../src/store/useCollectionStore';
-import { isUnlocked, unlockProgress, type UnlockStats } from '../../src/utils/unlocks';
+import { isUnlocked, shownLook, unlockProgress, type UnlockStats } from '../../src/utils/unlocks';
 import { Piece, type PieceKind } from '../../src/components/pieces/Piece';
 import { Icon } from '../../src/components/ui/Icon';
 import { IconButton } from '../../src/components/ui/IconButton';
@@ -46,7 +46,9 @@ export default function CollectionScreen() {
   const today = useToday();
   const { width: windowWidth } = useWindowDimensions();
   const contentWidth = Math.min(windowWidth - PADDING * 2, 440);
-  const tileWidth = (contentWidth - GAP * 2) / 3;
+  // Tam sayıya yuvarlanır: kesirli genişlikte üç karonun toplamı satırı bir parça aşıp
+  // sonuncusu alt satıra düşebiliyor
+  const tileWidth = Math.floor((contentWidth - GAP * 2) / 3);
   const { ready, stats } = useUnlockStats();
 
   const sheepSkin = useCollectionStore((s) => s.sheepSkin);
@@ -55,6 +57,8 @@ export default function CollectionScreen() {
   const setSheepSkin = useCollectionStore((s) => s.setSheepSkin);
   const setWolfSkin = useCollectionStore((s) => s.setWolfSkin);
   const toggleSeasonalHat = useCollectionStore((s) => s.toggleSeasonalHat);
+  // Taşlarda görünen seçim: koşulu kalmayan seçim yerine varsayılan seçili görünür
+  const shown = shownLook(ready, { sheep: sheepSkin, wolf: wolfSkin }, stats);
 
   const season = seasonOf(today);
   const hat = seasonalHat ? season : null;
@@ -98,7 +102,7 @@ export default function CollectionScreen() {
               unlock={skin.unlock}
               width={tileWidth}
               hat={hat}
-              selected={skin.id === sheepSkin}
+              selected={skin.id === shown.sheep}
               ready={ready}
               stats={stats}
               onSelect={() => setSheepSkin(skin.id)}
@@ -115,7 +119,7 @@ export default function CollectionScreen() {
               unlock={skin.unlock}
               width={tileWidth}
               hat={hat}
-              selected={skin.id === wolfSkin}
+              selected={skin.id === shown.wolf}
               ready={ready}
               stats={stats}
               onSelect={() => setWolfSkin(skin.id)}
@@ -180,9 +184,11 @@ function SkinTile({ kind, id, unlock, width, hat, selected, ready, stats, onSele
 
   const status = selected ? t('collection.selected') : locked ? unlockText(t, unlock) : BLANK;
   const progressText = locked ? t('collection.progress', { current: Math.min(progress.current, progress.target), target: progress.target }) : BLANK;
+  // Telefonda seçili olduğu durumdan okunur, etikette de olsa iki kez söylenirdi. Web
+  // butonlarda seçili durumunu yazmıyor; orada etikette kalır.
   const label = [
     name,
-    selected ? t('collection.selected') : open ? t('collection.open') : ready ? t('collection.locked') : null,
+    selected ? (Platform.OS === 'web' ? t('collection.selected') : null) : open ? t('collection.open') : ready ? t('collection.locked') : null,
     locked ? unlockText(t, unlock) : null,
     locked ? progressText : null,
   ]
@@ -196,8 +202,9 @@ function SkinTile({ kind, id, unlock, width, hat, selected, ready, stats, onSele
 
   return (
     <Pressable
-      onPress={onSelect}
-      disabled={!open || selected}
+      // Seçili karo devre dışı yapılmaz, ekran okuyucu onu soluk diye okurdu; dokunuş bir şey yapmaz
+      onPress={selected ? undefined : onSelect}
+      disabled={!open}
       style={{ width }}
       accessibilityRole="button"
       accessibilityLabel={label}
