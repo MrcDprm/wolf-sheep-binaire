@@ -5,7 +5,8 @@
  * Zustand + AsyncStorage ile telefonda saklanır; sunucu yoktur.
  * Baloo 2 yazı tipi yüklenene kadar açılış ekranı ekranda kalır.
  * Mera müziği burada bir kez başlar ve bütün ekranlarda döner (useMusic).
- * Taşların görünümü de burada bir kez hesaplanır (useSyncPieceLook).
+ * Taşların görünümü de burada bir kez hesaplanır (useSyncPieceLook); seçim yüklenmeden
+ * ekran açılmaz.
  */
 import { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -36,7 +37,7 @@ export const unstable_settings = {
 export default function RootLayout() {
   const dayPhase = useDayPhase();
   useMusic();
-  useSyncPieceLook();
+  const lookReady = useSyncPieceLook();
   const [fontsLoaded, fontError] = useFonts({
     Baloo2_500Medium,
     Baloo2_600SemiBold,
@@ -44,7 +45,7 @@ export default function RootLayout() {
     Baloo2_800ExtraBold,
   });
   // Yazı tipi yüklenemese de uygulama sistem yazı tipiyle açılır
-  const ready = fontsLoaded || fontError !== null;
+  const ready = (fontsLoaded || fontError !== null) && lookReady;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

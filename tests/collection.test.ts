@@ -16,6 +16,7 @@ import { collectionFrom } from '../src/store/persistedData';
 import type { LevelResult } from '../src/types/game';
 import {
   isUnlocked,
+  shownLook,
   shownSkins,
   unlockProgress,
   unlockStats,
@@ -138,6 +139,17 @@ test('koşulu artık sağlanmayan seçim yerine varsayılan görünür, seçim d
   assert.deepEqual(shownSkins(selected, unlockedSkins({ ...NONE, stars: 100, freePlay: 50 })), selected);
   assert.deepEqual(shownSkins(selected, unlockedSkins(NONE)), { sheep: 'curly', wolf: 'grey' });
   assert.deepEqual(selected, { sheep: 'merino', wolf: 'night' });
+});
+
+test('taşlarda ve koleksiyon ekranında seçili görünen: kayıtlar yüklenmeden seçim, yüklenince koşula göre', () => {
+  const selected = { sheep: 'merino' as const, wolf: 'night' as const };
+  // Kayıtlar yüklenmeden sayılar sıfır görünür; seçim yine de korunur
+  assert.deepEqual(shownLook(false, selected, NONE), selected);
+  // Kayıt kaybolunca ekranda da varsayılan seçili görünür, tahtadakiyle aynı
+  assert.deepEqual(shownLook(true, selected, NONE), { sheep: 'curly', wolf: 'grey' });
+  assert.deepEqual(shownLook(true, selected, { ...NONE, stars: 100, freePlay: 50 }), selected);
+  // Yalnızca biri kaybolduysa yalnızca o varsayılana döner
+  assert.deepEqual(shownLook(true, selected, { ...NONE, stars: 100 }), { sheep: 'merino', wolf: 'grey' });
 });
 
 test('telefondan okunan seçim: tanınmayan görünüm ve bozuk alan varsayılana döner', () => {

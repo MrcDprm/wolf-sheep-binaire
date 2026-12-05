@@ -103,3 +103,16 @@ export function shownSkins(
     wolf: unlocked.wolf.has(selected.wolf) ? selected.wolf : DEFAULT_WOLF_SKIN,
   };
 }
+
+/**
+ * Taşlarda ve koleksiyon ekranında seçili görünen görünüm. Kayıtlar yüklenene kadar seçime
+ * güvenilir: seçim yalnızca açık görünümden yapılır, yüklenmeden varsayılana dönmek bir an
+ * yanlış görünüm gösterirdi.
+ */
+export function shownLook(
+  ready: boolean,
+  selected: { sheep: SheepSkinId; wolf: WolfSkinId },
+  stats: UnlockStats,
+): { sheep: SheepSkinId; wolf: WolfSkinId } {
+  return ready ? shownSkins(selected, unlockedSkins(stats)) : selected;
+}
