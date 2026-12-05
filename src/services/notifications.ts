@@ -2,9 +2,9 @@
  * Günlük hatırlatma bildirimleri
  *
  * Telefonun kendi yerel bildirimleri kullanılır: sunucu, push ve hesap yok; hiçbir veri
- * telefondan çıkmaz. expo-notifications'ın derleme eklentisi app.json'da yazmasa da Expo
- * tarafından kendiliğinden uygulanır ve uygulamaya push yetkisi, yani aps-environment
- * ekler; EAS de App ID'de Push Notifications'ı açar. Bu yetenek açık durur ama kullanılmaz.
+ * telefondan çıkmaz. expo-notifications'ın derleme eklentisi uygulamaya push yetkisi, yani
+ * aps-environment ekler; yerel bildirim bu yetkiyi istemediği için
+ * plugins/withoutPushEntitlement.js onu siler.
  *
  * İzin yalnızca oyuncu Ayarlar'da hatırlatmayı açınca istenir. Web önizlemesinde
  * zamanlama desteklenmediği için hatırlatmalar orada kapalıdır.

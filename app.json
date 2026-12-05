@@ -75,6 +75,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withoutPushEntitlement",
       [
         "expo-splash-screen",
         {
