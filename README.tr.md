@@ -41,6 +41,10 @@ Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: meray
 |---|---|---|
 | ![En uzun seriyle çözülen günün bulmacası](docs/daily.png) | ![Gece seviye seçme ekranı](docs/levels-night.png) | ![Gece Türkçe menü](docs/menu-tr-night.png) |
 
+| Mera | Serbest oyun | Koleksiyon |
+|---|---|---|
+| ![Dördüncü aşamada mera, kaval alınmaya hazır](docs/meadow.png) | ![Kış şapkalı 10×10 serbest oyun tahtası](docs/free-play.png) | ![Merinos ve Kızıl kurt seçili koleksiyon](docs/collection.png) |
+
 ## Kullanılan Teknolojiler
 
 - React Native, Expo ve Expo Router

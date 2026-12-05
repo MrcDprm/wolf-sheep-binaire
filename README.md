@@ -41,6 +41,10 @@ A calm logic puzzle for your phone in the takuzu, or binairo, family: fill the p
 |---|---|---|
 | ![Daily puzzle solved with a new longest streak](docs/daily.png) | ![Level picker at night](docs/levels-night.png) | ![Turkish menu at night](docs/menu-tr-night.png) |
 
+| Meadow | Free play | Collection |
+|---|---|---|
+| ![Meadow at stage 4 with the kaval ready to buy](docs/meadow.png) | ![A 10×10 free play board with winter hats](docs/free-play.png) | ![Collection with the Merino and the Red wolf selected](docs/collection.png) |
+
 ## Tech Stack
 
 - React Native, Expo and Expo Router
