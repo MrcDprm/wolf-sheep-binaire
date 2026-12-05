@@ -8,6 +8,7 @@
  */
 import { useEffect } from 'react';
 import { gameCenter } from '../services/gameCenter';
+import { signInOnLaunch } from '../services/leaderboardFlow';
 import { submitStoredScores } from '../services/leaderboardSync';
 import { useDailyStore } from '../store/useDailyStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -23,9 +24,7 @@ export function useGameCenterSignIn() {
   useEffect(() => {
     // Ayar burada okunur, bağımlılık değildir: oyuncu bu açılışta Sıralama'dan girince
     // useLeaderboard zaten giriş yapıp skorları gönderdi, burada yeniden denenmez
-    if (!ready || !gameCenter.available || !useSettingsStore.getState().gameCenterSignedIn) return;
-    void (async () => {
-      if (await gameCenter.signInSilently()) await submitStoredScores();
-    })();
+    if (!ready) return;
+    void signInOnLaunch({ gameCenter, submitStoredScores }, useSettingsStore.getState().gameCenterSignedIn);
   }, [ready]);
 }
