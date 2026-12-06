@@ -4,7 +4,7 @@
  * Expo Router Stack navigasyonunu tanımlar. Oyuncu ilerlemesi
  * Zustand + AsyncStorage ile telefonda saklanır; sunucu yoktur.
  * Baloo 2 yazı tipi yüklenene kadar açılış ekranı ekranda kalır.
- * Mera müziği burada bir kez başlar ve bütün ekranlarda döner (useMusic).
+ * Ses motoru burada bir kez kurulur; mera müziği bütün ekranlarda döner (useAudio).
  * Daha önce Sıralama'dan Game Center'a giren oyuncu burada sessizce yeniden girer.
  * Taşların görünümü de burada bir kez hesaplanır (useSyncPieceLook); seçim yüklenmeden
  * ekran açılmaz.
@@ -24,7 +24,7 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { useDayPhase } from '../src/hooks/useDayPhase';
 import { useGameCenterSignIn } from '../src/hooks/useGameCenterSignIn';
-import { useMusic } from '../src/hooks/useMusic';
+import { useAudio } from '../src/hooks/useAudio';
 import { useSyncPieceLook } from '../src/hooks/usePieceLook';
 import { MAX_APP_WIDTH } from '../src/constants/layout';
 
@@ -38,7 +38,7 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const dayPhase = useDayPhase();
-  useMusic();
+  useAudio();
   useGameCenterSignIn();
   const lookReady = useSyncPieceLook();
   const [fontsLoaded, fontError] = useFonts({

@@ -89,14 +89,6 @@
         }
       ],
       "expo-status-bar",
-      [
-        "expo-audio",
-        {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
-          "enableBackgroundPlayback": false
-        }
-      ],
       "expo-asset",
       "expo-sharing",
       "expo-font",
@@ -113,7 +105,15 @@
           }
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      [
+        "react-native-audio-api",
+        {
+          "iosBackgroundMode": false,
+          "androidForegroundService": false,
+          "androidPermissions": []
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

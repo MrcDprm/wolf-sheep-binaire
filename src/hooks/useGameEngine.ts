@@ -7,13 +7,13 @@
  * serbest oyunun sonucu serbest oyun kaydına yazılır; puan, unvan ve Devam et yalnızca
  * 1-300 seviyelerden gelir.
  */
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { CELEBRATION_MS, REDUCED_CELEBRATION_MS, isCelebrating } from '../constants/celebration';
 import { warningSecondsFor } from '../constants/difficulties';
 import { createSnapshot } from '../engine/savedGame';
+import { audio, type EffectName } from '../services/audio';
 import { gameCenter } from '../services/gameCenter';
 import { findTripleAnimals } from '../engine/validator';
 import { useDailyStore } from '../store/useDailyStore';
@@ -30,30 +30,6 @@ import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
 import { useSavedGamesHydrated } from './useSavedGamesHydrated';
 import { useScreenReaderEnabled } from './useScreenReaderEnabled';
-
-// Sesler scripts/make-sounds.py ile sentezlenir; hiçbiri döngüde çalmaz
-const SOUND_MAP = {
-  wolf: require('../../assets/sounds/wolf.mp3'),
-  sheep: require('../../assets/sounds/sheep.mp3'),
-  error: require('../../assets/sounds/error.mp3'),
-  complete: require('../../assets/sounds/complete.mp3'),
-  timeup: require('../../assets/sounds/timeup.mp3'),
-  hint: require('../../assets/sounds/hint.mp3'),
-};
-
-type SoundName = keyof typeof SOUND_MAP;
-
-// Taş konunca çalan tel notaları, pentatonik dizide yükselir (scripts/make-music.py)
-const NOTE_SOUNDS = [
-  require('../../assets/sounds/note-1.mp3'),
-  require('../../assets/sounds/note-2.mp3'),
-  require('../../assets/sounds/note-3.mp3'),
-  require('../../assets/sounds/note-4.mp3'),
-  require('../../assets/sounds/note-5.mp3'),
-  require('../../assets/sounds/note-6.mp3'),
-  require('../../assets/sounds/note-7.mp3'),
-  require('../../assets/sounds/note-8.mp3'),
-];
 
 /** Uygulama ön planda mı? ("unknown" gibi ara durumlar ön plan sayılır, süre durmasın) */
 const isForeground = (state: AppStateStatus) => state !== 'background' && state !== 'inactive';
@@ -220,69 +196,17 @@ export function useGameEngine(level: GameLevel | undefined) {
   }, [result]);
 
   // --- Sesler ---
-  // Her ses bir kez yüklenir ve tekrar kullanılır
-  const playersRef = useRef<Partial<Record<SoundName, AudioPlayer>>>({});
-
-  const getPlayer = useCallback((type: SoundName) => {
-    let player = playersRef.current[type];
-    if (!player) {
-      player = createAudioPlayer(SOUND_MAP[type]);
-      playersRef.current[type] = player;
-    }
-    return player;
-  }, []);
-
-  // Notalar ayrı havuzda: art arda konan taşlarda bir önceki nota kesilmeden söner
-  const notePlayersRef = useRef<(AudioPlayer | undefined)[]>([]);
+  // Sesler uygulamanın ortak ses motorundan çalar (services/audio.ts); ekran açılınca yüklenmez
   const noteStateRef = useRef(INITIAL_NOTE_STATE);
 
-  /** Sesi baştan bir kez çalar; başka bir ses ya da nota çalıyorsa önce onu susturur (sesler üst üste binmez) */
-  const playOnce = useCallback(
-    (type: SoundName) => {
-      try {
-        for (const [name, other] of Object.entries(playersRef.current)) {
-          if (name !== type && other?.playing) other.pause();
-        }
-        notePlayersRef.current.forEach((note) => {
-          if (note?.playing) note.pause();
-        });
-        const player = getPlayer(type);
-        player.seekTo(0);
-        player.play();
-      } catch {
-        // Ses çalınamadıysa oyun sessizce devam eder
-      }
-    },
-    [getPlayer],
-  );
+  /** Efekti çalar; çalan notaları ve önceki efekti susturur (sesler üst üste binmez) */
+  const playOnce = useCallback((type: EffectName) => audio.playEffect(type), []);
 
   /** Taş konunca sıradaki notayı çalar; 1,5 saniye ara verilince sıra başa döner */
   const playNote = useCallback(() => {
-    try {
-      const note = nextNote(noteStateRef.current, Date.now());
-      noteStateRef.current = note;
-      let player = notePlayersRef.current[note.index];
-      if (!player) {
-        player = createAudioPlayer(NOTE_SOUNDS[note.index]);
-        notePlayersRef.current[note.index] = player;
-      }
-      player.seekTo(0);
-      player.play();
-    } catch {
-      // Nota çalınamadıysa oyun sessizce devam eder
-    }
-  }, []);
-
-  useEffect(() => {
-    const players = playersRef.current;
-    const notes = notePlayersRef.current;
-    return () => {
-      Object.values(players).forEach((p) => p?.remove());
-      notes.forEach((p) => p?.remove());
-      // Silinen oynatıcılar ref'te kalırsa sonraki çalışlar hata verip sessizce susar
-      playersRef.current = {};
-      notePlayersRef.current = [];
-    };
+    const note = nextNote(noteStateRef.current, Date.now());
+    noteStateRef.current = note;
+    audio.playNote(note.index);
   }, []);
 
   // Hata satırı için hangi hayvanın üçlüsü var (hatalar yalnızca tahta doluyken gösterilir)
