@@ -95,3 +95,25 @@ jobs:
           if /usr/libexec/PlistBuddy -c "Print :aps-environment" "$ENTITLEMENTS" > /dev/null 2>&1; then
             echo "HATA: aps-environment var, push yetkisi kullanılmıyor"; exit 1
           fi
+      # Ses kütüphanesinin eklentisi varsayılan olarak arka planda ses izni ekler; oyun arka planda
+      # ses çalmıyor, app.json'da kapatıldı. Mikrofon da kullanılmıyor. İkisi geri gelirse dur.
+      # Release derlemesinde geliştirme başlatıcısının yerel ağ izinleri pakette kalmamalı.
+      - name: Info.plist izinlerini denetle
+        env:
+          CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
+        run: |
+          PLIST=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/*-iphonesimulator/*.app | head -n 1)/Info.plist
+          echo "Info.plist: $PLIST"
+          if /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" 2>/dev/null | grep -qw audio; then
+            echo "HATA: UIBackgroundModes audio var, oyun arka planda ses çalmıyor"; exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "$PLIST" > /dev/null 2>&1; then
+            echo "HATA: NSMicrophoneUsageDescription var, mikrofon kullanılmıyor"; exit 1
+          fi
+          if [ "$CONFIGURATION" = "Release" ]; then
+            for KEY in NSBonjourServices NSLocalNetworkUsageDescription; do
+              if /usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" > /dev/null 2>&1; then
+                echo "HATA: Release derlemesinde $KEY var"; exit 1
+              fi
+            done
+          fi
