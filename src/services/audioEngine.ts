@@ -7,8 +7,12 @@
  *   kendine söner; bu yüzden aynı nota üst üste çalabilir, hızlı dokunuşta ses kaybolmaz.
  * - Notalar ortak bir ses düğümüne bağlanır. Efekt gelince o düğümün sesi kısa sürede sıfıra
  *   iner ve sonraki notalar için yeni bir düğüm kurulur: hata sesi notaların üstüne binmez.
- * - Müzik kendi ses düğümüyle döngüde çalar. Ses düzeyi sıfırsa durur ve yeri saklanır;
- *   açılınca kaldığı yerden sürer. Müzik hiç açılmazsa dosyası çözülmez.
+ * - Müzik döngüde çalar; her müzik kaynağının kendi ses düğümü vardır. Ses düzeyi sıfırsa
+ *   kısılarak durur ve yeri saklanır; açılınca kaldığı yerden sürer. Kısılma bitmeden yeniden
+ *   açılırsa yeni kaynak eskisiyle aynı yerden başlar: ikisi üst üste binip yankı yapmaz.
+ *   Müzik hiç açılmazsa dosyası çözülmez.
+ * - Uygulama arka plandayken hiçbir kaynak başlatılmaz. Kütüphane, askıdaki bağlamda başlatılan
+ *   kaynağın bağlamı kendiliğinden yeniden çalıştırdığı için bu durum motorda tutulur.
  *
  * Kütüphaneye doğrudan bağlı değildir: bağlam ve çözme dışarıdan verilir, testte sahtesi kullanılır.
  * Gerçek bağlantı `audio.ts` içinde.
@@ -18,7 +22,6 @@
 export type EffectName = 'wolf' | 'sheep' | 'error' | 'complete' | 'timeup' | 'hint';
 
 export interface AudioParamLike {
-  value: number;
   setValueAtTime(value: number, startTime: number): unknown;
   linearRampToValueAtTime(value: number, endTime: number): unknown;
   cancelScheduledValues(cancelTime: number): unknown;
@@ -47,6 +50,8 @@ export interface BufferSourceLike extends AudioNodeLike {
 export interface AudioContextLike {
   readonly currentTime: number;
   readonly destination: unknown;
+  /** 'running' dışındaki durumlarda ses çıkmaz; tarayıcı ilk dokunuşa kadar 'suspended' tutar */
+  readonly state: string;
   createGain(): GainNodeLike;
   createBufferSource(): BufferSourceLike;
   resume(): Promise<unknown>;
@@ -83,16 +88,34 @@ export interface AudioEngine {
   setMusicVolume(volume: number): void;
   /** Kulaklık çıkarıldı: müzik durur, uygulamaya dönüşte ya da ayar değişince sürer */
   holdMusic(): void;
-  /** Uygulama arka plana geçti: bütün sesler durur */
+  /** Uygulama arka plana geçti: bütün sesler durur, yeni ses başlatılmaz */
   suspend(): void;
-  /** Uygulama öne geldi: sesler kaldığı yerden sürer */
-  resume(): void;
+  /** Uygulama öne geldi: sesler kaldığı yerden sürer; bağlam yeniden çalışınca söz tamamlanır */
+  resume(): Promise<void>;
+  /** Ses bağlamı şu an ses çıkarıyor mu; web'de ilk dokunuşun işe yarayıp yaramadığını söyler */
+  isRunning(): boolean;
 }
 
-/** Bir ses düğümünü şimdiki değerinden hedefe kısa bir geçişle götürür */
-function rampTo(param: AudioParamLike, target: number, now: number, seconds: number) {
+/** Bir müzik kaynağı ve kendi ses düğümü */
+interface MusicVoice {
+  source: BufferSourceLike;
+  gain: GainNodeLike;
+  /** Bağlam zamanında başladığı an ve parçanın hangi saniyesinden başladığı */
+  startedAt: number;
+  offset: number;
+  /** Kısılarak durduruluyorsa durma anı */
+  stopAt: number | null;
+  /** Ses düğümünün son hedef düzeyi; geçişler buradan başlar */
+  level: number;
+}
+
+/**
+ * Bir ses düğümünü bilinen düzeyinden hedefe kısa bir geçişle götürür. Başlangıç düzeyi
+ * düğümden okunmaz: geçişin ortasında okunan değer kütüphaneye göre değişebilir.
+ */
+function rampTo(param: AudioParamLike, from: number, target: number, now: number, seconds: number) {
   param.cancelScheduledValues(now);
-  param.setValueAtTime(param.value, now);
+  param.setValueAtTime(from, now);
   param.linearRampToValueAtTime(target, now + seconds);
 }
 
@@ -116,12 +139,16 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
   let notesBus: GainNodeLike | null = null;
   let currentEffect: BufferSourceLike | null = null;
 
+  /** Uygulama arka planda: kaynak başlatmak bağlamı uyandıracağı için hiçbir ses başlamaz */
+  let suspended = false;
+
   // Müzik durumu
-  let musicGain: GainNodeLike | null = null;
   let musicBuffer: AudioBufferLike | null = null;
   let musicLoad: Promise<void> | null = null;
-  let musicSource: BufferSourceLike | null = null;
-  let musicStartedAt = 0;
+  /** Çalan müzik; kısılarak duran kaynak buradan çıkar, `fadingVoice` olur */
+  let musicVoice: MusicVoice | null = null;
+  let fadingVoice: MusicVoice | null = null;
+  /** Müzik yeniden açılınca parçanın başlayacağı saniye */
   let musicOffset = 0;
   let musicVolume = 0;
   let musicHeld = false;
@@ -161,8 +188,6 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
       try {
         context = deps.createContext();
         notesBus = newBus();
-        musicGain = newBus();
-        musicGain.gain.value = 0;
       } catch {
         context = null;
         return;
@@ -182,19 +207,19 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
 
   function playNote(index: number) {
     const buffer = noteBuffers[index];
-    if (!context || !notesBus || !buffer) return;
+    if (!context || !notesBus || !buffer || suspended) return;
     quietly(() => playBuffer(buffer, notesBus));
   }
 
   function playEffect(name: EffectName) {
     const buffer = effectBuffers[name];
-    if (!context || !buffer) return;
+    if (!context || !buffer || suspended) return;
     quietly(() => {
       const now = context!.currentTime;
       // Çalan notalar kısa sürede susar; sonraki notalar yeni düğümden çıkar
       if (notesBus) {
         const old = notesBus;
-        rampTo(old.gain, 0, now, NOTE_FADE_S);
+        rampTo(old.gain, 1, 0, now, NOTE_FADE_S);
         notesBus = newBus();
         later(() => quietly(() => old.disconnect()), RELEASE_MS);
       }
@@ -207,11 +232,11 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
     });
   }
 
-  /** Müziğin şu anki yeri, saniye; döngü başa sardıysa parçanın içine katlanır */
-  function musicPosition(now: number): number {
+  /** Bir müzik kaynağının şu anki yeri, saniye; döngü başa sardıysa parçanın içine katlanır */
+  function voicePosition(voice: MusicVoice, now: number): number {
     const duration = musicBuffer?.duration ?? 0;
     if (duration <= 0) return 0;
-    return (musicOffset + (now - musicStartedAt)) % duration;
+    return (voice.offset + (now - voice.startedAt)) % duration;
   }
 
   function loadMusic() {
@@ -224,33 +249,47 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
 
   /** Müziği istenen duruma getirir: başlatır, sesini değiştirir ya da durdurur */
   function applyMusic() {
-    if (!context || !musicGain) return;
+    if (!context) return;
     const want = musicVolume > 0 && !musicHeld;
     quietly(() => {
       const now = context!.currentTime;
-      if (want && !musicSource) {
+      if (want && !musicVoice) {
         if (!musicBuffer) {
           loadMusic();
           return;
         }
+        // Arka plandayken başlatılmaz; resume() başlatır
+        if (suspended) return;
+        // Kısılan kaynak henüz susmadıysa yeni kaynak onunla aynı yerden başlar
+        const fading = fadingVoice;
+        const offset =
+          fading && fading.stopAt !== null && now < fading.stopAt ? voicePosition(fading, now) : musicOffset;
+        const gain = newBus();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(musicVolume, now + MUSIC_FADE_S);
         const source = context!.createBufferSource();
         source.buffer = musicBuffer;
         source.loop = true;
-        source.connect(musicGain as never);
-        musicGain!.gain.cancelScheduledValues(now);
-        musicGain!.gain.setValueAtTime(0, now);
-        musicGain!.gain.linearRampToValueAtTime(musicVolume, now + MUSIC_FADE_S);
-        source.start(now, musicOffset);
-        musicSource = source;
-        musicStartedAt = now;
-      } else if (want && musicSource) {
-        rampTo(musicGain!.gain, musicVolume, now, MUSIC_FADE_S);
-      } else if (!want && musicSource) {
-        const source = musicSource;
-        musicOffset = musicPosition(now + MUSIC_FADE_S);
-        musicSource = null;
-        rampTo(musicGain!.gain, 0, now, MUSIC_FADE_S);
-        source.stop(now + MUSIC_FADE_S);
+        source.connect(gain as never);
+        source.start(now, offset);
+        musicVoice = { source, gain, startedAt: now, offset, stopAt: null, level: musicVolume };
+      } else if (want && musicVoice) {
+        rampTo(musicVoice.gain.gain, musicVoice.level, musicVolume, now, MUSIC_FADE_S);
+        musicVoice.level = musicVolume;
+      } else if (!want && musicVoice) {
+        // Kısılarak durur; yeniden açılınca kısılmanın başladığı yerden sürer
+        const voice = musicVoice;
+        musicVoice = null;
+        musicOffset = voicePosition(voice, now);
+        voice.stopAt = now + MUSIC_FADE_S;
+        rampTo(voice.gain.gain, voice.level, 0, now, MUSIC_FADE_S);
+        voice.level = 0;
+        voice.source.stop(voice.stopAt);
+        fadingVoice = voice;
+        later(() => {
+          quietly(() => voice.gain.disconnect());
+          if (fadingVoice === voice) fadingVoice = null;
+        }, MUSIC_FADE_S * 1000 + RELEASE_MS);
       }
     });
   }
@@ -269,18 +308,24 @@ export function createAudioEngine<Source>(deps: AudioEngineDeps<Source>): AudioE
   }
 
   function suspend() {
+    suspended = true;
     if (!context) return;
     context.suspend().catch(() => {});
   }
 
-  function resume() {
+  async function resume() {
+    suspended = false;
     if (!context) return;
-    context.resume().catch(() => {});
-    if (musicHeld) {
-      musicHeld = false;
-      applyMusic();
-    }
+    const resumed = context.resume().catch(() => {});
+    // Kulaklıkla duran ya da arka plandayken açılan müzik şimdi başlar
+    musicHeld = false;
+    applyMusic();
+    await resumed;
   }
 
-  return { init, playNote, playEffect, setMusicVolume, holdMusic, suspend, resume };
+  function isRunning() {
+    return context?.state === 'running';
+  }
+
+  return { init, playNote, playEffect, setMusicVolume, holdMusic, suspend, resume, isRunning };
 }
