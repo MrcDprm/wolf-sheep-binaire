@@ -4,6 +4,10 @@
     "appVersionSource": "local"
   },
   "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
     "apk": {
       "distribution": "internal",
       "android": {

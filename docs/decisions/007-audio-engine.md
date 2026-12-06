@@ -25,7 +25,9 @@ Seçenek 2, bütün sesler için: notalar, efektler ve müzik. `expo-audio` kald
 - Uygulamada tek bir ses bağlamı olur, `src/services/audio.ts`. Açılışta bütün kısa sesler çözülüp belleğe alınır; dokunuş yolunda dosya yüklenmez.
 - Nota çalmak her dokunuşta yeni bir kaynak düğümü oluşturup başlatmaktır; önceki nota kesilmez, kendi kendine söner.
 - Hata ve tamamlama sesleri notaları susturma kuralı aynen korunur: çalan notalar ortak bir ses düğümüne bağlanır, hata sesi gelince o düğümün sesi kısa bir sürede sıfıra iner.
-- Müzik de aynı bağlamda döngüde çalar, kendi ses düğümüyle; ses düzeyi ayarı bu düğümle yapılır, karar kaydı 008.
+- Müzik de aynı bağlamda döngüde çalar; ses düzeyi ayarı ses düğümüyle yapılır, karar kaydı 008. Her müzik kaynağının kendi ses düğümü olur: müzik kısılırken yeniden açılırsa yeni kaynak eskisiyle aynı yerden başlar, eskisi kendi düğümünde söner ve ikisi yankı yapmaz.
+- Uygulama arka plandayken hiçbir kaynak başlatılmaz. Kütüphane, askıdaki bağlamda başlatılan kaynağın bağlamı kendiliğinden yeniden çalıştırdığı için bu durum motorda tutulur; arka plandayken çözülmesi biten müzik öne gelince başlar.
+- Web'de ses bağlamı, tarayıcının kullanıcı etkileşimi saydığı ilk olayda açılır: dokunmatik ekranda parmak kalkınca, fareyle basınca, klavyede.
 - iOS ses oturumu bu kütüphanenin `AudioManager`'ı ile ambient kurulur: sessiz anahtarına uyar, oyuncunun kendi müziğiyle karışır. 001'deki davranış değişmez.
 - Neden müzik de taşınıyor: iki ayrı ses kütüphanesi aynı iOS ses oturumunu ayrı ayrı ayarlar ve birbirinin ayarını ezebilir. Tek motor, tek oturum demek.
 
@@ -41,6 +43,10 @@ Seçenek 2, bütün sesler için: notalar, efektler ve müzik. `expo-audio` kald
 - Telefonda ölçmeden bitmiş sayılmaz. Bu iş ve 010'daki yerel değişiklik için telefonda deneme gerekiyor; nasıl deneneceği plan'da.
 
 ## İsimler
-- Servis: `src/services/audio.ts`: `initAudio`, `playNote(index)`, `playEffect(name)`, `setMusicGain`, `startMusic`, `stopMusic`.
-- Ses adları mevcut `SoundName` türüyle aynı kalır.
-- `useGameEngine` içindeki oynatıcı havuzları ve `playOnce` kalkar, yerine servis çağrıları gelir. Nota sırası `src/utils/tapNotes.ts` aynen kalır.
+2026-12-06'da kodla eşlendi. Taslaktaki ayrı başlat ve durdur çağrıları tek bir ses düzeyi çağrısında birleşti, çünkü müziği açmak, kısmak ve durdurmak aynı durum değişikliği; kulaklık ve arka plan için iki çağrı eklendi.
+
+- Motor: `src/services/audioEngine.ts`, `createAudioEngine`. Kütüphaneye doğrudan bağlı değildir, sahte bağlamla test edilir.
+- Servis: `src/services/audio.ts`, motoru kütüphaneye bağlayan `audio` nesnesi: `init`, `playNote(index)`, `playEffect(name)`, `setMusicVolume(volume)`, `holdMusic` kulaklık çıkınca, `suspend` ve `resume` arka plan için, `isRunning` web'de bağlamın açılıp açılmadığı için.
+- Efekt adları `EffectName` türünde; eski `SoundName` ile aynı altı ad.
+- Hook: `useMusic` yerine `useAudio`, kök `_layout.tsx` içinde bir kez.
+- `useGameEngine` içindeki oynatıcı havuzları kalkar. `playOnce` adı oyun motorunda kalır ama yalnızca `audio.playEffect`'i çağırır. Nota sırası `src/utils/tapNotes.ts` aynen kalır.
