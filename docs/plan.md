@@ -93,3 +93,44 @@ Seviye numarası aralıkları, karar kaydı 003:
 | 1-300 | Sabit seviyeler; puan, unvan, yün ve toplam yıldız yalnızca bunlardan |
 | 100000-199999 | Günün bulmacası, 100000 artı gün numarası |
 | 200000 ve üstü | Serbest oyun, `FREE_PLAY_ID_BASE + boyut × 10000 + zorluk × 1000` |
+
+## Build 6: TestFlight geri bildirimi
+
+Durum: onaylandı, 2026-12-06.
+
+1.2.0 build 5 TestFlight'ta denendi, incelemeye gönderilmedi. Yedi değişiklik istendi; hepsi build 6'da toplanır, 1.2.0 incelemeye build 6 ile gider. Sürüm numarası değişmez, yalnızca derleme numarası artar.
+
+| # | Branch | İş | Karar kaydı | Yerel |
+|---|---|---|---|---|
+| 0 | `docs/v1-2-feedback` | Bu bölüm ve karar kayıtları 007-010 | hepsi | - |
+| 1 | `feat/audio-engine` | `react-native-audio-api`'ye geçiş: notalar kaybolmaz, efektler ve müzik aynı motorda; `expo-audio` kalkar | 007 | evet |
+| 2 | `feat/music-volume` | Dört kademeli müzik ayarı, eski ayardan geçiş | 008 | hayır |
+| 3 | `feat/music-track` | İki aday parça dinletilir, seçilen üretilir; notalar alçak aralığa çekilir | 008 | hayır |
+| 4 | `feat/numbered-free-play` | Numaralı serbest oyun, 10×10'un kaldırılması, kara koyun koşulu | 009 | hayır |
+| 5 | `feat/leaderboards` | `free_play_level`, `total_stars`'ın kalkması, oyun içi Sıralama ekranı, GameKit `loadEntries` | 010 | evet |
+| 6 | `fix/tap-response` | Telefonda ölçüm; gerekirse `onPressIn`. Yalnızca 1 numaralı iş hantallığı gidermezse açılır | 007 | hayır |
+| 7 | `chore/release-1-2-build-6` | Derleme numarası, README'ler, mağaza metinleri, 10×10'suz ekran görüntüleri, inceleme notu | yok | - |
+
+Sıra bilerek böyle: ses motoru önce gelir, çünkü müzik ayarı ve yeni parça onun ses düğümünü kullanır. Serbest oyun sıralamadan önce gelir, çünkü `free_play_level` onun seviye numarasını gönderir.
+
+### Telefonda deneme
+Ses gecikmesi ve dokunuş hızı Expo web önizlemesinde ölçülemez, telefon gerekir. Projede geliştirme derlemesi yok, `eas.json`'da yalnızca `production` var.
+
+Seçilen yol geliştirme derlemesi, kullanıcı 2026-12-05'te seçti; her denemeyi TestFlight derlemesiyle yapmak da konuşuldu.
+- `eas.json`'a `development` profili ve `expo-dev-client` eklenir. Bu iş 1 numaralı PR'a girer.
+- 1 ve 5'teki yerel kod birlikte girdikten sonra tek bir geliştirme derlemesi alınır; yerel kod sonradan değişmezse ses, dokunuş, müzik, serbest oyun ve sıralama ekranı Metro üzerinden derlemesiz denenir.
+- Toplam 2 iOS derlemesi: geliştirme ve build 6. Bu yüzden yerel kodlu iki iş, 1 ve 5, telefonda denemeden önce ikisi de biter; 2, 3 ve 4 bu arada yapılır.
+- Telefondaki TestFlight uygulaması geliştirme derlemesiyle aynı paket kimliğini kullanır; denemeden önce silinir.
+
+### App Store Connect işleri, kullanıcıda
+- `total_stars` silinir, `free_play_level` oluşturulur: kalıcı, yüksek iyi, tam sayı, Türkçe ve İngilizce adlarıyla.
+- İki sıralama 1.2.0 sürümüne eklenir, build 6 sürüme bağlanır.
+- Mağaza metinlerinden ve inceleme notundan 10×10 ve toplam yıldız sıralaması çıkar; serbest oyun ekran görüntüsü yeniden alınır.
+
+### Kayıt değişiklikleri
+| Store | Anahtar | Değişiklik |
+|---|---|---|
+| `useFreePlayStore` | `koyun-kurt-free-play-v2` | Yeni biçim, karar kaydı 009; eski `koyun-kurt-free-play` açılışta silinir |
+| `useSettingsStore` | mevcut | `musicEnabled` yerine `musicVolume`, eski değerden geçişle |
+
+Seviye numarası aralığında serbest oyun artık `FREE_PLAY_ID_BASE + n`.
