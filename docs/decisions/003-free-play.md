@@ -1,6 +1,6 @@
 # 003 Serbest oyun ve büyük tahtalar
 
-Durum: kabul edildi, 2026-12-03
+Durum: kabul edildi, 2026-12-03. Boyut ve zorluk seçimi ile 10×10, karar kaydı 009 ile değişti.
 
 ## Sorun
 300 seviye bitince oynanacak tek şey günün bulmacası kalıyor. Oyuncu ve uygulamayı bitiren biz aynı durumdayız. Ayrıca bütün seviyeler 6×6; deneyimli oyuncu için çeşit yok.

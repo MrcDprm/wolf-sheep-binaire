@@ -1,6 +1,6 @@
 # 006 Game Center sıralaması
 
-Durum: kabul edildi, 2026-12-03
+Durum: kabul edildi, 2026-12-03. `total_stars` ve sıralamanın gösterimi, karar kaydı 010 ile değişti.
 
 ## Sorun
 LinkedIn Tango'yu yayan şeylerden biri, aynı bulmacayı çözen tanıdıklarla süre karşılaştırması. Günün bulmacası zaten herkes için aynı; eksik olan sıralama. Kendi sunucumuz yok ve olmayacak.
