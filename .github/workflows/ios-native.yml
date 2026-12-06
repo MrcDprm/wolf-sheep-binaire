@@ -104,6 +104,8 @@ jobs:
         run: |
           PLIST=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/*-iphonesimulator/*.app | head -n 1)/Info.plist
           echo "Info.plist: $PLIST"
+          # Paket bulunamazsa yol /Info.plist olur ve aşağıdaki denetimler hiçbir şey denetlemeden geçer
+          [ -f "$PLIST" ] || { echo "HATA: derlenen uygulamanın Info.plist dosyası bulunamadı"; exit 1; }
           if /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" 2>/dev/null | grep -qw audio; then
             echo "HATA: UIBackgroundModes audio var, oyun arka planda ses çalmıyor"; exit 1
           fi
