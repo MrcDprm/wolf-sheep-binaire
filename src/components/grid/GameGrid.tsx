@@ -10,6 +10,7 @@ import { GridCell } from './GridCell';
 import { WoolBurst } from './WoolBurst';
 import { rowDelay } from '../../constants/celebration';
 import { useDayPhase } from '../../hooks/useDayPhase';
+import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled';
 import { EDGE, palette, radius } from '../../theme';
 import { GRID_VERTICAL_RESERVE, MAX_APP_WIDTH, MAX_CELL_SIZE } from '../../constants/layout';
 import type { Grid } from '../../types/game';
@@ -42,6 +43,8 @@ const GAP = 5;
 
 function GameGridComponent({ grid, onTapCell, hint, overlay, celebrate = false }: GameGridProps) {
   const dayPhase = useDayPhase();
+  // Ekran okuyucu açıksa hücreler çift dokunuşla, kapalıysa parmak değince işler
+  const screenReaderOn = useScreenReaderEnabled();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const gridSize = grid.length;
 
@@ -72,6 +75,7 @@ function GameGridComponent({ grid, onTapCell, hint, overlay, celebrate = false }
                 cellSize={cellSize}
                 gap={GAP}
                 onTap={onTapCell}
+                screenReaderOn={screenReaderOn}
                 highlight={highlightOf(hint, cell.row, cell.col)}
                 celebrateDelay={celebrate ? rowDelay(rowIdx, gridSize) : undefined}
               />

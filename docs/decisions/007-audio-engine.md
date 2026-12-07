@@ -50,3 +50,12 @@ Seçenek 2, bütün sesler için: notalar, efektler ve müzik. `expo-audio` kald
 - Efekt adları `EffectName` türünde; eski `SoundName` ile aynı altı ad.
 - Hook: `useMusic` yerine `useAudio`, kök `_layout.tsx` içinde bir kez.
 - `useGameEngine` içindeki oynatıcı havuzları kalkar. `playOnce` adı oyun motorunda kalır ama yalnızca `audio.playEffect`'i çağırır. Nota sırası `src/utils/tapNotes.ts` aynen kalır.
+
+## Uygulamada, dokunuş: 2026-12-07
+- Telefonda ölçüm yapılmadı. Kullanıcı 2026-12-07'de geliştirme derlemesinden vazgeçti; build 6 projenin son derlemesi ve projede `expo-updates` yok, sonradan JavaScript düzeltmesi de gönderilemiyor. Bu yüzden ses düzeltmesinin hantallığı tek başına giderip gidermediği beklenmeden ikinci adım da uygulandı.
+- Hücre dokunuşu `onPressIn` ile. Kural `src/utils/cellPress.ts` içinde, testli.
+  - `pressRetentionOffset` çok büyük tutuldu: React Native, parmak dokunma alanından çıkıp geri girince `onPressIn`'i yeniden çağırıyor. Alan hücreden yalnızca 20-30 px taştığı için parmağı kaydırıp geri getiren oyuncu tek dokunuşta iki taş koyardı. Bağımsız incelemede bulundu.
+  - `delayPressIn: 0` yalnızca react-native-web için: web onPressIn'i 50 ms geciktiriyor ve parmak o süreden önce kalkarsa hiç çağırmıyor. iOS'ta Pressable bu ayarı kullanmıyor, oradaki gecikme zaten 0.
+  - Ekran okuyucu açıksa `onPress` kalır, erişilebilirlikte standart yol bu. Yukarıdaki seçilen yol bölümündeki gerekçe eksikti: iOS'ta VoiceOver'ın çift dokunuşu bir dokunuşun başını ve sonunu birlikte gönderiyor, yani `onPressIn` de çağrılırdı; `onPress` iki durumda da bir kez çağrılıyor.
+- Tahtalı üç ekranda, seviye, günün bulmacası ve serbest oyun, ekranın her yerinden geri kaydırma kapatıldı, kenardan geri kaydırma açık kaldı. iOS 26'da tam ekran kaydırma varsayılan olarak açık; parmak değince taş konduğu için tahtanın üstünden başlayan bir geri kaydırma önce taş koyardı. Tahta ekran kenarından 30 px içeride başlıyor, kenardan kaydırmayla çakışmıyor.
+- Oyun grubunda `Stack.Screen` listelenince bu ekranlar sıranın başına geçiyor. Grubun ilk ekranı ana menü kalsın diye `index` listenin başına yazıldı; yoksa uygulama kapalıyken bir bağlantıyla açılınca arkada numarasız bir seviye ekranı açılırdı.

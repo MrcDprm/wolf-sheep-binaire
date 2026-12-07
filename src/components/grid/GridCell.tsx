@@ -7,6 +7,7 @@
  * - İpucu: hedef hücre saman sarısı halkayla, gerekçe taşları açık saman zeminle vurgulanır.
  * - Çözüm anı: koyun zıplar, kurt zıplarken başını kaldırır gibi geriye yatar.
  * - Hareketi azalt ayarı açıksa animasyon yapılmaz.
+ * - Taş parmak değdiği anda konur; ekran okuyucu açıksa çift dokunuşla, bkz. utils/cellPress.ts.
  */
 import { memo, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
@@ -22,6 +23,7 @@ import Animated, {
 import { Piece } from '../pieces/Piece';
 import { useTranslation } from '../../i18n';
 import { palette, radius } from '../../theme';
+import { cellPressHandlers } from '../../utils/cellPress';
 import type { Cell } from '../../types/game';
 
 interface GridCellProps {
@@ -31,6 +33,8 @@ interface GridCellProps {
   /** Hücreler arası boşluk (px) */
   gap: number;
   onTap: (row: number, col: number) => void;
+  /** Ekran okuyucu açık mı; açıksa dokunuş onPress ile işlenir */
+  screenReaderOn: boolean;
   /** Son ipucundaki rolü: hedef hücre ya da gerekçe taşı */
   highlight?: 'target' | 'reason';
   /** Verilirse çözüm anı: taş bu kadar ms sonra zıplar */
@@ -44,7 +48,7 @@ const WOLF_TILT = -14;
 
 const VALUE_KEY = { 0: 'cell.empty', 1: 'cell.wolf', 2: 'cell.sheep' } as const;
 
-function GridCellComponent({ cell, cellSize, gap, onTap, highlight, celebrateDelay }: GridCellProps) {
+function GridCellComponent({ cell, cellSize, gap, onTap, screenReaderOn, highlight, celebrateDelay }: GridCellProps) {
   const t = useTranslation();
   const reduceMotion = useReducedMotion();
   const offsetX = useSharedValue(0);
@@ -113,7 +117,7 @@ function GridCellComponent({ cell, cellSize, gap, onTap, highlight, celebrateDel
 
   return (
     <Pressable
-      onPress={() => onTap(cell.row, cell.col)}
+      {...cellPressHandlers(() => onTap(cell.row, cell.col), screenReaderOn)}
       disabled={cell.isLocked}
       accessibilityRole="button"
       accessibilityLabel={cell.isLocked ? `${label}, ${t('cell.fixed')}` : label}
