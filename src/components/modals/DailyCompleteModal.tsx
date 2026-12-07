@@ -60,6 +60,11 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
     );
   };
 
+  const goLeaderboard = () => {
+    onClose();
+    router.push('/(game)/leaderboard?tab=daily');
+  };
+
   const goMenu = () => {
     onClose();
     router.dismissTo('/(game)');
@@ -89,7 +94,7 @@ function DailyCompleteModalComponent({ visible, level, result, onClose }: DailyC
         <ResultLink
           title={t('leaderboard.open')}
           accessibilityLabel={t('leaderboard.daily')}
-          onPress={() => void leaderboard.open('daily')}
+          onPress={goLeaderboard}
         />
       ) : null}
       <ResultLink title={t('game.backToMenu')} onPress={goMenu} />

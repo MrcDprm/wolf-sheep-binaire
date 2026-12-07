@@ -1,15 +1,32 @@
 /// <reference types="node" />
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LEADERBOARDS, createGameCenter, type GameCenterNative } from '../src/services/gameCenterClient';
+import { MAX_FREE_PLAY_LEVEL } from '../src/engine/freePlay';
+import {
+  LEADERBOARD_IDS,
+  SUBMIT_WAIT_MS,
+  createGameCenter,
+  type GameCenterNative,
+} from '../src/services/gameCenterClient';
+import { LEADERBOARD_PAGE_SIZE } from '../src/utils/leaderboardPage';
 
 /** Türkiye'de 5 Aralık gece yarısı: UTC 4 Aralık 21:00 */
 const DEC_5 = Date.UTC(2026, 11, 4, 21, 0, 0);
 const DEC_5_DAY = Date.UTC(2026, 11, 5) / 86_400_000;
 const clean = { time: 83, hintsUsed: 0 };
+const PAGE = {
+  entries: [
+    { rank: 1, displayName: 'Ayse', score: 41, isLocalPlayer: false },
+    { rank: 2, displayName: 'Mert', score: 52, isLocalPlayer: true },
+  ],
+  local: { rank: 2, displayName: 'Mert', score: 52, isLocalPlayer: true },
+  total: 2,
+};
 
 /** Sahte yerel modül: çağrıları kaydeder, cevapları ayarlanır */
-function fakeNative(options: { signedIn?: boolean; signInResult?: boolean; period?: number | null; fail?: boolean } = {}) {
+function fakeNative(
+  options: { signedIn?: boolean; signInResult?: boolean; period?: number | null; fail?: boolean; page?: unknown } = {},
+) {
   const calls: string[] = [];
   const scores: [number, number, string][] = [];
   let signedIn = options.signedIn ?? true;
@@ -37,6 +54,11 @@ function fakeNative(options: { signedIn?: boolean; signInResult?: boolean; perio
       fail();
       return options.period === undefined ? DEC_5 : options.period;
     },
+    loadEntries: async (id, count) => {
+      calls.push(`entries:${id}:${count}`);
+      fail();
+      return options.page === undefined ? PAGE : options.page;
+    },
     showLeaderboard: async (id) => {
       calls.push(`show:${id}`);
       fail();
@@ -54,16 +76,17 @@ test('modül yoksa her şey sessizce boş döner', async () => {
   assert.equal(await gc.showLeaderboard('daily'), false);
   assert.equal(await gc.currentDailyPeriod(), null);
   assert.equal(await gc.submitDailyTime('2026-12-05', clean), false);
-  assert.equal(await gc.submitTotalStars(120), false);
+  assert.equal(await gc.submitFreePlayLevel(12), false);
+  assert.equal(await gc.loadEntries('daily'), null);
 });
 
 test('günlük süre doğru sıralamaya, gün numarasıyla gönderilir', async () => {
   const { native, calls, scores } = fakeNative();
   const gc = createGameCenter(native);
   assert.equal(await gc.submitDailyTime('2026-12-05', clean), true);
-  assert.deepEqual(scores, [[83, DEC_5_DAY, LEADERBOARDS.daily]]);
+  assert.deepEqual(scores, [[83, DEC_5_DAY, LEADERBOARD_IDS.daily]]);
   // Gün denetimi dönemi GameKit'ten okur
-  assert.deepEqual(calls, [`period:${LEADERBOARDS.daily}`]);
+  assert.deepEqual(calls, [`period:${LEADERBOARD_IDS.daily}`]);
 });
 
 test('kurallara uymayan günlük süre gönderilmez', async () => {
@@ -80,7 +103,8 @@ test('kurallara uymayan günlük süre gönderilmez', async () => {
 test('girilmemişken ya da dönem okunamazsa gönderilmez, giriş istenmez', async () => {
   const out = fakeNative({ signedIn: false });
   assert.equal(await createGameCenter(out.native).submitDailyTime('2026-12-05', clean), false);
-  assert.equal(await createGameCenter(out.native).submitTotalStars(120), false);
+  assert.equal(await createGameCenter(out.native).submitFreePlayLevel(12), false);
+  assert.equal(await createGameCenter(out.native).loadEntries('freePlay'), null);
   assert.deepEqual(out.calls, []);
   assert.deepEqual(out.scores, []);
 
@@ -89,20 +113,48 @@ test('girilmemişken ya da dönem okunamazsa gönderilmez, giriş istenmez', asy
   assert.deepEqual(noPeriod.scores, []);
 });
 
-test('toplam yıldız: pozitif tam sayı gönderilir', async () => {
+test('serbest oyun seviyesi: 1 ile son seviye arasındaki tam sayı gönderilir', async () => {
   const { native, scores } = fakeNative();
   const gc = createGameCenter(native);
-  assert.equal(await gc.submitTotalStars(120), true);
-  assert.equal(await gc.submitTotalStars(0), false);
-  assert.equal(await gc.submitTotalStars(-3), false);
-  assert.equal(await gc.submitTotalStars(1.5), false);
-  assert.deepEqual(scores, [[120, 0, LEADERBOARDS.stars]]);
+  assert.equal(await gc.submitFreePlayLevel(412), true);
+  assert.equal(await gc.submitFreePlayLevel(MAX_FREE_PLAY_LEVEL), true);
+  for (const bad of [0, -3, 1.5, Number.NaN, MAX_FREE_PLAY_LEVEL + 1]) {
+    assert.equal(await gc.submitFreePlayLevel(bad), false, String(bad));
+  }
+  assert.deepEqual(scores, [
+    [412, 0, LEADERBOARD_IDS.freePlay],
+    [MAX_FREE_PLAY_LEVEL, 0, LEADERBOARD_IDS.freePlay],
+  ]);
+});
+
+test('sıralama kimlikleri App Store Connect ile aynı', () => {
+  assert.deepEqual(LEADERBOARD_IDS, { daily: 'daily_time', freePlay: 'free_play_level' });
+});
+
+test('satırlar doğru sıralamadan, sayfa boyutuyla istenir ve denetlenir', async () => {
+  const { native, calls } = fakeNative();
+  const page = await createGameCenter(native).loadEntries('freePlay');
+  assert.deepEqual(calls, [`entries:${LEADERBOARD_IDS.freePlay}:${LEADERBOARD_PAGE_SIZE}`]);
+  assert.deepEqual(page, PAGE);
+});
+
+test('satırlar: modül null, bozuk sayfa ya da hata dönerse null; girilmemişken istenmez', async () => {
+  assert.equal(await createGameCenter(fakeNative({ page: null }).native).loadEntries('daily'), null);
+  assert.equal(await createGameCenter(fakeNative({ page: 'liste' }).native).loadEntries('daily'), null);
+  const failing = fakeNative();
+  failing.native.loadEntries = async () => {
+    throw new Error('GameKit hatası');
+  };
+  assert.equal(await createGameCenter(failing.native).loadEntries('daily'), null);
+  const out = fakeNative({ signedIn: false });
+  assert.equal(await createGameCenter(out.native).loadEntries('daily'), null);
+  assert.deepEqual(out.calls, []);
 });
 
 test('sıralama önce girişi ister; giriş reddedilirse açılmaz', async () => {
   const yes = fakeNative({ signedIn: false });
-  assert.equal(await createGameCenter(yes.native).showLeaderboard('stars'), true);
-  assert.deepEqual(yes.calls, ['signIn', `show:${LEADERBOARDS.stars}`]);
+  assert.equal(await createGameCenter(yes.native).showLeaderboard('freePlay'), true);
+  assert.deepEqual(yes.calls, ['signIn', `show:${LEADERBOARD_IDS.freePlay}`]);
 
   const no = fakeNative({ signedIn: false, signInResult: false });
   assert.equal(await createGameCenter(no.native).showLeaderboard('daily'), false);
@@ -111,7 +163,7 @@ test('sıralama önce girişi ister; giriş reddedilirse açılmaz', async () =>
   // Girmiş oyuncuya giriş yeniden sorulmaz
   const already = fakeNative();
   assert.equal(await createGameCenter(already.native).showLeaderboard('daily'), true);
-  assert.deepEqual(already.calls, [`show:${LEADERBOARDS.daily}`]);
+  assert.deepEqual(already.calls, [`show:${LEADERBOARD_IDS.daily}`]);
 });
 
 test('sessiz giriş ekran açmadan dener; girmiş oyuncuda modüle hiç gitmez', async () => {
@@ -147,4 +199,45 @@ test('yerel modül tuhaf değer dönerse güvenilmez', async () => {
   native.isSignedIn = () => true;
   assert.equal(await gc.currentDailyPeriod(), null);
   assert.equal(await gc.submitDailyTime('2026-12-05', clean), false);
+});
+
+test('satırlar istenmeden önce süren skor gönderimi beklenir', async () => {
+  const { native, calls } = fakeNative();
+  let finish: (value: boolean) => void = () => undefined;
+  native.submitScore = (score) => {
+    calls.push(`submit:${score}`);
+    return new Promise<boolean>((resolve) => {
+      finish = resolve;
+    });
+  };
+  // Bekleme süresi hiç dolmasın: satırlar yalnızca gönderim bitince istenmeli
+  const gc = createGameCenter(native, () => new Promise<void>(() => undefined));
+  const sent = gc.submitFreePlayLevel(412);
+  const page = gc.loadEntries('freePlay');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual(calls, ['submit:412']);
+  finish(true);
+  assert.equal(await sent, true);
+  assert.deepEqual(await page, PAGE);
+  assert.equal(calls.at(-1), `entries:${LEADERBOARD_IDS.freePlay}:${LEADERBOARD_PAGE_SIZE}`);
+});
+
+test('bitmeyen gönderim en fazla bekleme süresi kadar bekletir', async () => {
+  const { native, calls } = fakeNative();
+  native.submitScore = () => new Promise<boolean>(() => undefined);
+  const waits: number[] = [];
+  const gc = createGameCenter(native, async (ms) => {
+    waits.push(ms);
+  });
+  void gc.submitFreePlayLevel(412);
+  assert.deepEqual(await gc.loadEntries('daily'), PAGE);
+  assert.deepEqual(waits, [SUBMIT_WAIT_MS]);
+  assert.equal(calls.at(-1), `entries:${LEADERBOARD_IDS.daily}:${LEADERBOARD_PAGE_SIZE}`);
+
+  // Gönderim yoksa beklenmez
+  const idle: number[] = [];
+  await createGameCenter(fakeNative().native, async (ms) => {
+    idle.push(ms);
+  }).loadEntries('daily');
+  assert.deepEqual(idle, []);
 });

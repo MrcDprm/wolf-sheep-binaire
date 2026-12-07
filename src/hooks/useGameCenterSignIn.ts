@@ -12,18 +12,19 @@ import { signInOnLaunch } from '../services/leaderboardFlow';
 import { submitStoredScores } from '../services/leaderboardSync';
 import { useDailyStore } from '../store/useDailyStore';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { useUserStore } from '../store/useUserStore';
+import { useFreePlayHydrated } from './useFreePlayHydrated';
 import { useHydrated } from './useHydrated';
 
 export function useGameCenterSignIn() {
   const settingsReady = useHydrated(useSettingsStore.persist);
-  const userReady = useHydrated(useUserStore.persist);
   const dailyReady = useHydrated(useDailyStore.persist);
-  const ready = settingsReady && userReady && dailyReady;
+  // Gönderilecek en yüksek serbest oyun seviyesi bu kayıttan okunur (karar kaydı 010)
+  const freePlayReady = useFreePlayHydrated();
+  const ready = settingsReady && dailyReady && freePlayReady;
 
   useEffect(() => {
     // Ayar burada okunur, bağımlılık değildir: oyuncu bu açılışta Sıralama'dan girince
-    // useLeaderboard zaten giriş yapıp skorları gönderdi, burada yeniden denenmez
+    // Sıralama ekranı zaten giriş yapıp skorları gönderdi, burada yeniden denenmez
     if (!ready) return;
     void signInOnLaunch({ gameCenter, submitStoredScores }, useSettingsStore.getState().gameCenterSignedIn);
   }, [ready]);

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SUBMIT_WAIT_MS,
-  createLeaderboardOpener,
+  createLeaderboardFlow,
   signInOnLaunch,
   type LeaderboardDeps,
 } from '../src/services/leaderboardFlow';
@@ -53,36 +53,36 @@ function fakeDeps(options: { available?: boolean; signIn?: boolean; submit?: 'ok
   return { deps, calls };
 }
 
-test('Sıralama: giriş, ayara yazma, skorlar, sonra sıralama', async () => {
+test("Game Center'da aç: giriş, ayara yazma, skorlar, sonra Game Center", async () => {
   const { deps, calls } = fakeDeps();
-  assert.equal(await createLeaderboardOpener(deps)('daily'), true);
+  assert.equal(await createLeaderboardFlow(deps).openGameCenter('daily'), true);
   assert.deepEqual(calls, ['signIn', 'mark', 'submit', `wait:${SUBMIT_WAIT_MS}`, 'show:daily']);
 });
 
 test('oyuncu girişten vazgeçerse ayara yazılmaz, sıralama açılmaz', async () => {
   const { deps, calls } = fakeDeps({ signIn: false });
-  assert.equal(await createLeaderboardOpener(deps)('stars'), false);
+  assert.equal(await createLeaderboardFlow(deps).openGameCenter('freePlay'), false);
   assert.deepEqual(calls, ['signIn']);
 });
 
 test('Game Center yoksa hiçbir şey yapılmaz', async () => {
   const { deps, calls } = fakeDeps({ available: false });
-  assert.equal(await createLeaderboardOpener(deps)('daily'), false);
+  assert.equal(await createLeaderboardFlow(deps).openGameCenter('daily'), false);
   assert.deepEqual(calls, []);
 });
 
 test('yavaş ya da başarısız gönderim sıralamayı engellemez', async () => {
   for (const submit of ['slow', 'fail'] as const) {
     const { deps, calls } = fakeDeps({ submit });
-    assert.equal(await createLeaderboardOpener(deps)('stars'), true, submit);
-    assert.equal(calls.at(-1), 'show:stars', submit);
+    assert.equal(await createLeaderboardFlow(deps).openGameCenter('freePlay'), true, submit);
+    assert.equal(calls.at(-1), 'show:freePlay', submit);
   }
 });
 
 test('akış sürerken gelen basış yok sayılır, bitince düğme yeniden çalışır', async () => {
   const { deps, calls } = fakeDeps();
   deps.holdSignIn();
-  const open = createLeaderboardOpener(deps);
+  const open = createLeaderboardFlow(deps).openGameCenter;
   const first = open('daily');
   // Giriş ekranı açıkken ikinci basış: ikinci bir giriş istenmez. Sayı beklemeden önce
   // denetlenir; kilit olmasaydı ikinci giriş de bitmeyecek, test takılacaktı
@@ -98,6 +98,32 @@ test('akış sürerken gelen basış yok sayılır, bitince düğme yeniden çal
   deps.releaseSignIn(true);
   assert.equal(await again, true);
   assert.equal(calls.at(-1), 'show:daily');
+});
+
+test("Game Center'a gir: giriş, ayara yazma, skorlar; Game Center ekranı açılmaz", async () => {
+  const { deps, calls } = fakeDeps();
+  assert.equal(await createLeaderboardFlow(deps).signIn(), true);
+  assert.deepEqual(calls, ['signIn', 'mark', 'submit', `wait:${SUBMIT_WAIT_MS}`]);
+
+  const refused = fakeDeps({ signIn: false });
+  assert.equal(await createLeaderboardFlow(refused.deps).signIn(), false);
+  assert.deepEqual(refused.calls, ['signIn']);
+
+  const noModule = fakeDeps({ available: false });
+  assert.equal(await createLeaderboardFlow(noModule.deps).signIn(), false);
+  assert.deepEqual(noModule.calls, []);
+});
+
+test('giriş ve Game Center düğmeleri aynı kilidi paylaşır', async () => {
+  const { deps, calls } = fakeDeps();
+  deps.holdSignIn();
+  const flow = createLeaderboardFlow(deps);
+  const first = flow.signIn();
+  assert.equal(await flow.openGameCenter('daily'), false);
+  assert.deepEqual(calls, ['signIn']);
+  deps.releaseSignIn(true);
+  assert.equal(await first, true);
+  assert.equal(calls.includes('show:daily'), false);
 });
 
 test('açılışta sessiz giriş yalnızca daha önce girmiş oyuncu için', async () => {

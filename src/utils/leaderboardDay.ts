@@ -11,7 +11,6 @@
 import { dayKeyOf, parseDayKey } from '../engine/daily';
 import type { DailyResult, DailyResults } from '../engine/dailyResults';
 import type { LevelResult } from '../types/game';
-import { levelWool } from './wool';
 
 const DAY_MS = 86_400_000;
 /** Türkiye saati yaz kış UTC+3 */
@@ -49,14 +48,20 @@ export function dailyContext(puzzleDayKey: string): number | null {
 }
 
 /**
- * Girişten sonra bir kez gönderilecek kayıtlı skorlar: toplam yıldız ve bugünün günlük sonucu.
- * Toplam yıldız yalnızca 1-300 numaralı seviyelerden, yünle aynı tanım; serbest oyun sayılmaz.
- * Bugünün sonucu gönderilirken yine dailyScore ve gün denetiminden geçer.
+ * Girişten sonra bir kez gönderilecek kayıtlı skorlar (karar kaydı 010): geçilen en yüksek
+ * serbest oyun seviyesi ve bugünün günlük sonucu. Seviyeler sırayla oynandığı için en yüksek
+ * geçilen seviye sıradakinin bir eksiği; hiç geçilmediyse 0, gönderilmez. Bugünün sonucu
+ * gönderilirken yine dailyScore ve gün denetiminden geçer.
  */
 export function storedScores(
-  completedLevels: Record<string, LevelResult>,
+  nextFreePlayLevel: number,
   dailyResults: DailyResults,
   today: string,
-): { stars: number; daily: DailyResult | null } {
-  return { stars: levelWool(completedLevels), daily: dailyResults[today] ?? null };
+): { freePlayLevel: number; daily: DailyResult | null } {
+  return { freePlayLevel: highestFreePlayLevel(nextFreePlayLevel), daily: dailyResults[today] ?? null };
+}
+
+/** Sıradaki seviyeden geçilen en yüksek seviye; bozuk değerde 0 */
+export function highestFreePlayLevel(nextFreePlayLevel: number): number {
+  return Number.isSafeInteger(nextFreePlayLevel) && nextFreePlayLevel > 1 ? nextFreePlayLevel - 1 : 0;
 }

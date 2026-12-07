@@ -1,17 +1,16 @@
 /**
- * Sıralama düğmesi (karar kaydı 006)
+ * Sıralama ekranının giriş ve Game Center düğmeleri (karar kaydı 006 ve 010)
  *
- * Akışın kendisi services/leaderboardFlow.ts içinde, testli. Uygulamada tek bir açıcı var:
- * kilit bütün düğmeler için ortak, iki ekrandaki düğmeye art arda basılsa da Game Center
- * ekranı bir kez açılır. Game Center yalnızca iOS'ta; başka yerde available false, düğme
- * gösterilmez.
+ * Akışın kendisi services/leaderboardFlow.ts içinde, testli. Uygulamada tek bir akış var:
+ * kilit bütün düğmeler için ortak, art arda basılsa da Game Center ekranı bir kez açılır.
+ * Game Center yalnızca iOS'ta; başka yerde available false, Sıralama düğmeleri gösterilmez.
  */
 import { gameCenter } from '../services/gameCenter';
-import { createLeaderboardOpener } from '../services/leaderboardFlow';
+import { createLeaderboardFlow } from '../services/leaderboardFlow';
 import { submitStoredScores } from '../services/leaderboardSync';
 import { useSettingsStore } from '../store/useSettingsStore';
 
-const openLeaderboard = createLeaderboardOpener({
+const flow = createLeaderboardFlow({
   gameCenter,
   markSignedIn: () => useSettingsStore.getState().markGameCenterSignedIn(),
   submitStoredScores,
@@ -19,5 +18,5 @@ const openLeaderboard = createLeaderboardOpener({
 });
 
 export function useLeaderboard() {
-  return { available: gameCenter.available, open: openLeaderboard };
+  return { available: gameCenter.available, signIn: flow.signIn, openGameCenter: flow.openGameCenter };
 }
