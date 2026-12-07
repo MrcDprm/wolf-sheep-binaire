@@ -115,6 +115,7 @@ npx eas-cli build -p ios --profile production --auto-submit
 - Generating endless puzzles on the phone with a retry limit: if no puzzle that can be solved by reasoning appears in 50 tries, one more starting piece is revealed, so generation always ends. An unfinished puzzle is saved as its seed, not as the board.
 - Computing the wool balance, badges and unlocks from saved results instead of storing them, the same rule as streaks, so the update could show badges for days solved before it existed.
 - Making a tune that loops without a seam: the script adds the echo tail of the end to the start, so the loop point cannot be heard.
+- Synthesizing a plucked guitar string with the Karplus-Strong method, and making music less shrill: I wrote the melody in a lower range, gave the notes a soft attack and filtered the high frequencies. The script prints how much energy is left above 2 kHz, so the result can be checked.
 - Keeping side effects testable: the leaderboard flow takes Game Center, the score upload and the timer as arguments, so tests check the order, the busy lock and the timeout with fakes.
 - Building an Android APK in the cloud with EAS Build.
 - Shipping to the App Store from Windows: cloud iOS builds with EAS, a privacy manifest and privacy policy page, store screenshots in the required sizes, and a second submission with review notes and a screen recording after App Review asked for more information.
