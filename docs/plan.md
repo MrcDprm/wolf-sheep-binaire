@@ -108,19 +108,21 @@ Durum: onaylandı, 2026-12-06.
 | 3 | `feat/music-track` | İki aday parça dinletilir, seçilen üretilir; notalar alçak aralığa çekilir | 008 | hayır |
 | 4 | `feat/numbered-free-play` | Numaralı serbest oyun, 10×10'un kaldırılması, kara koyun koşulu | 009 | hayır |
 | 5 | `feat/leaderboards` | `free_play_level`, `total_stars`'ın kalkması, oyun içi Sıralama ekranı, GameKit `loadEntries` | 010 | evet |
-| 6 | `fix/tap-response` | Telefonda ölçüm; gerekirse `onPressIn`. Yalnızca 1 numaralı iş hantallığı gidermezse açılır | 007 | hayır |
-| 7 | `chore/release-1-2-build-6` | Derleme numarası, README'ler, mağaza metinleri, 10×10'suz ekran görüntüleri, inceleme notu | yok | - |
+| 6 | `fix/tap-response` | `onPressIn`, tahtalı ekranlarda yalnızca kenardan geri kaydırma; ölçümsüz yapıldı, aşağıya bakın | 007 | hayır |
+| 7 | `chore/release-1-2-build-6` | Derleme numarası, README'ler, mağaza metinleri, 10×10'suz ekran görüntüleri, inceleme notu, `expo-dev-client`'ın kaldırılması | yok | - |
 
 Sıra bilerek böyle: ses motoru önce gelir, çünkü müzik ayarı ve yeni parça onun ses düğümünü kullanır. Serbest oyun sıralamadan önce gelir, çünkü `free_play_level` onun seviye numarasını gönderir.
 
 ### Telefonda deneme
-Ses gecikmesi ve dokunuş hızı Expo web önizlemesinde ölçülemez, telefon gerekir. Projede geliştirme derlemesi yok, `eas.json`'da yalnızca `production` var.
+Ses gecikmesi ve dokunuş hızı Expo web önizlemesinde ölçülemez, telefon gerekir. Projede geliştirme derlemesi yoktu, `eas.json`'da geliştirme profili yoktu.
 
-Seçilen yol geliştirme derlemesi, kullanıcı 2026-12-05'te seçti; her denemeyi TestFlight derlemesiyle yapmak da konuşuldu.
-- `eas.json`'a `development` profili ve `expo-dev-client` eklenir. Bu iş 1 numaralı PR'a girer.
-- 1 ve 5'teki yerel kod birlikte girdikten sonra tek bir geliştirme derlemesi alınır; yerel kod sonradan değişmezse ses, dokunuş, müzik, serbest oyun ve sıralama ekranı Metro üzerinden derlemesiz denenir.
-- Toplam 2 iOS derlemesi: geliştirme ve build 6. Bu yüzden yerel kodlu iki iş, 1 ve 5, telefonda denemeden önce ikisi de biter; 2, 3 ve 4 bu arada yapılır.
-- Telefondaki TestFlight uygulaması geliştirme derlemesiyle aynı paket kimliğini kullanır; denemeden önce silinir.
+İlk seçilen yol geliştirme derlemesiydi, kullanıcı 2026-12-05'te seçti: `eas.json`'a `development` profili ve `expo-dev-client` eklendi, ses, dokunuş ve sıralama telefonda Metro üzerinden denenecekti.
+
+2026-12-07'de bu yol bırakıldı. Aylık iOS derleme hakkı başka bir proje için gerekiyor; Koyun & Kurt için yalnızca bir derleme kaldı, o da build 6. Projede `expo-updates` yok, build 6'dan sonra düzeltme gönderilemez. Bu yüzden:
+- Geliştirme derlemesi alınmaz. `development` profili ve `expo-dev-client` 7 numaralı PR'da kaldırılır; build 5'teki yapılandırmaya dönülür.
+- 6 numaralı iş ölçüm beklemeden yapıldı, gerekçesi 007'de.
+- Telefonda deneme build 6'nın kendisiyle, TestFlight'ta yapılır. Derlemeden önce bütün testler, tip ve lint denetimi, `npx expo config --type introspect` ile son yapılandırma ve iOS yerel iş akışında Release derlemesi geçmelidir.
+- TestFlight'ta bir sorun çıkarsa yeni derleme alınmaz; sorun 1.2.0'ı engelliyorsa sürüm incelemeye gönderilmez, engellemiyorsa sürüm notlarında belirtilmez ve bilinen sorun olarak kalır.
 
 ### App Store Connect işleri, kullanıcıda
 - `total_stars` silinir, `free_play_level` oluşturulur: kalıcı, yüksek iyi, tam sayı, Türkçe ve İngilizce adlarıyla.
