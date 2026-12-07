@@ -93,6 +93,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
   },
   face: {
+    // Yan yana iki düğmeden biri alt satırlıysa diğeri de aynı boya uzasın
+    flexGrow: 1,
     borderRadius: radius.button,
     paddingVertical: 12,
     paddingHorizontal: 20,
