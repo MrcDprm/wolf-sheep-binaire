@@ -28,7 +28,8 @@ Seçenek 2, seviye numarasından türetilen tohum.
 
 **Zorluğun ilerlemesi, ağırlıklı rastgele:**
 - Tamamen rastgele seçenek de konuşuldu; kullanıcı 2026-12-05'te ağırlıklıyı seçti.
-- Her seviyede altı türün hepsi çıkabilir; yalnızca olasılıklar seviye numarasıyla kayar. Kayma 200. seviyede tavana ulaşır, sonrası sabit.
+- İlk 5 seviye 6×6 Kolay, kullanıcı 2026-12-07'de seçti: tohum 1. seviyeyi 8×8 Orta çıkarıyordu, oyuncu yeni moda yumuşak girsin. Bulmaca tohumları yine seviyeden gelir, beş bulmaca birbirinden farklıdır.
+- 6. seviyeden sonra her seviyede altı türün hepsi çıkabilir; yalnızca olasılıklar seviye numarasıyla kayar. Kayma 200. seviyede tavana ulaşır, sonrası sabit.
 - Zorluk payı: Seviye 1'de Kolay yüzde 45, Orta yüzde 35, Zor yüzde 20. Seviye 200 ve sonrasında Kolay yüzde 20, Orta yüzde 35, Zor yüzde 45. Arası doğrusal.
 - 8×8 payı: Seviye 1'de yüzde 30, Seviye 200 ve sonrasında yüzde 60. Arası doğrusal.
 - Dağılım saf fonksiyon, testli: 1., 100. ve 200. seviye çevresinde binlerce seviye üretilip oranların hedefe yakın çıktığı denetlenir.
@@ -49,7 +50,17 @@ Seçenek 2, seviye numarasından türetilen tohum.
 - 8×8 Zor üretimi Node'da en fazla 27 ms; telefonda yine ekran açıldıktan sonraki karede yapılır.
 
 ## İsimler
-- Motor: `src/engine/freePlay.ts`: `levelSeed(n)`, `freePlayLevelSpec(n)` boyut, zorluk ve bulmaca tohumunu verir, `createFreePlayLevel(n)`, `freePlayLevelId(n)`, `isFreePlayLevelId`.
-- Store: `useFreePlayStore`, alanlar `nextLevel`, `inProgress`, `records`.
-- Ekran: `app/(game)/free-play/index.tsx` doğrudan sıradaki seviyeyi açar; `[key].tsx` yerine `[level].tsx`.
-- Çeviri: `freePlay.level` Seviye {{n}}, `freePlay.next` Seviye {{n}}'e geç.
+2026-12-07'de kodla eşlendi. Kararın özü aynı; dört yerde kod daha sade bir yol buldu, bağımsız incelemeden sonra iki küçük kural eklendi:
+- `inProgress` alanı yok. Yarım tahta zaten yarım seviyeler kaydında seviye numarasıyla duruyor ve aynı numara aynı bulmacayı veriyor; ikinci bir işaret onunla çelişebilirdi.
+- `[level].tsx` yok, tek ekran `free-play/index.tsx`. Seviye numarası bağlantıdan alınsaydı oyuncu sıradaki olmayan bir seviyeyi açmayı deneyebilirdi; numara her zaman kayıttan okunur.
+- Seviyenin üst sınırı var, `MAX_FREE_PLAY_LEVEL = 999999`; numara ekranda ve kayıtta makul uzunlukta kalır.
+- Sonraki düğmesinde numara alt satırda: Türkçede ek numaraya göre değişir, Seviye 413'e, Seviye 410'a. Düğme Sonraki seviye, altında Seviye 413. Son seviyede düğme yok.
+- 99:59:59'u aşan süre reddedilmez, tavanda sayılır: seviye ilerlemesi süreye takılmaz.
+- Build 5'in dokuz yarım serbest oyun tahtası, yarım seviyeler kaydı okunurken atılır.
+
+Adlar:
+- Motor, `src/engine/freePlay.ts`: `levelSeed(n)`, `freePlayLevelSpec(n)` boyut, zorluk ve bulmaca tohumunu verir; seçimin kendisi testte binlerce üreteçle denensin diye `chooseLevelSpec(n, rng)`. Ağırlıklar `difficultyWeights(n)` ve `largeBoardShare(n)`, yumuşak başlangıç `GENTLE_START_LEVELS = 5`. `createFreePlayLevel(n)`, `freePlayLevelId(n)`, `isFreePlayLevel`, `isFreePlayLevelId`.
+- Kayıt, `src/engine/freePlayRecords.ts`: `withSolvedLevel` yalnızca sıradaki seviyenin sonucunu sayar; `totalSolved`.
+- Store: `useFreePlayStore`, alanlar `nextLevel`, `records`; eylem `recordResult(level, key, time)`.
+- Koleksiyon: kara koyunun koşulu `{ kind: 'freePlayLevel', level: 30 }`; istatistik `freePlayLevel`, geçilen en yüksek seviye.
+- Çeviri: `freePlay.level` Seviye {{n}}, `freePlay.next` Sonraki seviye, `freePlay.complete` Seviye geçildi, `collection.unlock.freePlayLevel` Serbest oyunda {{level}}. seviye.
