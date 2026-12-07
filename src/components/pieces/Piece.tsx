@@ -115,7 +115,7 @@ function circlePath(cx: number, cy: number, r: number): string {
   return `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
 }
 
-// Şapkalar tahtadaki her taşa çizilir: 10×10 tahtada yüz taş. Çizim öğesi sayısı az kalsın
+// Şapkalar tahtadaki her taşa çizilir: 8×8 tahtada altmış dört taş. Çizim öğesi sayısı az kalsın
 // diye aynı renk ve kenardaki parçalar tek yolda birleşir.
 const BERET_CREAM = `M31.5 18 H68.5 A4.5 4.5 0 0 1 68.5 27 H31.5 A4.5 4.5 0 0 1 31.5 18 Z ${circlePath(50, 6, 6)}`;
 const FLOWERS_PINK = circlePath(31, 24, 5.4) + circlePath(69, 24, 5.4);

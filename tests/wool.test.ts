@@ -49,7 +49,7 @@ test('günün bulmacası yünü: geçerli gün başına 5', () => {
   assert.equal(dailyWool({}), 0);
 });
 
-test('serbest oyun yünü tahta boyuna göre', () => {
+test('serbest oyun yünü tahta boyuna göre; 10×10 kaydı sayılmaz', () => {
   assert.equal(
     freePlayWool({
       '6-easy': { solved: 3, bestTime: 40 },
@@ -57,14 +57,14 @@ test('serbest oyun yünü tahta boyuna göre', () => {
       '10-medium': { solved: 1, bestTime: 300 },
       '08-hard': { solved: 50, bestTime: 1 },
     }),
-    3 * 2 + 2 * 4 + 1 * 6,
+    3 * 2 + 2 * 4,
   );
 });
 
 test('kazanılan yün üç kaynağın toplamı', () => {
   assert.equal(
-    earnedWool({ completedLevels: { '1': level(3) } }, { '2026-12-01': day }, { '10-hard': { solved: 1, bestTime: 99 } }),
-    3 + 5 + 6,
+    earnedWool({ completedLevels: { '1': level(3) } }, { '2026-12-01': day }, { '8-hard': { solved: 1, bestTime: 99 } }),
+    3 + 5 + 4,
   );
 });
 

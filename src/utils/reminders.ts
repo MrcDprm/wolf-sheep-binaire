@@ -97,12 +97,12 @@ export function reminderText(item: ReminderPlanItem, t: Translate): { title: str
 /**
  * Hatırlatmaya dokununca günün bulmacasına nasıl gidilir (o an açık ekrana göre):
  * - stay: zaten günün bulmacasında; aynı bulmaca ikinci kez açılmaz
- * - replace: bir seviyede ya da serbest oyun tahtasında; günün bulmacası o ekranın yerine
+ * - replace: bir seviyede ya da serbest oyunda; günün bulmacası o ekranın yerine
  *   açılır (çıkarken kaydedilir). İki oyun ekranı üst üste açılsa ortak oyun durumu karışırdı:
  *   geri dönülünce alttaki tahta bir daha başlamazdı.
  * - reset: oyun grubunun dışındaki bir ekranda (Ayarlar, eğitim, paylaşım); önce menüye
  *   dönülür, sonra açılır. Yoksa menünün üstüne ikinci bir oyun yığını kurulurdu.
- * - push: menü, seviye listesi, serbest oyun seçimi ya da istatistiklerde; üstüne açılır
+ * - push: menü, seviye listesi ya da istatistiklerde; üstüne açılır
  */
 export type ReminderRoute = 'stay' | 'replace' | 'reset' | 'push';
 
@@ -110,7 +110,7 @@ const OUTSIDE_GAME = ['/settings', '/tutorial', '/share-result'];
 
 export function reminderRoute(pathname: string): ReminderRoute {
   if (pathname === '/daily') return 'stay';
-  if (pathname.startsWith('/level/') || pathname.startsWith('/free-play/')) return 'replace';
+  if (pathname.startsWith('/level/') || pathname === '/free-play') return 'replace';
   if (OUTSIDE_GAME.includes(pathname)) return 'reset';
   return 'push';
 }

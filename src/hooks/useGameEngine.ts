@@ -3,7 +3,7 @@
  *
  * Store, kural motoru, süre, kayıt, titreşim ve sesleri tek yerde toplar.
  * Seviye ekranı (`level/[id].tsx`), günün bulmacası ekranı (`daily.tsx`) ve serbest oyun
- * (`free-play/[key].tsx`) bu hook'u kullanır. Günün bulmacasının sonucu günlük kayda,
+ * (`free-play/index.tsx`) bu hook'u kullanır. Günün bulmacasının sonucu günlük kayda,
  * serbest oyunun sonucu serbest oyun kaydına yazılır; puan, unvan ve Devam et yalnızca
  * 1-300 seviyelerden gelir.
  */
@@ -86,8 +86,8 @@ export function useGameEngine(level: GameLevel | undefined) {
   const { trigger: haptic } = useHaptics();
 
   // Ekrandaki seviye store'dakiyle aynı mı? (seviye değişirken eski tahta görünmesin)
-  // Numara değil nesne karşılaştırılır: serbest oyunda sonraki bulmaca aynı numarayı taşır,
-  // eski bulmacanın bitmiş tahtası yeni bulmacanın sonucu sayılmasın
+  // Numara değil nesne karşılaştırılır: aynı numaralı seviye yeniden üretilince eski nesnenin
+  // bitmiş tahtası yeni seviyenin sonucu sayılmasın
   const ready = level !== undefined && activeLevel === level;
   // Yarım kalan seviyeler telefondan yüklenmeden seviye başlatılmaz
   const savesReady = useSavedGamesHydrated();
@@ -164,7 +164,8 @@ export function useGameEngine(level: GameLevel | undefined) {
       recordDailyResult(level.dailyDate, result);
       void gameCenter.submitDailyTime(level.dailyDate, result);
     } else if (level.freePlay !== undefined) {
-      recordFreePlayResult(freePlayKey(level.freePlay.size, level.freePlay.difficulty), result.time);
+      const { level: number, size, difficulty } = level.freePlay;
+      recordFreePlayResult(number, freePlayKey(size, difficulty), result.time);
     } else {
       recordLevelResult(level.id, result);
       // Kayıt eşzamanlı güncellenir; toplam yıldız yeni sonuçla hesaplanır

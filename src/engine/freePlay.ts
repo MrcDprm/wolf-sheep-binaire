@@ -1,9 +1,10 @@
 /**
- * Serbest oyun: telefonda üretilen bitmeyen bulmaca
+ * Serbest oyun: numaralı, bitmeyen seviyeler (karar kaydı 009)
  *
- * 6×6, 8×8 ve 10×10 tahtada Kolay, Orta ve Zor. Bulmaca bir tohumdan üretilir; yarım
- * bulmaca için tahtanın kendisi değil boyut, zorluk ve tohum saklanır, açılışta aynı
- * bulmaca yeniden üretilir.
+ * Seviye n'in bulmacası n'den türetilen tohumdan üretilir: Seviye 412 her telefonda aynı
+ * bulmacadır. Aynı tohumdan önce boyut ve zorluk seçilir, sonra bulmacanın tohumu çekilir.
+ * İlk 5 seviye 6×6 Kolay. Sonra her seviyede altı türün hepsi çıkabilir; seviye ilerledikçe
+ * Zor ve 8×8 olasılığı artar, 200. seviyede tavana ulaşır, sonrası sabit.
  *
  * Her bulmaca ipucu motoruyla tahminsiz çözülebilir. Üretici 50 denemede böyle bir bulmaca
  * bulamazsa açık taş sayısını bir artırıp 50 deneme daha yapar. Tam açık tahta da tahminsiz
@@ -14,17 +15,20 @@ import { carvePuzzle, generateSolution } from './generator';
 import { createRng, type Rng } from './random';
 import { solvableByLogic } from './solvable';
 
-export const BOARD_SIZES: readonly BoardSize[] = [6, 8, 10];
+export const BOARD_SIZES: readonly BoardSize[] = [6, 8];
 export const FREE_PLAY_DIFFICULTIES: readonly FreePlayDifficulty[] = ['easy', 'medium', 'hard'];
 
 /** Serbest oyunun seviye numaraları bundan başlar; günün bulmacasının numaraları bunun altında */
 export const FREE_PLAY_ID_BASE = 200_000;
 
-export const FREE_PLAY_DIFFICULTY_NUMBER: Record<FreePlayDifficulty, number> = {
-  easy: 1,
-  medium: 2,
-  hard: 3,
-};
+/** En yüksek serbest oyun seviyesi; numara ekranda ve kayıtta makul uzunlukta kalsın */
+export const MAX_FREE_PLAY_LEVEL = 999_999;
+
+/** İlk seviyeler 6×6 Kolay: oyuncu yeni moda yumuşak girer, sonrası ağırlıklı rastgele */
+export const GENTLE_START_LEVELS = 5;
+
+/** Zorluk ve tahta boyutu olasılıkları bu seviyede tavana ulaşır */
+export const RAMP_END_LEVEL = 200;
 
 /** Başta açık verilen taşların tahtadaki hücrelere oranı */
 const CLUE_RATIO: Record<FreePlayDifficulty, number> = {
@@ -36,31 +40,35 @@ const CLUE_RATIO: Record<FreePlayDifficulty, number> = {
 /** Bir açık taş sayısında yapılan en fazla deneme */
 const ATTEMPTS_PER_CLUE_COUNT = 50;
 
-/** Tohum 32 bitlik işaretsiz tam sayıdır; createRng de tohumu böyle kullanır */
-export const MAX_SEED = 4_294_967_295;
+/** Seviye tohumunun karıştırma sabiti. Değişirse herkesin bütün seviyeleri değişir. */
+const LEVEL_SALT = 0x4b4b_0009;
 
-/** Açık taş sayısı: 6×6 Zor 11, 8×8 Zor 19, 10×10 Zor 30 */
+/** Açık taş sayısı: 6×6 Zor 11, 8×8 Zor 19 */
 export function freePlayClues(size: BoardSize, difficulty: FreePlayDifficulty): number {
   return Math.round(size * size * CLUE_RATIO[difficulty]);
 }
 
-/** Boyut ve zorluk başına tek numara: her biri için tek yarım bulmaca olur. Örnek: 10×10 Zor 303000 */
-export function freePlayLevelId(size: BoardSize, difficulty: FreePlayDifficulty): number {
-  return FREE_PLAY_ID_BASE + size * 10_000 + FREE_PLAY_DIFFICULTY_NUMBER[difficulty] * 1_000;
+export function isFreePlayLevel(level: unknown): level is number {
+  return Number.isInteger(level) && (level as number) >= 1 && (level as number) <= MAX_FREE_PLAY_LEVEL;
+}
+
+/** Seviyenin oyun içindeki numarası: Seviye 412 → 200412 */
+export function freePlayLevelId(level: number): number {
+  return FREE_PLAY_ID_BASE + level;
 }
 
 export function isFreePlayLevelId(id: number): boolean {
   return Number.isInteger(id) && id >= FREE_PLAY_ID_BASE;
 }
 
-/** Kayıt ve bağlantı anahtarı: "8-hard" */
+/** Kayıt anahtarı: "8-hard". Yün ve istatistik boyut ve zorluk başına tutulur. */
 export function freePlayKey(size: BoardSize, difficulty: FreePlayDifficulty): string {
   return `${size}-${difficulty}`;
 }
 
 /**
- * Anahtarı okur; bağlantıdan ya da kayıttan gelen bozuk anahtarda null. Yalnızca
- * freePlayKey'in yazdığı biçim kabul edilir: "08-hard" gibi bir anahtar kaydı ikiye bölmesin.
+ * Anahtarı okur; kayıttan gelen bozuk anahtarda null. Yalnızca freePlayKey'in yazdığı biçim
+ * kabul edilir: "08-hard" gibi bir anahtar kaydı ikiye bölmesin.
  */
 export function parseFreePlayKey(key: unknown): { size: BoardSize; difficulty: FreePlayDifficulty } | null {
   if (typeof key !== 'string') return null;
@@ -72,13 +80,64 @@ export function parseFreePlayKey(key: unknown): { size: BoardSize; difficulty: F
   return null;
 }
 
-export function isValidSeed(seed: unknown): seed is number {
-  return Number.isInteger(seed) && (seed as number) >= 0 && (seed as number) <= MAX_SEED;
+/**
+ * Seviyenin 32 bitlik tohumu: numara sabitle karıştırılıp murmur3'ün son karıştırma
+ * adımından geçirilir. Bu adım birebirdir, iki seviye aynı tohumu alamaz; yan yana
+ * seviyelerin tohumları da birbirine benzemez.
+ */
+export function levelSeed(level: number): number {
+  let h = (level ^ LEVEL_SALT) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
 }
 
-/** Yeni bulmaca için tohum: o anki milisaniyenin 32 bitlik karşılığı */
-export function newSeed(now: number = Date.now()): number {
-  return now >>> 0;
+/** 1. seviyede 0, 200. seviye ve sonrasında 1, arası doğrusal */
+function rampProgress(level: number): number {
+  return Math.min(Math.max(level - 1, 0), RAMP_END_LEVEL - 1) / (RAMP_END_LEVEL - 1);
+}
+
+/** Zorlukların olasılığı: 1. seviyede 45/35/20, 200. seviyeden sonra 20/35/45 */
+export function difficultyWeights(level: number): Record<FreePlayDifficulty, number> {
+  const p = rampProgress(level);
+  return { easy: 0.45 - 0.25 * p, medium: 0.35, hard: 0.2 + 0.25 * p };
+}
+
+/** 8×8 tahtanın olasılığı: 1. seviyede yüzde 30, 200. seviyeden sonra yüzde 60 */
+export function largeBoardShare(level: number): number {
+  return 0.3 + 0.3 * rampProgress(level);
+}
+
+export interface FreePlayLevelSpec {
+  size: BoardSize;
+  difficulty: FreePlayDifficulty;
+  /** Bulmacanın üretileceği tohum */
+  seed: number;
+}
+
+/** Seviyenin boyutu, zorluğu ve bulmaca tohumu; bulmaca üretmeden, hızlı */
+export function freePlayLevelSpec(level: number): FreePlayLevelSpec {
+  return chooseLevelSpec(level, createRng(levelSeed(level)));
+}
+
+/**
+ * Seçimin kendisi. Sayı üreteci dışarıdan alınır: test aynı seviye için binlerce farklı
+ * üreteçle oranların ağırlıklara uyduğunu denetler.
+ */
+export function chooseLevelSpec(level: number, rng: Rng): FreePlayLevelSpec {
+  const weights = difficultyWeights(level);
+  // Üç sayı her seviyede aynı sırayla çekilir; ilk seviyelerde de bulmaca tohumu üçüncü sayıdır
+  const difficultyRoll = rng();
+  const sizeRoll = rng();
+  const seed = Math.floor(rng() * 4_294_967_296);
+  if (level <= GENTLE_START_LEVELS) return { size: 6, difficulty: 'easy', seed };
+  const difficulty: FreePlayDifficulty =
+    difficultyRoll < weights.easy ? 'easy' : difficultyRoll < weights.easy + weights.medium ? 'medium' : 'hard';
+  const size: BoardSize = sizeRoll < largeBoardShare(level) ? 8 : 6;
+  return { size, difficulty, seed };
 }
 
 /**
@@ -101,19 +160,20 @@ export function generateLogicPuzzle(
   }
 }
 
-/** Tohumdan bulmaca. Aynı boyut, zorluk ve tohum her telefonda aynı bulmacayı verir. */
-export function createFreePlayLevel(size: BoardSize, difficulty: FreePlayDifficulty, seed: number): GameLevel {
+/** Seviye numarasından bulmaca. Aynı numara her telefonda aynı bulmacayı verir. */
+export function createFreePlayLevel(level: number): GameLevel {
+  const { size, difficulty, seed } = freePlayLevelSpec(level);
   const { puzzle, solution } = generateLogicPuzzle(size, freePlayClues(size, difficulty), createRng(seed));
 
   return {
-    id: freePlayLevelId(size, difficulty),
+    id: freePlayLevelId(level),
     difficulty,
-    number: 0,
+    number: level,
     puzzle,
     solution,
     // Serbest oyunda yıldız yok; sonuç penceresi yıldız göstermez
     maxHintsForPerfect: 0,
     timeLimit: null,
-    freePlay: { size, difficulty, seed },
+    freePlay: { level, size, difficulty },
   };
 }

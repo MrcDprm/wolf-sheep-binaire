@@ -17,8 +17,10 @@ export type Unlock =
   | { kind: 'goldBadge' }
   /** Herhangi kademede rozet sayısı */
   | { kind: 'badges'; count: number }
-  /** Çözülen serbest oyun bulmacası; size verilirse yalnızca o boyutta */
-  | { kind: 'freePlay'; count: number; size?: 10 };
+  /** Geçilen serbest oyun seviyesi, bütün boyutlar */
+  | { kind: 'freePlay'; count: number }
+  /** Serbest oyunda bu numaralı seviyeyi geçmek (karar kaydı 009) */
+  | { kind: 'freePlayLevel'; level: number };
 
 export interface SheepColors {
   wool: string;
@@ -88,7 +90,7 @@ export const SHEEP_SKINS: readonly SheepSkin[] = [
   },
   {
     id: 'black',
-    unlock: { kind: 'freePlay', count: 10, size: 10 },
+    unlock: { kind: 'freePlayLevel', level: 30 },
     colors: { wool: '#4A4440', woolEdge: '#857B73', face: '#2B2622', nose: '#46403B', eye: '#FFF8EC' },
     puff: 17,
   },

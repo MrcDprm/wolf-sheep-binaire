@@ -4,7 +4,7 @@
  * Yün saklanmaz, her seferinde kayıtlardan hesaplanır:
  * - Seviye: en iyi sonucun yıldız sayısı, yalnızca 1-300 numaralı seviyeler; en fazla 900
  * - Günün bulmacası: çözülen gün başına 5
- * - Serbest oyun: çözülen bulmaca başına 6×6'da 2, 8×8'de 4, 10×10'da 6
+ * - Serbest oyun: geçilen seviye başına 6×6'da 2, 8×8'de 4
  *
  * Ayrı bir bakiye sayacı kayıtla çelişebilirdi; böyle 1.2'den önceki ilerleme de sayılır.
  * Bakiye, kazanılan yünden alınan mera parçalarının fiyatı düşülerek bulunur.
@@ -19,7 +19,7 @@ import type { BoardSize, LevelResult } from '../types/game';
 /** Yün veren son sabit seviye */
 export const LAST_WOOL_LEVEL = 300;
 export const DAILY_WOOL = 5;
-export const FREE_PLAY_WOOL: Record<BoardSize, number> = { 6: 2, 8: 4, 10: 6 };
+export const FREE_PLAY_WOOL: Record<BoardSize, number> = { 6: 2, 8: 4 };
 
 /** Yün veren seviye mi: 1-300 arası tam sayı */
 export function isWoolLevel(id: number): boolean {
@@ -41,7 +41,7 @@ export function dailyWool(results: DailyResults): number {
   return Object.keys(results).filter((key) => parseDayKey(key) !== null).length * DAILY_WOOL;
 }
 
-/** Serbest oyun yünü: tahta boyuna göre çözülen bulmaca başına */
+/** Serbest oyun yünü: tahta boyuna göre geçilen seviye başına */
 export function freePlayWool(records: Record<string, FreePlayRecord>): number {
   let wool = 0;
   for (const [key, record] of Object.entries(records)) {

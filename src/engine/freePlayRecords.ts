@@ -1,13 +1,15 @@
 /**
- * Serbest oyun kaydı
+ * Serbest oyun kaydı (karar kaydı 009)
  *
- * Boyut ve zorluk başına ("8-hard") çözülen bulmaca sayısı, en iyi süre ve yarım bulmacanın
- * tohumu. Tahtanın kendisi yarım seviyeler kaydında durur
- * (useSavedGamesStore); burada yalnızca o bulmacayı yeniden üreten tohum tutulur.
+ * Sıradaki seviye ile boyut ve zorluk başına ("8-hard") çözülen seviye sayısı ve en iyi süre.
+ * Yarım seviyenin tahtası yarım seviyeler kaydında durur (useSavedGamesStore); seviye numarası
+ * bulmacayı yeniden ürettiği için burada başka bir şey saklanmaz.
  *
  * Telefondan okunan kayda körü körüne güvenilmez: anahtarı ya da değeri bozuk alan atılır.
+ * Sıradaki seviye bozuksa 1'e değil, çözülen seviyelerin toplamının bir fazlasına döner:
+ * bozulan kayıt oyuncunun ilerlemesini sıfırlamaz.
  */
-import { isValidSeed, parseFreePlayKey } from './freePlay';
+import { MAX_FREE_PLAY_LEVEL, isFreePlayLevel, parseFreePlayKey } from './freePlay';
 
 export interface FreePlayRecord {
   solved: number;
@@ -16,9 +18,9 @@ export interface FreePlayRecord {
 }
 
 export interface FreePlayData {
+  /** Oyuncunun oynayacağı seviye; geçilince bir artar, atlama yok */
+  nextLevel: number;
   records: Record<string, FreePlayRecord>;
-  /** Yarım bulmacanın tohumu; bulmaca çözülünce silinir, sonraki açılışta yeni tohum alınır */
-  seeds: Record<string, number>;
 }
 
 /** Seviye kaydıyla aynı süre sınırı: 99:59:59 */
@@ -31,7 +33,16 @@ const isIntIn = (value: unknown, min: number, max: number) =>
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-export const EMPTY_FREE_PLAY: FreePlayData = { records: {}, seeds: {} };
+export const EMPTY_FREE_PLAY: FreePlayData = { nextLevel: 1, records: {} };
+
+/** Bütün boyut ve zorluklarda çözülen seviyelerin toplamı */
+export function totalSolved(records: Record<string, FreePlayRecord>): number {
+  let total = 0;
+  for (const [key, record] of Object.entries(records)) {
+    if (parseFreePlayKey(key) !== null && isIntIn(record?.solved, 0, MAX_SOLVED)) total += record.solved;
+  }
+  return total;
+}
 
 /** Telefondan okunan kayıt; bozuk alanlar atılır, kayıt düz nesne değilse boş */
 export function freePlayDataFrom(value: unknown): FreePlayData {
@@ -46,22 +57,23 @@ export function freePlayDataFrom(value: unknown): FreePlayData {
       }
     }
   }
-  const seeds: Record<string, number> = {};
-  if (isPlainObject(value.seeds)) {
-    for (const [key, seed] of Object.entries(value.seeds)) {
-      if (parseFreePlayKey(key) !== null && isValidSeed(seed)) seeds[key] = seed;
-    }
-  }
-  return { records, seeds };
+  const nextLevel = isFreePlayLevel(value.nextLevel)
+    ? value.nextLevel
+    : Math.min(MAX_FREE_PLAY_LEVEL, totalSolved(records) + 1);
+  return { nextLevel, records };
 }
 
-/** Çözülen bulmacayı ekler; en iyi süre kısalırsa güncellenir */
+/**
+ * Çözülen seviyeyi ekler; en iyi süre kısalırsa güncellenir. Süre tavanı aşarsa tavanda
+ * sayılır: çok uzun süren bir seviye de geçilmiş olur, seviye ilerlemesi süreye takılmaz.
+ */
 export function addFreePlayResult(
   records: Record<string, FreePlayRecord>,
   key: string,
-  time: number,
+  rawTime: number,
 ): Record<string, FreePlayRecord> {
-  if (parseFreePlayKey(key) === null || !isIntIn(time, 0, MAX_TIME)) return records;
+  if (parseFreePlayKey(key) === null || !Number.isInteger(rawTime) || rawTime < 0) return records;
+  const time = Math.min(rawTime, MAX_TIME);
   const previous = records[key];
   return {
     ...records,
@@ -73,10 +85,13 @@ export function addFreePlayResult(
 }
 
 /**
- * Bulmaca çözülünce kayıt: sonuç eklenir ve o tahtanın tohumu silinir, böylece bir
- * sonraki açılışta yeni bulmaca gelir. Diğer tahtaların yarım bulmacaları kalır.
+ * Seviye geçilince kayıt: sonuç eklenir ve sıradaki seviye bir artar. Yalnızca sıradaki
+ * seviye sayılır; aynı sonuç ikinci kez gelirse ya da başka bir seviyeden gelirse kayıt
+ * değişmez, seviye atlanmaz ve yün iki kez verilmez.
  */
-export function withSolvedPuzzle(data: FreePlayData, key: string, time: number): FreePlayData {
-  const { [key]: _solved, ...seeds } = data.seeds;
-  return { records: addFreePlayResult(data.records, key, time), seeds };
+export function withSolvedLevel(data: FreePlayData, level: number, key: string, time: number): FreePlayData {
+  if (level !== data.nextLevel) return data;
+  const records = addFreePlayResult(data.records, key, time);
+  if (records === data.records) return data;
+  return { nextLevel: Math.min(MAX_FREE_PLAY_LEVEL, level + 1), records };
 }

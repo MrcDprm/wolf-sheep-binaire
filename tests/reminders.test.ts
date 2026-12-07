@@ -106,10 +106,10 @@ test('hatırlatmaya dokununca: günlükteyse kal, seviyedeyse yerine geç, oyun 
   const { reminderRoute } = await import('../src/utils/reminders');
   assert.equal(reminderRoute('/daily'), 'stay');
   assert.equal(reminderRoute('/level/12'), 'replace');
-  // Serbest oyun tahtası da bir oyun ekranı; seçim ekranı değil
-  assert.equal(reminderRoute('/free-play/8-hard'), 'replace');
+  // Serbest oyun da bir oyun ekranı
+  assert.equal(reminderRoute('/free-play'), 'replace');
   assert.equal(reminderRoute('/settings'), 'reset');
   assert.equal(reminderRoute('/tutorial'), 'reset');
   assert.equal(reminderRoute('/share-result'), 'reset');
-  for (const path of ['/', '/levels', '/stats', '/free-play']) assert.equal(reminderRoute(path), 'push', path);
+  for (const path of ['/', '/levels', '/stats', '/collection']) assert.equal(reminderRoute(path), 'push', path);
 });

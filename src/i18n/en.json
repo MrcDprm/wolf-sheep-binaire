@@ -173,21 +173,12 @@
   },
   "freePlay": {
     "title": "Free play",
-    "intro": "The puzzles never run out. No time limit, your best time is saved.",
+    "level": "Level {{n}}",
     "board": "{{size}}×{{size}}",
-    "subtitle": "{{board}} · {{difficulty}}",
-    "solved": "{{count}} solved",
-    "notYet": "Not solved",
-    "best": "Best {{time}}",
-    "tileLabel": "{{board}} {{difficulty}}",
-    "tileBest": "best time {{time}}",
-    "tileInProgress": "a puzzle is in progress",
-    "preparing": "Preparing the puzzle",
-    "notFound": "This board was not found.",
-    "complete": "Puzzle solved",
-    "solvedFact": "Solved",
-    "next": "Next puzzle",
-    "choose": "Choose another board"
+    "subtitle": "{{level}} · {{board}} · {{difficulty}}",
+    "preparing": "Preparing the level",
+    "complete": "Level complete",
+    "next": "Next level"
   },
   "meadow": {
     "wool": "Wool",
@@ -351,8 +342,8 @@
       "stars": "{{count}} stars",
       "goldBadge": "A gold badge",
       "badges": "{{count}} badges",
-      "freePlay": "{{count}} free play puzzles",
-      "freePlay10": "{{count}} puzzles on 10×10"
+      "freePlay": "{{count}} free play levels",
+      "freePlayLevel": "Level {{level}} in free play"
     },
     "skins": {
       "curly": "Kivircik",

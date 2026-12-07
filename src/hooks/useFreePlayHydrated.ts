@@ -1,8 +1,8 @@
 /**
  * Serbest oyun kaydı telefondan (AsyncStorage) yüklendi mi?
  *
- * Yükleme bitmeden yarım bulmacanın tohumu bilinmez; ekran beklemezse yeni bir bulmaca
- * üretip yarım kalanı kaybettirirdi.
+ * Yükleme bitmeden sıradaki seviye bilinmez; ekran beklemezse 1. seviyeyi açardı, menü de
+ * bir an yanlış seviye numarası gösterirdi.
  */
 import { useSyncExternalStore } from 'react';
 import { useFreePlayStore } from '../store/useFreePlayStore';

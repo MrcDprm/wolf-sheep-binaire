@@ -16,25 +16,25 @@ export type RawGrid = CellValue[][];
 
 export type Difficulty = 'easiest' | 'easy' | 'medium' | 'hard' | 'veryHard' | 'impossible';
 
-/** Serbest oyunun tahta boyutları ve zorlukları */
-export type BoardSize = 6 | 8 | 10;
+/** Serbest oyunun tahta boyutları ve zorlukları; 10×10 build 6'da kalktı (karar kaydı 009) */
+export type BoardSize = 6 | 8;
 export type FreePlayDifficulty = 'easy' | 'medium' | 'hard';
 
 export interface FreePlayInfo {
+  /** Serbest oyun seviyesi, 1'den başlar; aynı numara her telefonda aynı bulmacadır */
+  level: number;
   size: BoardSize;
   difficulty: FreePlayDifficulty;
-  /** Bulmacanın üretildiği tohum: aynı tohum aynı bulmacayı verir */
-  seed: number;
 }
 
 export interface GameLevel {
   /**
    * 1-300 arası genel seviye numarası; günün bulmacasında 100000 + gün numarası;
-   * serbest oyunda 200000 + boyut × 10000 + zorluk × 1000
+   * serbest oyunda 200000 + serbest oyun seviyesi
    */
   id: number;
   difficulty: Difficulty;
-  /** Zorluk içindeki sıra (1-50); günün bulmacasında ve serbest oyunda 0 */
+  /** Zorluk içindeki sıra (1-50); günün bulmacasında 0, serbest oyunda seviye numarası */
   number: number;
   /** Başlangıç tahtası */
   puzzle: RawGrid;
@@ -46,7 +46,7 @@ export interface GameLevel {
   timeLimit: number | null;
   /** Günün bulmacasıysa tarihi ("2026-11-09"); seviyelerde yok */
   dailyDate?: string;
-  /** Serbest oyunsa boyut, zorluk ve tohum; sonuç seviye kaydına yazılmaz */
+  /** Serbest oyunsa seviye, boyut ve zorluk; sonuç seviye kaydına yazılmaz */
   freePlay?: FreePlayInfo;
 }
 
