@@ -115,6 +115,7 @@ npx eas-cli build -p ios --profile production --auto-submit
 - Telefonda bitmeyen bulmaca üretirken deneme sınırı koymayı öğrendim: 50 denemede mantıkla çözülebilen bir bulmaca çıkmazsa bir taş daha açılıyor, böylece üretim her zaman bitiyor. Yarım bulmaca tahtanın kendisiyle değil tohumuyla saklanıyor.
 - Yün bakiyesini, rozetleri ve açılan görünümleri saklamak yerine kayıtlı sonuçlardan hesapladım; serideki kuralın aynısı. Bu sayede güncelleme, kendisinden önce çözülen günlerin rozetlerini de gösterebildi.
 - Döngü noktası duyulmayan bir müzik yapmayı öğrendim: betik parçanın sonundaki yankı kuyruğunu başına ekliyor.
+- Karplus-Strong yöntemiyle parmakla çekilen bir gitar telini sentezlemeyi ve müziği daha az tiz yapmayı öğrendim: melodiyi daha alçak bir aralıkta yazdım, notalara yumuşak giriş verdim, yüksek frekansları süzdüm. Betik 2 kHz üstünde kalan enerjiyi yazdırıyor, böylece sonuç denetlenebiliyor.
 - Yan etkileri test edilebilir tutmayı öğrendim: sıralama akışı Game Center'ı, skor gönderimini ve zamanlayıcıyı dışarıdan alıyor, testler sırayı, aynı anda tek akış kilidini ve zaman aşımını sahtelerle denetliyor.
 - EAS Build ile Android APK'yı bulutta derledim.
 - Windows'tan App Store'a çıktım: EAS ile bulutta iOS derlemesi, gizlilik bildirimi yani privacy manifest ve gizlilik politikası sayfası, istenen boyutlarda mağaza görselleri; App Review ek bilgi isteyince inceleme notları ve ekran kaydıyla ikinci gönderim.

@@ -15,4 +15,4 @@ To regenerate: `python scripts/make-sounds.py` (needs numpy, scipy and ffmpeg). 
 
 ## Tap notes
 
-`note-1.mp3` … `note-8.mp3` are short soft string notes on the C major pentatonic scale, from C5 up to E6. Placing pieces in quick succession climbs the scale; after a 1.5 second pause it starts again from the first note. Unlike the other sounds, a note may ring on under the next one; any other sound cuts the notes. They are synthesized by [scripts/make-music.py](../../scripts/make-music.py), together with the background music in [assets/music](../music/CREDITS.md).
+`note-1.mp3` … `note-8.mp3` are short nylon guitar notes on the F major pentatonic scale, from G3 up to C5, close to the range of the music's melody. Placing pieces in quick succession climbs the scale; after a 1.5 second pause it starts again from the first note. Unlike the other sounds, a note may ring on under the next one; any other sound cuts the notes. They are synthesized by [scripts/make-music.py](../../scripts/make-music.py), together with the background music in [assets/music](../music/CREDITS.md).
