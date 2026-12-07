@@ -36,6 +36,8 @@ Dört kademe ve yeni parça.
 - `musicEnabled` alanı kayıttan kalkar; kayıt denetimi `musicVolume` için 0 ile 3 arası tam sayı kabul eder, dışındaki değerde varsayılana döner. Bunu yakalayan test yazılır.
 
 ## İsimler
-- Ayar: `musicVolume`, tür `MusicVolume = 0 | 1 | 2 | 3`; `persistedData.ts` içinde kendi denetimiyle.
-- Sabit: `MUSIC_GAINS` dizisi, `src/constants/audio.ts`.
-- Çeviri: `settings.musicVolume.off`, `.low`, `.medium`, `.high`.
+2026-12-07'de kodla eşlendi. Çeviri anahtarları iç içe değil düz yazıldı, çünkü `settings` altındaki diğer anahtarlar da düz, örneğin `settings.soundEffects`. Kazançlar dizi yerine kademe numarasıyla okunan bir nesnede durur; tür, her kademenin bir kazancı olduğunu denetler.
+
+- Ayar: `musicVolume`, tür `MusicVolume = 0 | 1 | 2 | 3`; `persistedData.ts` içinde kendi denetimiyle. Store eylemi `setMusicVolume`.
+- Sabitler, `src/constants/audio.ts`: `MUSIC_GAINS` kademe başına kazanç, `MUSIC_VOLUMES` kademelerin sırası, `DEFAULT_MUSIC_VOLUME`, denetim için `isMusicVolume`.
+- Çeviri: `settings.musicOff`, `settings.musicLow`, `settings.musicMedium`, `settings.musicHigh`.
