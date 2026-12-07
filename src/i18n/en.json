@@ -314,8 +314,21 @@
   },
   "leaderboard": {
     "open": "Leaderboard",
+    "title": "Leaderboard",
     "daily": "Daily puzzle leaderboard",
-    "stars": "Star leaderboard"
+    "freePlay": "Free play leaderboard",
+    "tabDaily": "Daily puzzle",
+    "tabFreePlay": "Free play",
+    "you": "You",
+    "loading": "Loading the leaderboard",
+    "signInHint": "Sign in to Game Center to see the leaderboard.",
+    "signIn": "Sign in to Game Center",
+    "loadFailed": "The leaderboard could not be loaded right now. Check your internet connection.",
+    "retry": "Try again",
+    "empty": "No one on the leaderboard yet. Be the first.",
+    "openGameCenter": "Open in Game Center",
+    "player": "{{count}} player",
+    "players": "{{count}} players"
   },
   "collection": {
     "title": "Collection",

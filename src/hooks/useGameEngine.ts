@@ -23,8 +23,8 @@ import { useGameStore } from '../store/useGameStore';
 import { useSavedGamesStore } from '../store/useSavedGamesStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useUserStore } from '../store/useUserStore';
+import { highestFreePlayLevel } from '../utils/leaderboardDay';
 import { computeLevelScore } from '../utils/scoring';
-import { levelWool } from '../utils/wool';
 import { INITIAL_NOTE_STATE, nextNote, shouldPlayNote } from '../utils/tapNotes';
 import type { GameLevel } from '../types/game';
 import { useHaptics } from './useHaptics';
@@ -166,10 +166,12 @@ export function useGameEngine(level: GameLevel | undefined) {
     } else if (level.freePlay !== undefined) {
       const { level: number, size, difficulty } = level.freePlay;
       recordFreePlayResult(number, freePlayKey(size, difficulty), result.time);
+      // Kayıt eşzamanlı güncellenir; en yüksek seviye yeni kayıttan okunur (karar kaydı 010).
+      // Aynı seviye ikinci kez gelirse kayıt değişmez, aynı skor gider; Game Center en yükseğini tutar.
+      const highest = highestFreePlayLevel(useFreePlayStore.getState().nextLevel);
+      if (highest > 0) void gameCenter.submitFreePlayLevel(highest);
     } else {
       recordLevelResult(level.id, result);
-      // Kayıt eşzamanlı güncellenir; toplam yıldız yeni sonuçla hesaplanır
-      void gameCenter.submitTotalStars(levelWool(useUserStore.getState().completedLevels));
     }
   }, [result, level, recordLevelResult, recordDailyResult, recordFreePlayResult]);
 

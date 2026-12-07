@@ -3,11 +3,10 @@
  *
  * - Günün bulmacası: keçe kartta seri (alev), en uzun seri, çözülen gün ve son 5 haftanın
  *   takvimi; çözülen her güne bir koyun oturur. Bugün çözülmediyse bulmacaya giden düğme,
- *   çözüldüyse Game Center varsa günlük sıralama düğmesi.
+ *   çözüldüyse Game Center varsa Sıralama ekranını açan düğme (karar kaydı 010).
  * - Aylık rozetler: bu ayın ilerlemesi ve yıl yıl rozet rafı.
  * - Unvan: puan ve sonraki unvana ilerleme.
  * - Seviyeler: tamamlanan, yıldız, kusursuz; her zorlukta ilerleme, en iyi ve ortalama süre.
- *   Game Center varsa altında toplam yıldız sıralaması düğmesi.
  *
  * Sayılar saklanan sonuçlardan hesaplanır (utils/stats.ts); ekran yeni bir şey kaydetmez.
  */
@@ -128,7 +127,7 @@ export default function StatsScreen() {
             <Button
               title={t('leaderboard.open')}
               accessibilityLabel={t('leaderboard.daily')}
-              onPress={() => void leaderboard.open('daily')}
+              onPress={() => router.push('/(game)/leaderboard?tab=daily')}
               style={styles.feltButton}
             />
           ) : null}
@@ -171,16 +170,6 @@ export default function StatsScreen() {
               <DifficultyRow key={row.difficulty} row={row} delay={150 + i * 70} />
             ))}
           </View>
-          {leaderboard.available ? (
-            <Button
-              title={t('leaderboard.open')}
-              accessibilityLabel={t('leaderboard.stars')}
-              variant="secondary"
-              colors={card.button}
-              onPress={() => void leaderboard.open('stars')}
-              style={styles.cardButton}
-            />
-          ) : null}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -358,9 +347,6 @@ const styles = StyleSheet.create({
   },
   feltButton: {
     marginTop: 2,
-  },
-  cardButton: {
-    marginTop: 6,
   },
   card: {
     borderRadius: radius.board,

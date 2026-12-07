@@ -1,43 +1,56 @@
 /**
- * Sıralama akışları (karar kaydı 006)
+ * Sıralama akışları (karar kaydı 006 ve 010)
  *
  * Bağımlılıklar dışarıdan verilir, testlerde sahteleri kullanılır; uygulamadaki bağlantı
  * hooks/useLeaderboard.ts ve hooks/useGameCenterSignIn.ts içinde.
  */
-import type { GameCenter, LeaderboardKind } from './gameCenterClient';
+import { SUBMIT_WAIT_MS, type GameCenter, type LeaderboardKind } from './gameCenterClient';
 
-/** Sıralama açılmadan önce skor gönderiminin en fazla beklendiği süre */
-export const SUBMIT_WAIT_MS = 3000;
+/** Girişten sonra skor gönderiminin en fazla beklendiği süre; sonra satırlar yüklenir ya da Game Center açılır */
+export { SUBMIT_WAIT_MS };
 
 export interface LeaderboardDeps {
   gameCenter: Pick<GameCenter, 'available' | 'signIn' | 'signInSilently' | 'showLeaderboard'>;
-  /** Oyuncu Sıralama'dan girdi: sonraki açılışlarda sessizce girilsin */
+  /** Oyuncu Sıralama ekranından girdi: sonraki açılışlarda sessizce girilsin */
   markSignedIn: () => void;
   submitStoredScores: () => Promise<void>;
   wait: (ms: number) => Promise<void>;
 }
 
 /**
- * Sıralama düğmesi: giriş, gerekirse Game Center'ın giriş ekranıyla; giriş olursa ayara
- * yazılır, kayıtlı skorlar gönderilir, sıralama açılır. Oyuncu girişten vazgeçerse hiçbir şey
- * olmaz. Akış sürerken gelen basış yok sayılır: Game Center ekranı iki kez açılmasın.
+ * Sıralama ekranının iki akışı (karar kaydı 010), kilitleri ortak:
+ * - signIn: Game Center'a gir düğmesi. Giriş, gerekirse Game Center'ın giriş ekranıyla; giriş
+ *   olursa ayara yazılır ve kayıtlı skorlar gönderilir, sonra ekran satırları yükler.
+ * - openGameCenter: Game Center'da aç düğmesi. Aynı giriş, ardından Game Center'ın kendi ekranı.
+ * Oyuncu girişten vazgeçerse hiçbir şey olmaz. Akış sürerken gelen basış yok sayılır: Game Center
+ * ekranı iki kez açılmasın.
  */
-export function createLeaderboardOpener(deps: LeaderboardDeps) {
+export function createLeaderboardFlow(deps: LeaderboardDeps) {
   let busy = false;
 
-  return async function openLeaderboard(kind: LeaderboardKind): Promise<boolean> {
+  async function signInAndSubmit(): Promise<boolean> {
+    if (!(await deps.gameCenter.signIn())) return false;
+    deps.markSignedIn();
+    // Oyuncunun kendi skoru sıralamada görünsün diye gönderim beklenir, ama yavaş ağda düğme
+    // ölü görünmesin diye en fazla birkaç saniye; gönderim arkada sürer
+    await Promise.race([deps.submitStoredScores().catch(() => undefined), deps.wait(SUBMIT_WAIT_MS)]);
+    return true;
+  }
+
+  async function locked(run: () => Promise<boolean>): Promise<boolean> {
     if (busy || !deps.gameCenter.available) return false;
     busy = true;
     try {
-      if (!(await deps.gameCenter.signIn())) return false;
-      deps.markSignedIn();
-      // Oyuncunun kendi skoru sıralamada görünsün diye gönderim beklenir, ama yavaş ağda düğme
-      // ölü görünmesin diye en fazla birkaç saniye; gönderim arkada sürer
-      await Promise.race([deps.submitStoredScores().catch(() => undefined), deps.wait(SUBMIT_WAIT_MS)]);
-      return await deps.gameCenter.showLeaderboard(kind);
+      return await run();
     } finally {
       busy = false;
     }
+  }
+
+  return {
+    signIn: () => locked(signInAndSubmit),
+    openGameCenter: (kind: LeaderboardKind) =>
+      locked(async () => (await signInAndSubmit()) && (await deps.gameCenter.showLeaderboard(kind))),
   };
 }
 

@@ -34,6 +34,12 @@ public class GameCenterModule: Module {
       }
     }.runOnQueue(.main)
 
+    AsyncFunction("loadEntries") { (leaderboardID: String, count: Int, promise: Promise) in
+      self.kit.loadEntries(leaderboardID: leaderboardID, count: count) { page in
+        promise.resolve(page)
+      }
+    }.runOnQueue(.main)
+
     AsyncFunction("showLeaderboard") { (leaderboardID: String, promise: Promise) in
       let shown = self.kit.showLeaderboard(leaderboardID) { [weak self] controller in
         self?.present(controller) ?? false
