@@ -113,6 +113,54 @@ final class GameCenterKit: NSObject, GKGameCenterControllerDelegate {
     }
   }
 
+  // Oyun içi Sıralama ekranı için bütün oyuncular arasından ilk satırlar (karar kaydı 010). Dönen
+  // sözlük: entries, satır dizisi; local, oyuncunun kendi satırı, skoru yoksa yok; total, sıralamadaki
+  // oyuncu sayısı. Her satır rank, displayName, score, isLocalPlayer. Yenilenen sıralamada GameKit
+  // içinde bulunulan dönemin satırlarını verir. Ad olarak takma ad, alias gönderilir: displayName
+  // oyuncunun kendisi için Me, arkadaşları için gerçek adları verebilir. Girilmemişken ya da hata
+  // olunca nil; JavaScript tarafı her alanı yeniden denetler.
+  func loadEntries(leaderboardID: String, count: Int, done: @escaping ([String: Any]?) -> Void) {
+    guard isSignedIn else {
+      done(nil)
+      return
+    }
+    // GameKit tek istekte en fazla 100 satır verir; sıra 1'den başlar
+    let length = min(max(count, 1), 100)
+    GKLeaderboard.loadLeaderboards(IDs: [leaderboardID]) { leaderboards, error in
+      guard error == nil, let leaderboard = leaderboards?.first else {
+        DispatchQueue.main.async { done(nil) }
+        return
+      }
+      leaderboard.loadEntries(for: .global, timeScope: .allTime, range: NSRange(location: 1, length: length)) { local, entries, total, error in
+        // Satırlar ana iş parçacığında kurulur: GKLocalPlayer da orada okunur
+        DispatchQueue.main.async {
+          done(error == nil ? Self.page(local: local, entries: entries ?? [], total: total) : nil)
+        }
+      }
+    }
+  }
+
+  private static func page(local: GKLeaderboard.Entry?, entries: [GKLeaderboard.Entry], total: Int) -> [String: Any] {
+    let localID = GKLocalPlayer.local.gamePlayerID
+    var page: [String: Any] = [
+      "entries": entries.map { row($0, isLocal: $0.player.gamePlayerID == localID) },
+      "total": total,
+    ]
+    if let local {
+      page["local"] = row(local, isLocal: true)
+    }
+    return page
+  }
+
+  private static func row(_ entry: GKLeaderboard.Entry, isLocal: Bool) -> [String: Any] {
+    [
+      "rank": entry.rank,
+      "displayName": entry.player.alias,
+      "score": entry.score,
+      "isLocalPlayer": isLocal,
+    ]
+  }
+
   // Sıralamayı Game Center'ın kendi ekranında açar. iOS 26'da eski GKGameCenterViewController kullanımdan
   // kalktı ve bazı cihazlarda boş, kapatılması zor bir ekran açıyor; orada erişim noktası kullanılır.
   func showLeaderboard(_ leaderboardID: String, present: (UIViewController) -> Bool) -> Bool {
