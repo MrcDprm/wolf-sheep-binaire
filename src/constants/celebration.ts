@@ -3,7 +3,7 @@
  *
  * Tahta çözülünce sonuç penceresinden önce kısa bir gösteri oynar: satırlar yukarıdan
  * aşağı sırayla zıplar, sonra keçeden yün parçacıkları yükselir. Dalganın toplam süresi
- * tahta boyundan bağımsızdır; 10x10 tahtada satırlar yalnızca daha sık aralıkla başlar.
+ * tahta boyundan bağımsızdır; 8×8 tahtada satırlar yalnızca daha sık aralıkla başlar.
  * Hareketi azalt açıksa yalnızca kısa bir parlama olur ve pencere daha erken açılır.
  */
 

@@ -19,6 +19,8 @@ import { useUserStore } from '../../src/store/useUserStore';
 import { useSettingsStore } from '../../src/store/useSettingsStore';
 import { useSettingsHydrated } from '../../src/hooks/useSettingsHydrated';
 import { useDailyHydrated } from '../../src/hooks/useDailyHydrated';
+import { useFreePlayHydrated } from '../../src/hooks/useFreePlayHydrated';
+import { useFreePlayStore } from '../../src/store/useFreePlayStore';
 import { useToday } from '../../src/hooks/useToday';
 import { useDailyStore } from '../../src/store/useDailyStore';
 import { dailyDifficulty, parseDayKey } from '../../src/engine/daily';
@@ -45,6 +47,8 @@ export default function MainMenu() {
   const settingsReady = useSettingsHydrated();
   const today = useToday();
   const dailyResults = useDailyStore((s) => s.results);
+  const freePlayLevel = useFreePlayStore((s) => s.nextLevel);
+  const freePlayReady = useFreePlayHydrated();
   // Sonuçlar yüklenmeden seri ve "çözüldü" gösterilmez (bir an 0 görünüp değişmesin)
   const dailyReady = useDailyHydrated();
   const insets = useSafeAreaInsets();
@@ -142,6 +146,7 @@ export default function MainMenu() {
             />
             <Button
               title={t('menu.freePlay')}
+              subtitle={freePlayReady ? t('freePlay.level', { n: freePlayLevel }) : undefined}
               variant="secondary"
               onPress={() => router.push('/(game)/free-play')}
               style={styles.half}

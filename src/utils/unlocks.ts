@@ -2,8 +2,8 @@
  * Koleksiyonun açılma koşulları (saf fonksiyonlar, karar kaydı 005)
  *
  * Açılan görünümler saklanmaz, her seferinde kayıtlardan hesaplanır: yıldızlar seviye
- * sonuçlarından, rozetler günün bulmacası sonuçlarından, serbest oyun sayıları serbest oyun
- * kayıtlarından. Yün ve rozetle aynı ilke; ayrı bir sayaç kayıtlarla çelişemez.
+ * sonuçlarından, rozetler günün bulmacası sonuçlarından, serbest oyun sayıları ve geçilen
+ * seviye serbest oyun kaydından. Yün ve rozetle aynı ilke; ayrı bir sayaç kayıtlarla çelişemez.
  */
 import {
   DEFAULT_SHEEP_SKIN,
@@ -15,8 +15,7 @@ import {
   type WolfSkinId,
 } from '../constants/collection';
 import type { DailyResults } from '../engine/dailyResults';
-import type { FreePlayRecord } from '../engine/freePlayRecords';
-import { parseFreePlayKey } from '../engine/freePlay';
+import { totalSolved, type FreePlayRecord } from '../engine/freePlayRecords';
 import type { LevelResult } from '../types/game';
 import { monthlyBadges } from './badges';
 import { levelWool } from './wool';
@@ -27,32 +26,26 @@ export interface UnlockStats {
   /** Herhangi kademede rozet kazanılan ay sayısı */
   badges: number;
   goldBadges: number;
-  /** Çözülen serbest oyun bulmacaları, bütün boyutlar */
+  /** Geçilen serbest oyun seviyeleri, bütün boyutlar */
   freePlay: number;
-  freePlay10: number;
+  /** Serbest oyunda geçilen en yüksek seviye: sıradaki seviyenin bir eksiği */
+  freePlayLevel: number;
 }
 
 export function unlockStats(
   completedLevels: Record<string, LevelResult>,
   daily: DailyResults,
   freePlay: Record<string, FreePlayRecord>,
+  nextFreePlayLevel: number,
 ): UnlockStats {
   const months = monthlyBadges(daily);
-  let solved = 0;
-  let solved10 = 0;
-  for (const [key, record] of Object.entries(freePlay)) {
-    const parsed = parseFreePlayKey(key);
-    if (!parsed || !Number.isSafeInteger(record?.solved) || record.solved < 0) continue;
-    solved += record.solved;
-    if (parsed.size === 10) solved10 += record.solved;
-  }
   return {
     // Seviye yünü tanımı gereği bu yıldızların toplamıdır
     stars: levelWool(completedLevels),
     badges: months.filter((month) => month.tier !== null).length,
     goldBadges: months.filter((month) => month.tier === 'gold').length,
-    freePlay: solved,
-    freePlay10: solved10,
+    freePlay: totalSolved(freePlay),
+    freePlayLevel: Number.isSafeInteger(nextFreePlayLevel) ? Math.max(0, nextFreePlayLevel - 1) : 0,
   };
 }
 
@@ -68,7 +61,9 @@ export function unlockProgress(unlock: Unlock, stats: UnlockStats): { current: n
     case 'badges':
       return { current: stats.badges, target: unlock.count };
     case 'freePlay':
-      return { current: unlock.size === 10 ? stats.freePlay10 : stats.freePlay, target: unlock.count };
+      return { current: stats.freePlay, target: unlock.count };
+    case 'freePlayLevel':
+      return { current: stats.freePlayLevel, target: unlock.level };
   }
 }
 

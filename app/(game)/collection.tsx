@@ -143,7 +143,7 @@ function Section({ title, width, children }: { title: string; width: number; chi
   );
 }
 
-/** Koşulun kısa yazısı: 100 yıldız, Bir altın rozet, 10×10'da 10 bulmaca */
+/** Koşulun kısa yazısı: 100 yıldız, Bir altın rozet, Serbest oyunda 30. seviye */
 function unlockText(t: T, unlock: Unlock): string {
   switch (unlock.kind) {
     case 'start':
@@ -155,9 +155,9 @@ function unlockText(t: T, unlock: Unlock): string {
     case 'badges':
       return t('collection.unlock.badges', { count: unlock.count });
     case 'freePlay':
-      return unlock.size === 10
-        ? t('collection.unlock.freePlay10', { count: unlock.count })
-        : t('collection.unlock.freePlay', { count: unlock.count });
+      return t('collection.unlock.freePlay', { count: unlock.count });
+    case 'freePlayLevel':
+      return t('collection.unlock.freePlayLevel', { level: unlock.level });
   }
 }
 

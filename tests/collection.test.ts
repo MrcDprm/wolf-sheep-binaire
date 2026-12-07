@@ -28,7 +28,7 @@ import en from '../src/i18n/en.json';
 
 const level = (stars: 0 | 1 | 2 | 3): LevelResult => ({ stars, time: 60, hintsUsed: 0, score: [0, 4, 8, 12][stars] });
 const day = { time: 60, stars: 3 as const, hintsUsed: 0 };
-const NONE: UnlockStats = { stars: 0, badges: 0, goldBadges: 0, freePlay: 0, freePlay10: 0 };
+const NONE: UnlockStats = { stars: 0, badges: 0, goldBadges: 0, freePlay: 0, freePlayLevel: 0 };
 
 /** Ayın ilk `days` gününü çözülmüş sayar */
 function month(year: number, m: number, days: number): DailyResults {
@@ -61,7 +61,7 @@ test('görünümler karar kaydındaki gibi: beşer tane, ilki baştan açık', (
       { kind: 'stars', count: 100 },
       { kind: 'stars', count: 300 },
       { kind: 'goldBadge' },
-      { kind: 'freePlay', count: 10, size: 10 },
+      { kind: 'freePlayLevel', level: 30 },
       { kind: 'start' },
       { kind: 'stars', count: 200 },
       { kind: 'badges', count: 3 },
@@ -73,7 +73,7 @@ test('görünümler karar kaydındaki gibi: beşer tane, ilki baştan açık', (
 
 test('yıldızlar yalnızca 1-300 numaralı seviyelerden, bozuk anahtar sayılmaz', () => {
   const completed = { '1': level(3), '2': level(2), '300': level(1), '301': level(3), '05': level(3), '200000': level(3) };
-  assert.equal(unlockStats(completed, {}, {}).stars, 6);
+  assert.equal(unlockStats(completed, {}, {}, 1).stars, 6);
 });
 
 test('rozetler: kademesi olan aylar sayılır, altın ayrı sayılır', () => {
@@ -83,26 +83,27 @@ test('rozetler: kademesi olan aylar sayılır, altın ayrı sayılır', () => {
     ...month(2026, 11, 10), // bronz
     ...month(2026, 12, 9), // rozet yok
   };
-  const stats = unlockStats({}, daily, {});
+  const stats = unlockStats({}, daily, {}, 1);
   assert.equal(stats.badges, 3);
   assert.equal(stats.goldBadges, 1);
   // Bir gün eksik ay altın değildir
-  assert.equal(unlockStats({}, month(2026, 9, 29), {}).goldBadges, 0);
+  assert.equal(unlockStats({}, month(2026, 9, 29), {}, 1).goldBadges, 0);
 });
 
-test('serbest oyun: bütün boyutlar toplanır, 10×10 ayrı; bozuk anahtar ve kayıt sayılmaz', () => {
+test('serbest oyun: bütün boyutlar toplanır, bozuk anahtar ve kayıt sayılmaz; geçilen seviye sıradakinin bir eksiği', () => {
   const records: Record<string, FreePlayRecord> = {
     '6-easy': { solved: 4, bestTime: 50 },
-    '10-hard': { solved: 3, bestTime: 300 },
+    '8-hard': { solved: 3, bestTime: 300 },
     '10-easy': { solved: 2, bestTime: 200 },
     '08-hard': { solved: 99, bestTime: 1 },
-    '12-easy': { solved: 99, bestTime: 1 },
     '8-medium': { solved: -5, bestTime: 1 },
-    '8-hard': { solved: 1.5, bestTime: 1 },
+    '6-hard': { solved: 1.5, bestTime: 1 },
   };
-  const stats = unlockStats({}, {}, records);
-  assert.equal(stats.freePlay, 9);
-  assert.equal(stats.freePlay10, 5);
+  const stats = unlockStats({}, {}, records, 8);
+  assert.equal(stats.freePlay, 7);
+  assert.equal(stats.freePlayLevel, 7);
+  assert.equal(unlockStats({}, {}, {}, 1).freePlayLevel, 0);
+  for (const bad of [0, -4, Number.NaN, 1.5]) assert.equal(unlockStats({}, {}, {}, bad).freePlayLevel, 0, String(bad));
 });
 
 test('her koşul eşikte açılır, bir eksikte kapalı kalır', () => {
@@ -110,7 +111,7 @@ test('her koşul eşikte açılır, bir eksikte kapalı kalır', () => {
     ['merino', { ...NONE, stars: 99 }, { ...NONE, stars: 100 }],
     ['karaman', { ...NONE, stars: 299 }, { ...NONE, stars: 300 }],
     ['sakiz', { ...NONE, badges: 5 }, { ...NONE, badges: 1, goldBadges: 1 }],
-    ['black', { ...NONE, freePlay: 500, freePlay10: 9 }, { ...NONE, freePlay10: 10 }],
+    ['black', { ...NONE, freePlay: 500, freePlayLevel: 29 }, { ...NONE, freePlayLevel: 30 }],
     ['red', { ...NONE, stars: 199 }, { ...NONE, stars: 200 }],
     ['winter', { ...NONE, badges: 2 }, { ...NONE, badges: 3 }],
     ['night', { ...NONE, freePlay: 49 }, { ...NONE, freePlay: 50 }],
@@ -121,10 +122,10 @@ test('her koşul eşikte açılır, bir eksikte kapalı kalır', () => {
     assert.equal(isUnlocked(skin.unlock, below), false, `${id} eşiğin altında`);
     assert.equal(isUnlocked(skin.unlock, at), true, `${id} eşikte`);
   }
-  // İlerleme: 10×10 koşulu toplam serbest oyuna değil 10×10 sayısına bakar
-  assert.deepEqual(unlockProgress({ kind: 'freePlay', count: 10, size: 10 }, { ...NONE, freePlay: 40, freePlay10: 4 }), {
-    current: 4,
-    target: 10,
+  // İlerleme: seviye koşulu geçilen seviye sayısına değil en yüksek seviyeye bakar
+  assert.deepEqual(unlockProgress({ kind: 'freePlayLevel', level: 30 }, { ...NONE, freePlay: 40, freePlayLevel: 12 }), {
+    current: 12,
+    target: 30,
   });
 });
 

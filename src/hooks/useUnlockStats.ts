@@ -18,9 +18,10 @@ export function useUnlockStats() {
   const completedLevels = useUserStore((s) => s.completedLevels);
   const daily = useDailyStore((s) => s.results);
   const freePlay = useFreePlayStore((s) => s.records);
+  const freePlayLevel = useFreePlayStore((s) => s.nextLevel);
 
   return {
     ready: userReady && dailyReady && freePlayReady,
-    stats: unlockStats(completedLevels, daily, freePlay),
+    stats: unlockStats(completedLevels, daily, freePlay, freePlayLevel),
   };
 }

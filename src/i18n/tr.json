@@ -173,21 +173,12 @@
   },
   "freePlay": {
     "title": "Serbest oyun",
-    "intro": "Bulmacalar bitmez. Süre sınırı yok, en iyi süren kaydedilir.",
+    "level": "Seviye {{n}}",
     "board": "{{size}}×{{size}}",
-    "subtitle": "{{board}} · {{difficulty}}",
-    "solved": "{{count}} çözüldü",
-    "notYet": "Çözülmedi",
-    "best": "En iyi {{time}}",
-    "tileLabel": "{{board}} {{difficulty}}",
-    "tileBest": "en iyi süre {{time}}",
-    "tileInProgress": "yarım kalan bulmaca var",
-    "preparing": "Bulmaca hazırlanıyor",
-    "notFound": "Bu tahta bulunamadı.",
-    "complete": "Bulmaca çözüldü",
-    "solvedFact": "Çözülen",
-    "next": "Sonraki bulmaca",
-    "choose": "Başka tahta seç"
+    "subtitle": "{{level}} · {{board}} · {{difficulty}}",
+    "preparing": "Seviye hazırlanıyor",
+    "complete": "Seviye geçildi",
+    "next": "Sonraki seviye"
   },
   "meadow": {
     "wool": "Yün",
@@ -351,8 +342,8 @@
       "stars": "{{count}} yıldız",
       "goldBadge": "Bir altın rozet",
       "badges": "{{count}} rozet",
-      "freePlay": "{{count}} serbest oyun bulmacası",
-      "freePlay10": "10×10'da {{count}} bulmaca"
+      "freePlay": "{{count}} serbest oyun seviyesi",
+      "freePlayLevel": "Serbest oyunda {{level}}. seviye"
     },
     "skins": {
       "curly": "Kıvırcık",

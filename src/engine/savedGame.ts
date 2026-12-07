@@ -39,13 +39,23 @@ const MAX_ELAPSED = 359_999;
 const MAX_HINTS = 999;
 
 /**
+ * Build 5'in boyut ve zorluk seçimli serbest oyun numaraları: 200000 + boyut × 10000 +
+ * zorluk × 1000. Numaralı seviyelerde (karar kaydı 009) bu numaralar uzak seviyelere denk
+ * gelir; tahtaları o seviyelere uymaz, yer tutmasın diye okunurken atılır.
+ */
+const OLD_FREE_PLAY_IDS = new Set(
+  [6, 8, 10].flatMap((size) => [1, 2, 3].map((difficulty) => String(200_000 + size * 10_000 + difficulty * 1_000))),
+);
+
+/**
  * Telefondan okunan kayıt listesi düz bir nesne değilse (bozuk dosya) boş liste.
  * Tek tek kayıtlar seviye açılırken restoreSnapshot ile ayrıca denetlenir.
  */
 export function savedGamesFrom(value: unknown): Record<string, SavedGame> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, SavedGame>)
-    : {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  const games = value as Record<string, SavedGame>;
+  if (!Object.keys(games).some((key) => OLD_FREE_PLAY_IDS.has(key))) return games;
+  return Object.fromEntries(Object.entries(games).filter(([key]) => !OLD_FREE_PLAY_IDS.has(key)));
 }
 
 /** Tahtanın anlık kaydı */

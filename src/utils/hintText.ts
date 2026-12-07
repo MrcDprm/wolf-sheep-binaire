@@ -1,7 +1,7 @@
 /**
  * İpucunun gerekçesini oyuncunun okuyacağı cümleye çevirir.
  * Örnek: "3. satırda iki kurt yan yana; yanlarına koyun gelmeli."
- * Bir satırdaki her hayvanın sayısı tahtanın yarısıdır: 6×6'da 3, 10×10'da 5.
+ * Bir satırdaki her hayvanın sayısı tahtanın yarısıdır: 6×6'da 3, 8×8'de 4.
  */
 import type { Hint } from '../engine/hint';
 

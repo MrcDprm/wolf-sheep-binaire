@@ -1,16 +1,16 @@
 /**
- * Serbest oyun tamamlama penceresi
+ * Serbest oyun seviye sonu penceresi
  *
- * Sonuç kartında (ResultModal) tahta, süre, bu tahtada çözülen bulmaca sayısı ve kazanılan
- * yün; yıldız yok.
- * Altında tek not: süre en iyi süreden kısaysa "Yeni rekor!", değilse en iyi süre.
- * İlk çözülen bulmacada not yoktur, karşılaştırılacak süre yok.
- * Düğmeler: Sonraki bulmaca, Başka tahta seç.
+ * Sonuç kartında (ResultModal) seviye, tahta, süre ve kazanılan yün; yıldız yok.
+ * Altında tek not: süre bu boyut ve zorluktaki en iyi süreden kısaysa "Yeni rekor!", değilse
+ * en iyi süre. Bu boyut ve zorlukta ilk geçilen seviyede not yoktur, karşılaştırılacak süre yok.
+ * Düğmeler: Sonraki seviye, Menüye dön. Son seviyede yalnızca Menüye dön.
  *
- * Sonuç kayda pencere açılmadan yazılır; bu yüzden karşılaştırma bulmaca başlarken alınan
+ * Sonuç kayda pencere açılmadan yazılır; bu yüzden karşılaştırma seviye başlarken alınan
  * kayıtla (`before`) yapılır, kayıttaki güncel değerle değil.
  */
 import { memo } from 'react';
+import { useRouter } from 'expo-router';
 import { useTranslation } from '../../i18n';
 import type { FreePlayRecord } from '../../engine/freePlayRecords';
 import { formatTime } from '../../utils/scoring';
@@ -21,14 +21,16 @@ import type { BoardSize, LevelResult } from '../../types/game';
 
 interface FreePlayCompleteModalProps {
   visible: boolean;
-  /** "8×8 · Zor" */
+  /** "Seviye 412 · 8×8 · Zor" */
   subtitle: string;
   size: BoardSize;
+  /** Düğmenin altında yazan seviye */
+  nextLevel: number;
   result: LevelResult;
-  /** Bu tahtanın bulmaca başlarken okunan kaydı; ilk bulmacada yok */
+  /** Bu boyut ve zorluğun seviye başlarken okunan kaydı; ilk seviyede yok */
   before: FreePlayRecord | undefined;
-  onNext: () => void;
-  onChoose: () => void;
+  /** Sonraki seviyeye geçiş; son seviyede yok, düğme de gösterilmez */
+  onNext: (() => void) | undefined;
   onClose: () => void;
 }
 
@@ -36,14 +38,14 @@ function FreePlayCompleteModalComponent({
   visible,
   subtitle,
   size,
+  nextLevel,
   result,
   before,
   onNext,
-  onChoose,
   onClose,
 }: FreePlayCompleteModalProps) {
   const t = useTranslation();
-  const solved = (before?.solved ?? 0) + 1;
+  const router = useRouter();
 
   const badge =
     before === undefined
@@ -52,6 +54,11 @@ function FreePlayCompleteModalComponent({
         ? { text: t('game.newRecord'), highlight: true }
         : { text: t('game.best', { time: formatTime(before.bestTime) }), highlight: false };
 
+  const goMenu = () => {
+    onClose();
+    router.dismissTo('/(game)');
+  };
+
   return (
     <ResultModal
       visible={visible}
@@ -59,14 +66,16 @@ function FreePlayCompleteModalComponent({
       subtitle={subtitle}
       facts={[
         { value: formatTime(result.time), label: t('game.time') },
-        { value: String(solved), label: t('freePlay.solvedFact') },
         { value: `+${FREE_PLAY_WOOL[size]}`, label: t('meadow.wool') },
       ]}
       badge={badge}
       onClose={onClose}
     >
-      <Button title={t('freePlay.next')} onPress={onNext} />
-      <ResultLink title={t('freePlay.choose')} onPress={onChoose} />
+      {/* Numara alt satırda: Türkçede ek numaraya göre değişirdi, Seviye 413'e, 410'a */}
+      {onNext ? (
+        <Button title={t('freePlay.next')} subtitle={t('freePlay.level', { n: nextLevel })} onPress={onNext} />
+      ) : null}
+      <ResultLink title={t('game.backToMenu')} onPress={goMenu} />
     </ResultModal>
   );
 }

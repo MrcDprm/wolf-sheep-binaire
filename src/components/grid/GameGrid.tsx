@@ -37,10 +37,8 @@ function highlightOf(hint: Hint | null | undefined, row: number, col: number) {
 const SCREEN_PADDING = 20;
 /** Keçenin kenarı ile hücreler arasındaki boşluk (px) */
 const BOARD_PADDING = 10;
-/** Hücreler arası boşluk (px); 10×10'da hücre küçüldüğü için daralır */
+/** Hücreler arası boşluk (px) */
 const GAP = 5;
-const SMALL_GAP = 3;
-const SMALL_GAP_FROM = 10;
 
 function GameGridComponent({ grid, onTapCell, hint, overlay, celebrate = false }: GameGridProps) {
   const dayPhase = useDayPhase();
@@ -72,7 +70,7 @@ function GameGridComponent({ grid, onTapCell, hint, overlay, celebrate = false }
                 key={`${cell.row}-${cell.col}`}
                 cell={cell}
                 cellSize={cellSize}
-                gap={gridSize >= SMALL_GAP_FROM ? SMALL_GAP : GAP}
+                gap={GAP}
                 onTap={onTapCell}
                 highlight={highlightOf(hint, cell.row, cell.col)}
                 celebrateDelay={celebrate ? rowDelay(rowIdx, gridSize) : undefined}
