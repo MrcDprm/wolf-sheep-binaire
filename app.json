@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.mrcdprm.koyunkurt",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -110,6 +110,7 @@
         "react-native-audio-api",
         {
           "iosBackgroundMode": false,
+          "iosMicrophonePermission": "Koyun & Kurt does not use the microphone and never asks for it. This text is required because the sound library inside the app also contains recording features.",
           "androidForegroundService": false,
           "androidPermissions": []
         }
