@@ -59,3 +59,15 @@ Durum: kabul edildi, 2026-12-06. Karar kaydı 006'daki `total_stars` sıralamas�
 - Saf fonksiyonlar, testli: `parseLeaderboardPage`, `formatLeaderboardScore`.
 - Ekran: `app/(game)/leaderboard.tsx`; hook `useLeaderboardEntries`.
 - Çeviri: `leaderboard.title`, `.tabDaily`, `.tabFreePlay`, `.you`, `.signIn`, `.loadFailed`, `.retry`, `.empty`, `.openGameCenter`, `.players`.
+
+## Uygulamada, 2026-12-07
+- Sıralama ekranına giden yerler: İstatistikler'deki günün bulmacası kartı, bugün çözüldüyse; günün bulmacası sonuç penceresi; serbest oyun sonuç penceresi. Son ikisi kendi sekmesini açar. İstatistikler'deki yıldız sıralaması düğmesi kalktı, yıldız sıralaması yok.
+- Ekran açılınca Game Center'a girilmemişse giriş ekranı kendiliğinden açılmaz, Game Center'a gir düğmesi beklenir. Girişten sonra kayıtlı skorlar en fazla 3 saniye beklenerek gönderilir, sonra satırlar yüklenir. Game Center'da aç düğmesi de aynı girişi kullanır; iki düğmenin kilidi ortak.
+- Çeviriye dört anahtar eklendi: `leaderboard.loading`, `.signInHint`, `.freePlay` ekran okuyucu adı için, `.player` tek oyuncu için. `leaderboard.stars` kalktı.
+- Takma addan denetim karakterleri, yön işaretleri ve sıfır genişlikli karakterler silinir; 32 karakterden uzun ad kısaltılır. Eşit skorlu oyuncular aynı sırayı paylaşabilir, satır atılmaz.
+- Girişten sonraki toplu gönderim ve açılıştaki sessiz giriş artık serbest oyun kaydının yüklenmesini bekler; yıldız kaydını beklemez.
+- Oyuncu sayısı başlıkta değil listenin hemen üstünde yazar: başlık ekran adı olarak kalır, sayı hangi sekmenin listesine ait olduğu belli olsun diye listenin yanında.
+- Girişten sonra iki sekme de yeniden yüklenir. Giriş Game Center'da aç düğmesiyle ya da açılıştaki sessiz girişle ekran açıkken olursa, girilmemiş görünen sekme bunu kısa aralıklarla yoklayıp kendiliğinden yüklenir.
+- Satırlar istenmeden önce süren skor gönderimi en fazla 3 saniye beklenir: sonuç penceresinden gelen oyuncu yeni skorunu listede görür.
+- Takma ad GameKit'in `alias` alanından okunur. `displayName` oyuncunun kendisi için Me, arkadaşları için gerçek adlarını verebilir.
+- 999.999. seviye geçilince sıradaki seviye ilerlemediği için gönderilen skor bir eksik kalır. Bu sınıra ulaşılamaz, ayrıca bir kayıt tutulmadı.
