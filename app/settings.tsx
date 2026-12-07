@@ -2,7 +2,7 @@
  * Ayarlar
  *
  * - Dil (Türkçe / English)
- * - Müzik, ses efektleri ve titreşim
+ * - Müzik dört kademe: Kapalı, Düşük, Orta, Yüksek (karar kaydı 008); ses efektleri ve titreşim
  * - Süre sınırı (kapalıysa süre sadece ileri sayar, seviye kaybedilmez)
  * - Günlük hatırlatma ve saati (bildirim izni anahtar açılırken istenir; izin sonradan
  *   telefonun ayarlarından kapatılırsa uyarı ve ayarlara giden düğme çıkar)
@@ -16,6 +16,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useSettingsStore } from '../src/store/useSettingsStore';
 import { useTranslation } from '../src/i18n';
+import { MUSIC_VOLUMES } from '../src/constants/audio';
 import { useDayPhase } from '../src/hooks/useDayPhase';
 import { IconButton } from '../src/components/ui/IconButton';
 import { Icon } from '../src/components/ui/Icon';
@@ -28,6 +29,14 @@ import {
 } from '../src/services/notifications';
 import { formatHour, reminderHourOf } from '../src/utils/reminders';
 import { fontSize, fonts, palette, radius } from '../src/theme';
+
+/** Müzik kademelerinin çeviri anahtarları, MUSIC_VOLUMES sırasıyla */
+const MUSIC_LABELS = [
+  'settings.musicOff',
+  'settings.musicLow',
+  'settings.musicMedium',
+  'settings.musicHigh',
+] as const;
 
 const LANGUAGES = [
   { id: 'tr', label: 'Türkçe' },
@@ -45,14 +54,14 @@ export default function SettingsScreen() {
   const dayPhase = useDayPhase();
   const {
     language,
-    musicEnabled,
+    musicVolume,
     soundEnabled,
     hapticEnabled,
     timeLimitEnabled,
     reminderEnabled,
     reminderHour,
     setLanguage,
-    toggleMusic,
+    setMusicVolume,
     toggleSound,
     toggleHaptic,
     toggleTimeLimit,
@@ -144,15 +153,38 @@ export default function SettingsScreen() {
             })}
           </View>
 
-          <Row background={dayPhase.surface}>
+          {/* Müzik: kapatmak yerine kısmak isteyen oyuncu için dört kademe */}
+          <View style={[styles.musicBlock, { backgroundColor: dayPhase.surface }]}>
             <Text style={[styles.rowLabel, { color: dayPhase.text }]}>{t('settings.music')}</Text>
-            <Toggle
-              value={musicEnabled}
-              onValueChange={toggleMusic}
-              accessibilityLabel={t('settings.music')}
-              {...toggleColors}
-            />
-          </Row>
+            {/* Grup etiketi VoiceOver'a ulaşmaz; her düğmenin etiketi grup adını içerir */}
+            <View style={styles.musicRow} accessibilityRole="radiogroup">
+              {MUSIC_VOLUMES.map((level) => {
+                const active = musicVolume === level;
+                return (
+                  <Pressable
+                    key={level}
+                    onPress={() => setMusicVolume(level)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    accessibilityLabel={`${t('settings.music')}: ${t(MUSIC_LABELS[level])}`}
+                    style={({ pressed }) => [
+                      styles.musicBtn,
+                      { backgroundColor: active ? palette.straw : dayPhase.surfaceEdge },
+                      pressed && !active && styles.pressed,
+                    ]}
+                  >
+                    <Text
+                      style={[styles.musicText, { color: active ? palette.ink : dayPhase.text }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                    >
+                      {t(MUSIC_LABELS[level])}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
 
           <Row background={dayPhase.surface}>
             <Text style={[styles.rowLabel, { color: dayPhase.text }]}>
@@ -343,6 +375,29 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontFamily: fonts.semibold,
     fontSize: fontSize.body,
+  },
+  musicBlock: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    gap: 10,
+    borderRadius: radius.tile,
+  },
+  musicRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  musicBtn: {
+    flex: 1,
+    minHeight: 44,
+    paddingHorizontal: 4,
+    borderRadius: radius.tile,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  musicText: {
+    fontFamily: fonts.bold,
+    fontSize: fontSize.small,
   },
   pressed: {
     opacity: 0.7,

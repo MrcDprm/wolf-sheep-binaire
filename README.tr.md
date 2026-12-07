@@ -25,7 +25,7 @@ Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: meray
 - **Yün ve mera:** seviyelerdeki yıldızlar, çözülen günün bulmacaları ve serbest oyun bulmacaları yün getirir. Yünle dört aşamadaki 18 mera parçasını, çitten yel değirmenine kadar, tek tek alırsın; koyunlar ve kuzular merada dolaşır.
 - **Koleksiyon:** oynadıkça açılan koyun ve kurt görünümleri, örneğin 100 yıldızda Merinos ya da 50 serbest oyun bulmacasında Gece kurdu, ve tarihe göre değişen mevsim şapkası. Her görünümde koyun yuvarlak, kurt köşeli kalır.
 - **Game Center sıralamaları:** günün bulmacası süresi için günlük, toplam yıldız için kalıcı bir sıralama. Giriş yalnızca bir sıralamayı açınca istenir, ipucuyla çözülen süreler gönderilmez.
-- **Çözüm anı ve müzik:** tahta çözülünce satırlar sırayla zıplar, keçeden yün yükselir. Kesintisiz dönen bir mera müziği çalar, koyduğun her taş yükselen bir nota çalar. Müzik ve ses efektlerinin ayrı anahtarları var.
+- **Çözüm anı ve müzik:** tahta çözülünce satırlar sırayla zıplar, keçeden yün yükselir. Kesintisiz dönen bir mera müziği çalar, koyduğun her taş yükselen bir nota çalar. Müziğin kapalıdan yükseğe dört kademesi, ses efektlerinin ayrı anahtarı var.
 - **Saate göre gökyüzü:** sabah, öğle, akşam ve gece renkleri. Tahta ve taşlar hep aynı kalır.
 - **Çizilmiş taşlar ve sesler:** yuvarlak koyun ile köşeli kurt sadece şekilden ayırt edilebilir. Bütün sesler ve müzik çizimlere uyacak şekilde projede sentezlendi.
 - **Türkçe ve İngilizce**, ilk açılışta eğitim, müzik, ses efektleri, titreşim ve süre sınırı ayarları, sonuçları görsel olarak, günün bulmacasında metin olarak da paylaşma.

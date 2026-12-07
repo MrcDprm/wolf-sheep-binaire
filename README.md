@@ -25,7 +25,7 @@ A calm logic puzzle for your phone in the takuzu, or binairo, family: fill the p
 - **Wool and the meadow:** stars on levels, solved daily puzzles and solved free play puzzles earn wool. Spend it on 18 meadow items in four stages, from a fence to a windmill, and watch the sheep and lambs wander around.
 - **Collection:** sheep and wolf looks that open as you play, such as the Merino at 100 stars or the Night wolf after 50 free play puzzles, and a seasonal hat that follows the date. Sheep stay round and wolves stay angular in every look.
 - **Game Center leaderboards:** a daily leaderboard for the daily puzzle time and an all-time leaderboard for total stars. Sign-in is asked only when you open a leaderboard, and times solved with hints are not sent.
-- **Solve moment and music:** when a board is solved, the rows bounce one after another and wool rises from the felt. A looping meadow tune plays, and each piece you place plays a rising note. Music and sound effects have separate switches.
+- **Solve moment and music:** when a board is solved, the rows bounce one after another and wool rises from the felt. A looping meadow tune plays, and each piece you place plays a rising note. Music has four levels, from off to high, and sound effects have their own switch.
 - **Sky that follows the clock:** morning, afternoon, evening and night colors. The board and pieces stay the same.
 - **Drawn pieces and sounds:** the round sheep and the angular wolf can be told apart by shape alone. All sounds and the music are synthesized in the project to match the drawings.
 - **Turkish and English**, a tutorial on first launch, music, sound effects, haptics and time limit settings, and sharing your results as an image, or for the daily puzzle as text too.

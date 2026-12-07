@@ -10,12 +10,10 @@
  */
 import { useEffect } from 'react';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
+import { MUSIC_GAINS } from '../constants/audio';
 import { audio } from '../services/audio';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useSettingsHydrated } from './useSettingsHydrated';
-
-/** Müziğin ses düzeyi: efektlerin ve notaların belirgin şekilde altında */
-export const MUSIC_VOLUME = 0.35;
 
 /** Web'de ses bağlamını açabilen olaylar; pointerdown dokunmatik ekranda sayılmaz */
 const UNLOCK_EVENTS = ['pointerup', 'touchend', 'mousedown', 'keydown'] as const;
@@ -24,7 +22,7 @@ const UNLOCK_EVENTS = ['pointerup', 'touchend', 'mousedown', 'keydown'] as const
 const isForeground = (state: AppStateStatus) => state !== 'background' && state !== 'inactive';
 
 export function useAudio() {
-  const musicEnabled = useSettingsStore((s) => s.musicEnabled);
+  const musicVolume = useSettingsStore((s) => s.musicVolume);
   const hydrated = useSettingsHydrated();
 
   useEffect(() => {
@@ -52,6 +50,6 @@ export function useAudio() {
   }, []);
 
   useEffect(() => {
-    audio.setMusicVolume(hydrated && musicEnabled ? MUSIC_VOLUME : 0);
-  }, [hydrated, musicEnabled]);
+    audio.setMusicVolume(hydrated ? MUSIC_GAINS[musicVolume] : 0);
+  }, [hydrated, musicVolume]);
 }

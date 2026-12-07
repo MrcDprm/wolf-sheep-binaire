@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
+import { DEFAULT_MUSIC_VOLUME, isMusicVolume, type MusicVolume } from '../constants/audio';
 import { pickLanguage, type Language } from '../utils/language';
 import { DEFAULT_REMINDER_HOUR, reminderHourOf } from '../utils/reminders';
 import { settingsFrom } from './persistedData';
@@ -9,8 +10,11 @@ import { safeJSONStorage } from './safeStorage';
 
 interface SettingsState {
   language: Language;
-  /** Mera müziği; 1.2'den önceki kayıtlarda alan yok, açık başlar */
-  musicEnabled: boolean;
+  /**
+   * Mera müziğinin kademesi, 0 Kapalı ile 3 Yüksek arası (karar kaydı 008). 1.1 kaydında alan yok,
+   * Düşük başlar; build 5 kaydında müzik kapatılmışsa Kapalı başlar (persistedData.ts).
+   */
+  musicVolume: MusicVolume;
   /** Ses efektleri ve dokunuş notaları */
   soundEnabled: boolean;
   hapticEnabled: boolean;
@@ -29,7 +33,7 @@ interface SettingsState {
 
   // Actions
   setLanguage: (lang: Language) => void;
-  toggleMusic: () => void;
+  setMusicVolume: (volume: MusicVolume) => void;
   toggleSound: () => void;
   toggleHaptic: () => void;
   toggleTimeLimit: () => void;
@@ -44,7 +48,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       // Kayıtlı ayar yoksa (ilk açılış) cihaz dili kullanılır
       language: pickLanguage(getLocales().map((l) => l.languageCode)),
-      musicEnabled: true,
+      musicVolume: DEFAULT_MUSIC_VOLUME,
       soundEnabled: true,
       hapticEnabled: true,
       // Kayıtlı ayarlarda bu alan yoksa (1.0'dan gelen oyuncu) açık başlar
@@ -56,7 +60,9 @@ export const useSettingsStore = create<SettingsState>()(
       gameCenterSignedIn: false,
 
       setLanguage: (lang) => set({ language: lang }),
-      toggleMusic: () => set((s) => ({ musicEnabled: !s.musicEnabled })),
+      setMusicVolume: (volume) => {
+        if (isMusicVolume(volume)) set({ musicVolume: volume });
+      },
       toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
       toggleHaptic: () => set((s) => ({ hapticEnabled: !s.hapticEnabled })),
       toggleTimeLimit: () => set((s) => ({ timeLimitEnabled: !s.timeLimitEnabled })),
