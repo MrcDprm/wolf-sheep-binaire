@@ -18,6 +18,7 @@ import {
   type SheepSkinId,
   type WolfSkinId,
 } from '../constants/collection';
+import { isMusicVolume, type MusicVolume } from '../constants/audio';
 import { STAR_POINTS } from '../constants/scoring';
 import { getLevelById } from '../constants/levels';
 import type { LevelResult } from '../types/game';
@@ -93,7 +94,7 @@ export function userProfileFrom(value: unknown): Partial<UserProfile> {
 
 export interface SettingsData {
   language: Language;
-  musicEnabled: boolean;
+  musicVolume: MusicVolume;
   soundEnabled: boolean;
   hapticEnabled: boolean;
   timeLimitEnabled: boolean;
@@ -104,7 +105,6 @@ export interface SettingsData {
 }
 
 const BOOLEAN_SETTINGS = [
-  'musicEnabled',
   'soundEnabled',
   'hapticEnabled',
   'timeLimitEnabled',
@@ -122,6 +122,10 @@ export function settingsFrom(value: unknown): Partial<SettingsData> {
     if (typeof value[key] === 'boolean') settings[key] = value[key];
   }
   if (isIntIn(value.reminderHour, 0, 23)) settings.reminderHour = value.reminderHour;
+  // Müzik kademesi, karar kaydı 008. 1.2 build 5 kaydında yerine musicEnabled vardı:
+  // kapatılmış müzik kapalı kalır, açık müzik varsayılan kademeye iner
+  if (isMusicVolume(value.musicVolume)) settings.musicVolume = value.musicVolume;
+  else if (value.musicEnabled === false) settings.musicVolume = 0;
   return settings;
 }
 

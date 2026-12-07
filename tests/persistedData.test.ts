@@ -101,14 +101,31 @@ test('seviye sonucu: puan her zaman yıldızdan türer, ikisi çelişemez', () =
   );
 });
 
-test('ayarlar: kapatılan müzik kayıttan okununca kapalı kalır', () => {
-  // Alan denetim listesinde olmasaydı atılırdı ve müzik uygulama açılınca geri gelirdi
-  assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: false, soundEnabled: true })), {
-    musicEnabled: false,
-    soundEnabled: true,
-  });
-  // 1.1 kaydında alan yok: ayar varsayılanda, yani açık kalır
-  assert.equal('musicEnabled' in settingsFrom(fromDisk({ soundEnabled: false })), false);
+test('ayarlar: müzik kademesi kayıttan okununca aynı kalır', () => {
+  // Alan denetimde olmasaydı atılırdı ve kısılan müzik uygulama açılınca varsayılana dönerdi
+  for (const musicVolume of [0, 1, 2, 3]) {
+    assert.deepEqual(settingsFrom(fromDisk({ musicVolume, soundEnabled: true })), {
+      musicVolume,
+      soundEnabled: true,
+    });
+  }
+  // 1.1 kaydında alan yok: ayar varsayılanda kalır
+  assert.equal('musicVolume' in settingsFrom(fromDisk({ soundEnabled: false })), false);
+});
+
+test('ayarlar: build 5 kaydındaki kapalı müzik kapalı kalır, açık müzik varsayılana iner', () => {
+  assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: false })), { musicVolume: 0 });
+  assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: true })), {});
+  // Eski alan geri yazılmaz
+  assert.equal('musicEnabled' in settingsFrom(fromDisk({ musicEnabled: false })), false);
+  // İkisi birlikte varsa yeni alan geçerli
+  assert.deepEqual(settingsFrom(fromDisk({ musicEnabled: false, musicVolume: 2 })), { musicVolume: 2 });
+});
+
+test('ayarlar: bozuk müzik kademesi varsayılana döner', () => {
+  for (const bad of [-1, 4, 1.5, '2', null, true, Number.NaN]) {
+    assert.deepEqual(settingsFrom(fromDisk({ musicVolume: bad })), {});
+  }
 });
 
 test('profil kaydı düz nesne değilse hiçbir şey alınmaz', () => {
