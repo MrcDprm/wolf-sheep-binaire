@@ -2,7 +2,7 @@
 
 # Koyun & Kurt
 
-Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: merayı koyun ve kurtlarla doldur; aynı hayvan yan yana üç kez gelmesin, her satır ve sütunda koyun ve kurt sayısı eşit olsun. 6×6 tahtada hepsi kontrol edilmiş 300 seviye, her gün yeni bir günün bulmacası ve 10×10'a kadar bitmeyen serbest oyun; hepsi internetsiz oynanır.
+Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: merayı koyun ve kurtlarla doldur; aynı hayvan yan yana üç kez gelmesin, her satır ve sütunda koyun ve kurt sayısı eşit olsun. 6×6 tahtada hepsi kontrol edilmiş 300 seviye, her gün yeni bir günün bulmacası ve 6×6 ile 8×8 tahtalarda bitmeyen numaralı serbest oyun seviyeleri; hepsi internetsiz oynanır.
 
 **[App Store'dan indir](https://apps.apple.com/app/koyun-kurt-sheep-wolf/id6829908940)**
 
@@ -20,12 +20,12 @@ Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: meray
 - **Hatalar tahta dolunca görünür:** kırmızı işaretler ve tek kısa ses ancak bütün hücreler dolunca gelir, rastgele dokunarak bulmaca çözülemez. Ekrandaki mesaj neyin yanlış olduğunu söyler.
 - **En iyi süreler:** her seviye en hızlı süreni saklar, geçince yeni rekor yazar.
 - **Kaldığın yerden devam:** seviyeden çıksan da uygulamayı kapatsan da tahta, ipuçları ve süre döndüğünde seni bekler.
-- **Serbest oyun:** 6×6, 8×8 ve 10×10 tahtalarda, Kolay, Orta ve Zor seçenekleriyle bitmeyen bulmacalar. Her biri telefonda üretilir ve yalnızca mantıkla çözülebilir. Süre sınırı yok, en iyi süren saklanır.
+- **Serbest oyun:** bitmeyen numaralı seviyeler. 412. seviye her telefonda aynı bulmacadır; numarasından üretilir ve yalnızca mantıkla çözülür. İlk seviyeler küçük ve kolay, sonrakiler 6×6 ve 8×8 tahtalarda Kolay, Orta ve Zor olarak karışık gelir; 200. seviyeye kadar zorlar giderek sıklaşır. Süre sınırı yok, her tahta boyutu ve zorluk için en iyi süren saklanır.
 - **Aylık rozetler:** bir ayda günün bulmacasını 10 gün çöz bronz, 20 gün çöz gümüş, her gün çöz altın. Her ayın kendi çizimi var, İstatistikler'deki rozet rafı yıl yıl dizilir. Güncellemeden önce çözülen günler de sayılır.
-- **Yün ve mera:** seviyelerdeki yıldızlar, çözülen günün bulmacaları ve serbest oyun bulmacaları yün getirir. Yünle dört aşamadaki 18 mera parçasını, çitten yel değirmenine kadar, tek tek alırsın; koyunlar ve kuzular merada dolaşır.
-- **Koleksiyon:** oynadıkça açılan koyun ve kurt görünümleri, örneğin 100 yıldızda Merinos ya da 50 serbest oyun bulmacasında Gece kurdu, ve tarihe göre değişen mevsim şapkası. Her görünümde koyun yuvarlak, kurt köşeli kalır.
-- **Game Center sıralamaları:** günün bulmacası süresi için günlük, toplam yıldız için kalıcı bir sıralama. Giriş yalnızca bir sıralamayı açınca istenir, ipucuyla çözülen süreler gönderilmez.
-- **Çözüm anı ve müzik:** tahta çözülünce satırlar sırayla zıplar, keçeden yün yükselir. Kesintisiz dönen bir mera müziği çalar, koyduğun her taş yükselen bir nota çalar. Müziğin kapalıdan yükseğe dört kademesi, ses efektlerinin ayrı anahtarı var.
+- **Yün ve mera:** seviyelerdeki yıldızlar, çözülen günün bulmacaları ve geçilen serbest oyun seviyeleri yün getirir. Yünle dört aşamadaki 18 mera parçasını, çitten yel değirmenine kadar, tek tek alırsın; koyunlar ve kuzular merada dolaşır.
+- **Koleksiyon:** oynadıkça açılan koyun ve kurt görünümleri, örneğin 100 yıldızda Merinos ya da 50 serbest oyun seviyesinde Gece kurdu, ve tarihe göre değişen mevsim şapkası. Her görünümde koyun yuvarlak, kurt köşeli kalır.
+- **Game Center sıralamaları:** günün bulmacası süresi için günlük, serbest oyunda geçilen en yüksek seviye için kalıcı bir sıralama. Oyun içindeki Sıralama ekranı ilk 25 oyuncuyu ve kendi sıranı gösterir. Giriş yalnızca orada istersen yapılır, ipucuyla çözülen süreler gönderilmez.
+- **Çözüm anı ve müzik:** tahta çözülünce satırlar sırayla zıplar, keçeden yün yükselir. Gitar ve çelloyla kesintisiz dönen bir mera müziği çalar, koyduğun her taş yükselen bir nota çalar. Müziğin kapalıdan yükseğe dört kademesi, ses efektlerinin ayrı anahtarı var.
 - **Saate göre gökyüzü:** sabah, öğle, akşam ve gece renkleri. Tahta ve taşlar hep aynı kalır.
 - **Çizilmiş taşlar ve sesler:** yuvarlak koyun ile köşeli kurt sadece şekilden ayırt edilebilir. Bütün sesler ve müzik çizimlere uyacak şekilde projede sentezlendi.
 - **Türkçe ve İngilizce**, ilk açılışta eğitim, müzik, ses efektleri, titreşim ve süre sınırı ayarları, sonuçları görsel olarak, günün bulmacasında metin olarak da paylaşma.
@@ -43,14 +43,14 @@ Telefon için takuzu ya da binairo türünde sakin bir mantık bulmacası: meray
 
 | Mera | Serbest oyun | Koleksiyon |
 |---|---|---|
-| ![Dördüncü aşamada mera, kaval alınmaya hazır](docs/meadow.png) | ![Kış şapkalı 10×10 serbest oyun tahtası](docs/free-play.png) | ![Merinos ve Kızıl kurt seçili koleksiyon](docs/collection.png) |
+| ![Dördüncü aşamada mera, kaval alınmaya hazır](docs/meadow.png) | ![Kış şapkalı 8×8 tahtada bir serbest oyun seviyesi](docs/free-play.png) | ![Merinos ve Kızıl kurt seçili koleksiyon](docs/collection.png) |
 
 ## Kullanılan Teknolojiler
 
 - React Native, Expo ve Expo Router
 - TypeScript
 - Zustand ve AsyncStorage, ilerleme telefonda kalır
-- React Native Reanimated, react-native-svg, expo-audio, expo-haptics, expo-sharing
+- React Native Reanimated, react-native-svg, react-native-audio-api, expo-haptics, expo-sharing
 - Günlük hatırlatma için expo-notifications, yalnızca yerel bildirim
 - GameKit için Swift ile yazılmış yerel bir Expo modülü: Game Center girişi, skorlar ve sıralamalar
 - GitHub Actions: her pull request'te lint, tip ve testler; Swift kodunu ve bir iOS simülatör derlemesini deneyen macOS makinesi
@@ -72,7 +72,7 @@ npm ci
 npx expo start
 ```
 
-Tarayıcıda web sürümünü açmak için `w` tuşuna bas. Telefonda Expo Go ile açmak için Expo Go sürümünün projenin Expo SDK sürümüyle aynı olması gerekir. Hatırlatmalar için gerçek bir derleme gerekir; bildirimler web'de ve Expo Go'da çalışmaz.
+Tarayıcıda web sürümünü açmak için `w` tuşuna bas; web'de Game Center ve hatırlatmalar yok. Uygulama Expo Go'da açılmaz: ses kütüphanesi ve Game Center modülü yerel kod olduğu için telefonda gerçek bir derleme gerekir.
 
 ### Testler ve araçlar
 
@@ -108,14 +108,16 @@ npx eas-cli build -p ios --profile production --auto-submit
 - Durumu Zustand ile yönetip AsyncStorage ile kaydettim; seviye biçimi değişince sürüm numarası ve geçiş yani migration ekledim.
 - Expo Go sadece içinde gelen paketleri çalıştırıyor. Bu yüzden önce yerel Firebase'den JavaScript SDK'sına geçtim, sonra oyunu internetsiz tutmak için çevrimiçi özellikleri kaldırdım.
 - Taşları SVG ile çizdim ve onları rengin değil şeklin ayırt etmesi için tasarladım.
-- Sesleri kayıt yerine Python ile kendim sentezlemeyi, ses yüksekliklerini eşitlemeyi ve aynı anda tek kısa ses çalarak seslerin üst üste binmemesini öğrendim.
+- Sesleri kayıt yerine Python ile kendim sentezlemeyi ve ses yüksekliklerini eşitlemeyi öğrendim. Bütün kısa sesler açılışta bir kez belleğe çözülüyor; dokunuş notasını hemen çalıyor, hızlı dokunuşlarda notalar üst üste binebiliyor ve kaybolmuyor.
 - Sistemdeki hareketi azalt ayarına uymayı ve her hücreyi ekran okuyucu için etiketlemeyi öğrendim.
 - Kendi küçük yerel modülümü yazmayı öğrendim: Game Center girişi, skor gönderme ve sıralamalar Swift ile yazılmış yerel bir Expo modülünde. Windows'ta geliştiriyorum ve EAS derlemeleri ayda sınırlı, bu yüzden her değişiklikte GitHub Actions'ın macOS makinesi Swift kodunu ve bir iOS simülatör derlemesini deniyor.
 - Dünyanın her yerinde aynı anda yenilenen günlük sıralamayı yerel gece yarısında değişen bulmacayla eşleştirmeyi öğrendim: uygulama sıralamanın dönemini telefonun saatine güvenmek yerine GameKit'ten okuyor, süreyi yalnızca dönem ile bulmaca Türkiye saatine göre aynı güne düşüyorsa gönderiyor.
-- Telefonda bitmeyen bulmaca üretirken deneme sınırı koymayı öğrendim: 50 denemede mantıkla çözülebilen bir bulmaca çıkmazsa bir taş daha açılıyor, böylece üretim her zaman bitiyor. Yarım bulmaca tahtanın kendisiyle değil tohumuyla saklanıyor.
+- Telefonda bitmeyen bulmaca üretirken deneme sınırı koymayı öğrendim: 50 denemede mantıkla çözülebilen bir bulmaca çıkmazsa bir taş daha açılıyor, böylece üretim her zaman bitiyor. Her serbest oyun seviyesinin tohumu numarasından geliyor, böylece her oyuncu aynı 412. seviyeyle karşılaşıyor; bir test ilk 50 seviyeyi sabitliyor, üreticideki bir değişiklik onları kaydırırsa test kırılıyor.
 - Yün bakiyesini, rozetleri ve açılan görünümleri saklamak yerine kayıtlı sonuçlardan hesapladım; serideki kuralın aynısı. Bu sayede güncelleme, kendisinden önce çözülen günlerin rozetlerini de gösterebildi.
 - Döngü noktası duyulmayan bir müzik yapmayı öğrendim: betik parçanın sonundaki yankı kuyruğunu başına ekliyor.
 - Karplus-Strong yöntemiyle parmakla çekilen bir gitar telini sentezlemeyi ve müziği daha az tiz yapmayı öğrendim: melodiyi daha alçak bir aralıkta yazdım, notalara yumuşak giriş verdim, yüksek frekansları süzdüm. Betik 2 kHz üstünde kalan enerjiyi yazdırıyor, böylece sonuç denetlenebiliyor.
+- GameKit'ten gelen sıralama satırlarına güvenmemeyi öğrendim: Swift modülü düz değerler döndürüyor, JavaScript tarafı her alanı denetliyor, bozuk satırı atıyor ve takma adlardaki görünmez karakterleri silip adı düz metin olarak gösteriyor.
+- Dokunuşu parmak kalkınca değil hücreye değince işlemeyi öğrendim; VoiceOver için çift dokunuş kalıyor, tahtalı ekranlarda tam ekran geri kaydırma kapalı, böylece kaydırma taş koymuyor.
 - Yan etkileri test edilebilir tutmayı öğrendim: sıralama akışı Game Center'ı, skor gönderimini ve zamanlayıcıyı dışarıdan alıyor, testler sırayı, aynı anda tek akış kilidini ve zaman aşımını sahtelerle denetliyor.
 - EAS Build ile Android APK'yı bulutta derledim.
 - Windows'tan App Store'a çıktım: EAS ile bulutta iOS derlemesi, gizlilik bildirimi yani privacy manifest ve gizlilik politikası sayfası, istenen boyutlarda mağaza görselleri; App Review ek bilgi isteyince inceleme notları ve ekran kaydıyla ikinci gönderim.

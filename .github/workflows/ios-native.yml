@@ -97,7 +97,8 @@ jobs:
           fi
       # Ses kütüphanesinin eklentisi varsayılan olarak arka planda ses izni ekler; oyun arka planda
       # ses çalmıyor, app.json'da kapatıldı. Mikrofon da kullanılmıyor. İkisi geri gelirse dur.
-      # Release derlemesinde geliştirme başlatıcısının yerel ağ izinleri pakette kalmamalı.
+      # Uygulama yerel ağı kullanmıyor; Release derlemesinde yerel ağ izinleri pakette olmamalı. Bunları
+      # geliştirme istemcisi ekliyordu, 2026-12-07'de kaldırıldı; bir paket yeniden eklerse dur.
       - name: Info.plist izinlerini denetle
         env:
           CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
