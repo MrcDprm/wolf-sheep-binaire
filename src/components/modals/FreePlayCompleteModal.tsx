@@ -4,13 +4,14 @@
  * Sonuç kartında (ResultModal) seviye, tahta, süre ve kazanılan yün; yıldız yok.
  * Altında tek not: süre bu boyut ve zorluktaki en iyi süreden kısaysa "Yeni rekor!", değilse
  * en iyi süre. Bu boyut ve zorlukta ilk geçilen seviyede not yoktur, karşılaştırılacak süre yok.
- * Düğmeler: Sonraki seviye, Menüye dön. Son seviyede yalnızca Menüye dön.
+ * Düğmeler: Sonraki seviye, Game Center varsa Sıralama, Menüye dön. Son seviyede Sonraki seviye yok.
  *
  * Sonuç kayda pencere açılmadan yazılır; bu yüzden karşılaştırma seviye başlarken alınan
  * kayıtla (`before`) yapılır, kayıttaki güncel değerle değil.
  */
 import { memo } from 'react';
 import { useRouter } from 'expo-router';
+import { useLeaderboard } from '../../hooks/useLeaderboard';
 import { useTranslation } from '../../i18n';
 import type { FreePlayRecord } from '../../engine/freePlayRecords';
 import { formatTime } from '../../utils/scoring';
@@ -46,6 +47,7 @@ function FreePlayCompleteModalComponent({
 }: FreePlayCompleteModalProps) {
   const t = useTranslation();
   const router = useRouter();
+  const leaderboard = useLeaderboard();
 
   const badge =
     before === undefined
@@ -53,6 +55,11 @@ function FreePlayCompleteModalComponent({
       : result.time < before.bestTime
         ? { text: t('game.newRecord'), highlight: true }
         : { text: t('game.best', { time: formatTime(before.bestTime) }), highlight: false };
+
+  const goLeaderboard = () => {
+    onClose();
+    router.push('/(game)/leaderboard?tab=freePlay');
+  };
 
   const goMenu = () => {
     onClose();
@@ -74,6 +81,13 @@ function FreePlayCompleteModalComponent({
       {/* Numara alt satırda: Türkçede ek numaraya göre değişirdi, Seviye 413'e, 410'a */}
       {onNext ? (
         <Button title={t('freePlay.next')} subtitle={t('freePlay.level', { n: nextLevel })} onPress={onNext} />
+      ) : null}
+      {leaderboard.available ? (
+        <ResultLink
+          title={t('leaderboard.open')}
+          accessibilityLabel={t('leaderboard.freePlay')}
+          onPress={goLeaderboard}
+        />
       ) : null}
       <ResultLink title={t('game.backToMenu')} onPress={goMenu} />
     </ResultModal>

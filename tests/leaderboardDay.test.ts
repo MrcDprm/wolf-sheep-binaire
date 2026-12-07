@@ -7,6 +7,7 @@ import {
   dailyContext,
   dailyScore,
   periodDayKey,
+  highestFreePlayLevel,
   storedScores,
 } from '../src/utils/leaderboardDay';
 
@@ -51,12 +52,19 @@ test('skorun context alanı bulmacanın gün numarası', () => {
   assert.equal(dailyContext('bozuk'), null);
 });
 
-test('girişten sonra gönderilecekler: 1-300 seviyelerin yıldızı ve yalnızca bugünün sonucu', () => {
-  const level = (stars: 0 | 1 | 2 | 3) => ({ stars, time: 60, hintsUsed: 0, score: stars * 4 });
-  const completed = { '1': level(3), '2': level(1), '301': level(3), '100001': level(3) };
+test('girişten sonra gönderilecekler: en yüksek serbest oyun seviyesi ve yalnızca bugünün sonucu', () => {
   const today = { time: 83, stars: 3 as const, hintsUsed: 0 };
   const results = { '2026-12-04': { time: 40, stars: 3 as const, hintsUsed: 0 }, '2026-12-05': today };
-  assert.deepEqual(storedScores(completed, results, '2026-12-05'), { stars: 4, daily: today });
-  // Bugün çözülmediyse dünkü sonuç gönderilmez
-  assert.deepEqual(storedScores({}, results, '2026-12-06'), { stars: 0, daily: null });
+  // Sıradaki seviye 413: geçilen en yüksek seviye 412
+  assert.deepEqual(storedScores(413, results, '2026-12-05'), { freePlayLevel: 412, daily: today });
+  // Bugün çözülmediyse dünkü sonuç gönderilmez; hiç seviye geçilmediyse seviye 0
+  assert.deepEqual(storedScores(1, results, '2026-12-06'), { freePlayLevel: 0, daily: null });
+});
+
+test('en yüksek geçilen seviye sıradakinin bir eksiği; bozuk değerde 0', () => {
+  assert.equal(highestFreePlayLevel(2), 1);
+  assert.equal(highestFreePlayLevel(1), 0);
+  for (const broken of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(highestFreePlayLevel(broken), 0, String(broken));
+  }
 });

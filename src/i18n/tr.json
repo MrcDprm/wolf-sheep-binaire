@@ -314,8 +314,21 @@
   },
   "leaderboard": {
     "open": "Sıralama",
+    "title": "Sıralama",
     "daily": "Günün bulmacası sıralaması",
-    "stars": "Yıldız sıralaması"
+    "freePlay": "Serbest oyun sıralaması",
+    "tabDaily": "Günün bulmacası",
+    "tabFreePlay": "Serbest oyun",
+    "you": "Sen",
+    "loading": "Sıralama yükleniyor",
+    "signInHint": "Sıralamayı görmek için Game Center'a gir.",
+    "signIn": "Game Center'a gir",
+    "loadFailed": "Sıralama şu an yüklenemedi. İnternet bağlantını kontrol et.",
+    "retry": "Tekrar dene",
+    "empty": "Sıralamada henüz kimse yok. İlk sen ol.",
+    "openGameCenter": "Game Center'da aç",
+    "player": "{{count}} oyuncu",
+    "players": "{{count}} oyuncu"
   },
   "collection": {
     "title": "Koleksiyon",

@@ -8,7 +8,7 @@ import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import { createGameCenter, type GameCenterNative } from './gameCenterClient';
 
-export { LEADERBOARDS, type LeaderboardKind } from './gameCenterClient';
+export { LEADERBOARD_IDS, type LeaderboardKind } from './gameCenterClient';
 
 export const gameCenter = createGameCenter(
   Platform.OS === 'ios' ? requireOptionalNativeModule<GameCenterNative>('GameCenter') : null,
