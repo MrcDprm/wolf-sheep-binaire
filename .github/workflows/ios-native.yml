@@ -96,7 +96,9 @@ jobs:
             echo "HATA: aps-environment var, push yetkisi kullanılmıyor"; exit 1
           fi
       # Ses kütüphanesinin eklentisi varsayılan olarak arka planda ses izni ekler; oyun arka planda
-      # ses çalmıyor, app.json'da kapatıldı. Mikrofon da kullanılmıyor. İkisi geri gelirse dur.
+      # ses çalmıyor, app.json'da kapatıldı; geri gelirse dur.
+      # Mikrofon kullanılmıyor ama kütüphanede kayıt kodu var; Apple bu yüzden açıklama metni ister,
+      # yoksa yüklenen paketi ITMS-90683 ile reddeder, build 6'da oldu. Metin yoksa dur.
       # Uygulama yerel ağı kullanmıyor; Release derlemesinde yerel ağ izinleri pakette olmamalı. Bunları
       # geliştirme istemcisi ekliyordu, 2026-12-07'de kaldırıldı; bir paket yeniden eklerse dur.
       - name: Info.plist izinlerini denetle
@@ -110,8 +112,8 @@ jobs:
           if /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" 2>/dev/null | grep -qw audio; then
             echo "HATA: UIBackgroundModes audio var, oyun arka planda ses çalmıyor"; exit 1
           fi
-          if /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "$PLIST" > /dev/null 2>&1; then
-            echo "HATA: NSMicrophoneUsageDescription var, mikrofon kullanılmıyor"; exit 1
+          if ! /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "$PLIST" > /dev/null 2>&1; then
+            echo "HATA: NSMicrophoneUsageDescription yok, Apple paketi ITMS-90683 ile reddeder"; exit 1
           fi
           if [ "$CONFIGURATION" = "Release" ]; then
             for KEY in NSBonjourServices NSLocalNetworkUsageDescription; do

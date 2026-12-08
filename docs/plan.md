@@ -121,12 +121,13 @@ Ses gecikmesi ve dokunuş hızı Expo web önizlemesinde ölçülemez, telefon g
 2026-12-07'de bu yol bırakıldı. Aylık iOS derleme hakkı başka bir proje için gerekiyor; Koyun & Kurt için yalnızca bir derleme kaldı, o da build 6. Projede `expo-updates` yok, build 6'dan sonra düzeltme gönderilemez. Bu yüzden:
 - Geliştirme derlemesi alınmaz. `development` profili ve `expo-dev-client` 7 numaralı PR'da kaldırılır; build 5'teki yapılandırmaya dönülür.
 - 6 numaralı iş ölçüm beklemeden yapıldı, gerekçesi 007'de.
-- Telefonda deneme build 6'nın kendisiyle, TestFlight'ta yapılır. Derlemeden önce bütün testler, tip ve lint denetimi, `npx expo config --type introspect` ile son yapılandırma ve iOS yerel iş akışında Release derlemesi geçmelidir.
+- Telefonda deneme son derlemenin kendisiyle, TestFlight'ta yapılır. Derlemeden önce bütün testler, tip ve lint denetimi, `npx expo config --type introspect` ile son yapılandırma ve iOS yerel iş akışında Release derlemesi geçmelidir.
+- Build 6 Apple'ın yükleme denetiminden geçmedi, ITMS-90683: react-native-audio-api içinde kayıt kodu var ve Info.plist'te `NSMicrophoneUsageDescription` yoktu. Uygulama mikrofonu kullanmıyor ve izin istemiyor; metin kütüphanenin eklentisindeki `iosMicrophonePermission` ile eklendi, iOS yerel iş akışı artık metnin varlığını denetliyor. Yüklenen derleme numarası yeniden kullanılamadığı için son derleme build 7 oldu.
 - TestFlight'ta bir sorun çıkarsa yeni derleme alınmaz; sorun 1.2.0'ı engelliyorsa sürüm incelemeye gönderilmez, engellemiyorsa sürüm notlarında belirtilmez ve bilinen sorun olarak kalır.
 
 ### App Store Connect işleri, kullanıcıda
 - `total_stars` silinir, `free_play_level` oluşturulur: kalıcı, yüksek iyi, tam sayı, Türkçe ve İngilizce adlarıyla.
-- İki sıralama 1.2.0 sürümüne eklenir, build 6 sürüme bağlanır.
+- İki sıralama 1.2.0 sürümüne eklenir, build 7 sürüme bağlanır.
 - Mağaza metinlerinden ve inceleme notundan 10×10 ve toplam yıldız sıralaması çıkar; serbest oyun ekran görüntüsü yeniden alınır.
 
 ### Kayıt değişiklikleri
